@@ -40,3 +40,15 @@ def test_net_activity_contains_every_textbook_solid_and_parallel_probe_is_immuta
     assert set(before.game_data["solid_ids"]) == {"cube", "cuboid", "cylinder", "triangular_pyramid"}
     assert before.revision_id != after.revision_id
     assert before.parallel_family_id == after.parallel_family_id
+
+
+def test_sandcastle_chapters_and_spoken_prompts():
+    from app.gamification.content.shape_adventure import SKILLS, generate_item
+
+    chapters = {skill_id: skill.chapter for skill_id, skill in SKILLS.items()}
+    assert chapters == {
+        "G5-MAT-SHAPE-TABLE-01": "sand_moulds",
+        "G5-MAT-ORIENTATION-01": "sandcastle",
+        "G5-MAT-SOLID-NET-01": "paper_folding",
+    }
+    assert "කිකී" in generate_item("G5-MAT-SHAPE-TABLE-01", role="unsupported_before", seed=1).prompt_si

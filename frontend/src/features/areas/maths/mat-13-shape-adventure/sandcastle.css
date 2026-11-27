@@ -1,0 +1,1016 @@
+/* Nimo's Sandcastle. Design space 1920×1080; --px is one design pixel. */
+.sand-day {
+	--sand-ink: #1d3b5a;
+	--sand-cream: #fff8e8;
+	--sand-gold: #ffd166;
+	--sand-red: #c0392b;
+	--sand-blue: #3fa9f5;
+	--wood-panel: url("/curriculum/game/G5-AREA-MAT-13/kit/panel-wood.png");
+	--wood-key: url("/curriculum/game/G5-AREA-MAT-13/kit/key-wood.png");
+	--box-panel: url("/curriculum/game/G5-AREA-MAT-13/kit/panel-box.png");
+	position: absolute;
+	inset: 0;
+	background:
+		var(--sand-bg, linear-gradient(#8fd8ff, #7cc8f0 45%, #f6dfa4 46%, #eccb85))
+		center / cover no-repeat,
+		#eccb85;
+	color: var(--sand-ink);
+	font-size: calc(var(--px) * 40);
+}
+
+/* ---- Placeholders and shared pieces ---- */
+
+.sand-shape {
+	display: inline-grid;
+	place-items: center;
+	border: calc(var(--px) * 4) dashed rgb(29 59 90 / 45%);
+	border-radius: calc(var(--px) * 24);
+	background: rgb(255 255 255 / 45%);
+}
+
+.sand-shape::after {
+	content: attr(data-art);
+	color: rgb(29 59 90 / 60%);
+	font-size: calc(var(--px) * 22);
+}
+
+.sand-castle button,
+.paper-folding button,
+.sand-moulds button {
+	min-height: 0;
+	border-style: none;
+	color: inherit;
+	font: inherit;
+}
+
+/* Nimo with his speech bubble. */
+.nimo-says {
+	display: flex;
+	align-items: center;
+	gap: calc(var(--px) * 10);
+}
+
+.nimo-says-art {
+	flex: none;
+	width: var(--nimo-w, calc(var(--px) * 150));
+	height: var(--nimo-h, calc(var(--px) * 200));
+	object-fit: contain;
+	object-position: bottom;
+}
+
+.nimo-says-bubble {
+	position: relative;
+	margin: 0;
+	padding: calc(var(--px) * 14) calc(var(--px) * 28);
+	border: calc(var(--px) * 5) solid var(--sand-ink);
+	border-radius: calc(var(--px) * 34);
+	background: #fff;
+	font-size: calc(var(--px) * 34);
+	font-weight: 700;
+	line-height: 1.35;
+	box-shadow: 0 calc(var(--px) * 6) 0 rgb(0 0 0 / 18%);
+}
+
+.nimo-says-bubble::before {
+	content: "";
+	position: absolute;
+	top: 50%;
+	left: calc(var(--px) * -24);
+	border-width: calc(var(--px) * 14) calc(var(--px) * 24) calc(var(--px) * 14) 0;
+	border-style: solid;
+	border-color: transparent var(--sand-ink) transparent transparent;
+	transform: translateY(-50%);
+}
+
+.nimo-says[data-mood="cheer"] .nimo-says-art {
+	animation: nimo-hop 450ms ease-in-out infinite alternate;
+}
+
+/* The cash-register keypad and the bill's cells. */
+.keypad {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: calc(var(--px) * 10);
+	align-content: start;
+	box-sizing: border-box;
+	width: calc(var(--px) * 390);
+	padding: calc(var(--px) * 30);
+	border-image: var(--wood-panel) 64 fill / calc(var(--px) * 40) stretch;
+}
+
+.keypad-key {
+	min-width: 0;
+	min-height: calc(var(--px) * 96);
+	border-image: var(--wood-key) 40 fill / calc(var(--px) * 22) stretch;
+	background: transparent;
+	font-size: calc(var(--px) * 50);
+	font-weight: 900;
+}
+
+.keypad-rub {
+	grid-column: span 2;
+}
+
+.keypad[data-locked] {
+	opacity: 0.5;
+}
+
+.amount-cell {
+	display: inline-flex;
+	align-items: baseline;
+	justify-content: flex-end;
+	gap: calc(var(--px) * 8);
+	min-width: calc(var(--px) * 190);
+	min-height: calc(var(--px) * 84);
+	padding: 0 calc(var(--px) * 16);
+	border-radius: calc(var(--px) * 16);
+	background: #fff;
+	box-shadow: inset 0 0 0 calc(var(--px) * 4) #d8b98a;
+}
+
+.amount-cell small {
+	font-size: calc(var(--px) * 26);
+	font-weight: 700;
+}
+
+.amount-cell strong {
+	font-size: calc(var(--px) * 50);
+}
+
+.amount-cell[data-selected] {
+	box-shadow:
+		inset 0 0 0 calc(var(--px) * 6) #2e86de,
+		0 0 0 calc(var(--px) * 6) rgb(46 134 222 / 30%);
+}
+
+/* Kiki with her speech bubble (the help games). */
+.kiki-says {
+	display: flex;
+	align-items: center;
+	gap: calc(var(--px) * 10);
+	justify-self: start;
+}
+
+.kiki-art {
+	flex: none;
+	width: calc(var(--px) * 150);
+	height: calc(var(--px) * 130);
+	object-fit: contain;
+}
+
+.kiki-says[data-mood="happy"] .kiki-art {
+	animation: kiki-dance 500ms ease-in-out infinite alternate;
+}
+
+.kiki-bubble {
+	position: relative;
+	margin: 0;
+	padding: calc(var(--px) * 12) calc(var(--px) * 26);
+	border: calc(var(--px) * 5) solid #c0392b;
+	border-radius: calc(var(--px) * 30);
+	background: #fff;
+	font-size: calc(var(--px) * 30);
+	font-weight: 700;
+	line-height: 1.35;
+	box-shadow: 0 calc(var(--px) * 6) 0 rgb(0 0 0 / 18%);
+}
+
+/* Paper nets that really fold (CSS 3D). Every face shares the net's frame. */
+.net-stage {
+	position: relative;
+	perspective: calc(var(--px) * 1600);
+}
+
+.net-model {
+	position: absolute;
+	inset: 0;
+	transform-style: preserve-3d;
+	transition: transform 700ms ease-in-out;
+}
+
+.net-model[data-rising] {
+	transform: rotateX(55deg) rotateZ(-25deg);
+}
+
+.net-face {
+	position: absolute;
+	inset: 0;
+	transform-style: preserve-3d;
+	transition: transform 600ms ease-in-out;
+	pointer-events: none;
+}
+
+.net-paper {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	overflow: visible;
+}
+
+.net-paper g {
+	stroke: rgb(0 0 0 / 35%);
+	stroke-width: 0.025;
+	opacity: 0.94;
+}
+
+.net-hinge {
+	stroke: #3b2a17;
+	stroke-width: 0.03;
+	stroke-dasharray: 0.08 0.06;
+}
+
+/* Solids drawn from their corners and edges. */
+.solid-drawing {
+	overflow: visible;
+}
+
+.solid-edge {
+	fill: none;
+	stroke: #3b2a17;
+	stroke-width: 0.035;
+	stroke-linecap: round;
+}
+
+.solid-edge[data-hidden] {
+	stroke-dasharray: 0.08 0.06;
+	opacity: 0.6;
+}
+
+.solid-edge[data-marked] {
+	stroke: #e74c3c;
+	stroke-width: 0.07;
+}
+
+.solid-drawing-box {
+	position: relative;
+	display: inline-block;
+}
+
+.solid-drawing-box .solid-drawing {
+	width: 100%;
+	height: 100%;
+}
+
+.solid-tap {
+	position: absolute;
+	width: calc(var(--px) * 62);
+	height: calc(var(--px) * 62);
+	min-width: 0;
+	min-height: 0;
+	padding: 0;
+	border: calc(var(--px) * 5) solid #3b2a17;
+	border-radius: 50%;
+	background: #fff;
+	transform: translate(-50%, -50%);
+}
+
+.solid-tap-edge {
+	border-radius: calc(var(--px) * 10);
+	border-color: #c0392b;
+	background: #ffe6e1;
+}
+
+.solid-tap[data-marked] {
+	background: #e74c3c;
+}
+
+.solid-tap-edge[data-marked] {
+	background: #2f8f3a;
+	border-color: #1e6b2a;
+}
+
+.solid-outline {
+	stroke: #3b2a17;
+	stroke-width: 0.025;
+}
+
+.solid-vertex {
+	fill: #3b2a17;
+}
+
+/* Prints pressed into the sand. */
+.stamp {
+	display: inline-block;
+	width: calc(var(--px) * 80);
+	height: calc(var(--px) * 80);
+	background: #c99b55;
+	box-shadow: inset 0 calc(var(--px) * 6) calc(var(--px) * 8) rgb(0 0 0 / 35%);
+	animation: stamp-in 300ms ease-out;
+}
+
+.stamp[data-shape="rectangle"] {
+	width: calc(var(--px) * 130);
+}
+
+.stamp[data-shape="circle"] {
+	border-radius: 50%;
+}
+
+.stamp[data-shape="triangle"] {
+	clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+/* ---- වැලි මාලිගාව හදමු! (the mission) ---- */
+
+.sand-castle {
+	position: absolute;
+	inset: 0;
+}
+
+.castle-nimo {
+	position: absolute;
+	top: calc(var(--px) * 10);
+	left: calc(var(--px) * 280);
+	z-index: 3;
+	width: calc(var(--px) * 760);
+}
+
+.castle-scene {
+	position: absolute;
+	bottom: calc(var(--px) * 210);
+	left: calc(var(--px) * 40);
+	width: calc(var(--px) * 1000);
+	height: calc(var(--px) * 600);
+}
+
+.castle-scene[data-wobble] {
+	animation: castle-wobble 300ms ease-in-out 4;
+}
+
+.castle-art {
+	position: absolute;
+	right: calc(var(--px) * 100);
+	bottom: 0;
+	left: calc(var(--px) * 100);
+	width: calc(100% - var(--px) * 200);
+	height: calc(var(--px) * 300);
+	object-fit: contain;
+	object-position: bottom;
+}
+
+.castle-spot {
+	position: absolute;
+	display: grid;
+	place-items: center;
+	width: calc(var(--px) * 230);
+	height: calc(var(--px) * 180);
+	padding: 0;
+	border: calc(var(--px) * 6) dashed #fff;
+	border-radius: calc(var(--px) * 24);
+	background: rgb(255 255 255 / 35%);
+}
+
+.castle-spot[data-filled] {
+	border-style: solid;
+	border-color: rgb(255 255 255 / 70%);
+}
+
+.castle-spot[data-target] {
+	border-color: #ffd166;
+	box-shadow: 0 0 0 calc(var(--px) * 8) rgb(255 209 102 / 45%);
+}
+
+.castle-spot[data-solid="cylinder"] {
+	bottom: calc(var(--px) * 205);
+	left: calc(var(--px) * 110);
+}
+
+.castle-spot[data-solid="cube"] {
+	right: calc(var(--px) * 110);
+	bottom: calc(var(--px) * 205);
+}
+
+.castle-spot[data-solid="cuboid"] {
+	bottom: calc(var(--px) * 205);
+	left: calc(50% - var(--px) * 115);
+}
+
+.castle-spot[data-solid="triangular_pyramid"] {
+	top: calc(var(--px) * 10);
+	left: calc(50% - var(--px) * 115);
+}
+
+.castle-spot-name {
+	font-size: calc(var(--px) * 30);
+	font-weight: 800;
+	text-shadow: 0 0 calc(var(--px) * 6) #fff;
+}
+
+.castle-piece {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+	object-position: bottom;
+	animation: stamp-in 500ms ease-out;
+}
+
+.sand-castle[data-outcome="correct"] .castle-spot {
+	border-color: transparent;
+	background: none;
+	box-shadow: none;
+}
+
+.castle-spot:disabled {
+	opacity: 1;
+}
+
+/* The finished castle: the roof rests on the bridge. */
+.sand-castle[data-outcome="correct"] .castle-spot[data-solid="triangular_pyramid"] {
+	top: auto;
+	bottom: calc(var(--px) * 285);
+	transition: bottom 400ms ease-in;
+}
+
+.castle-flag {
+	position: absolute;
+	top: calc(var(--px) * 30);
+	left: calc(50% - var(--px) * 60);
+	display: grid;
+	place-items: center;
+	animation: stamp-in 700ms ease-out;
+}
+
+.castle-burst {
+	position: absolute;
+	width: calc(var(--px) * 260);
+	height: calc(var(--px) * 260);
+}
+
+.castle-flag i {
+	position: relative;
+	font-size: calc(var(--px) * 120);
+	font-style: normal;
+}
+
+.castle-kiki {
+	position: absolute;
+	right: 0;
+	bottom: 0;
+	width: calc(var(--px) * 170);
+	height: calc(var(--px) * 150);
+	object-fit: contain;
+	animation: kiki-dance 400ms ease-in-out infinite alternate;
+}
+
+.net-tray {
+	position: absolute;
+	right: calc(var(--px) * 20);
+	bottom: calc(var(--px) * 20);
+	left: calc(var(--px) * 20);
+	display: grid;
+	justify-items: center;
+	gap: calc(var(--px) * 8);
+	padding: calc(var(--px) * 12);
+	border-image: var(--wood-panel) 64 fill / calc(var(--px) * 40) stretch;
+}
+
+.net-tray > small {
+	font-size: calc(var(--px) * 28);
+	font-weight: 800;
+}
+
+.net-tray-row {
+	display: flex;
+	align-items: center;
+	gap: calc(var(--px) * 30);
+}
+
+.net-pick {
+	padding: calc(var(--px) * 8);
+	border-radius: calc(var(--px) * 18);
+	background: rgb(255 255 255 / 60%);
+}
+
+.net-pick:disabled {
+	opacity: 0.3;
+}
+
+.castle-checks {
+	position: absolute;
+	inset: calc(var(--px) * 40) 0 0;
+	display: grid;
+	grid-template-columns: repeat(4, 1fr);
+	align-items: end;
+	gap: calc(var(--px) * 14);
+}
+
+.castle-check,
+.plumb-card {
+	display: grid;
+	justify-items: center;
+	gap: calc(var(--px) * 8);
+	padding: calc(var(--px) * 12);
+	border-radius: calc(var(--px) * 26);
+	background: rgb(255 248 232 / 92%);
+}
+
+.castle-check small,
+.plumb-card small {
+	font-size: calc(var(--px) * 26);
+	font-weight: 800;
+}
+
+.castle-check-buttons {
+	display: flex;
+	gap: calc(var(--px) * 6);
+}
+
+.orient-choice {
+	min-height: calc(var(--px) * 80);
+	padding: 0 calc(var(--px) * 14);
+	border-radius: calc(var(--px) * 40);
+	background: #fff;
+	box-shadow: inset 0 0 0 calc(var(--px) * 4) #e0c9a6;
+	font-size: calc(var(--px) * 26);
+	font-weight: 800;
+	white-space: nowrap;
+}
+
+.orient-choice[data-chosen] {
+	background: var(--sand-gold);
+	box-shadow: inset 0 0 0 calc(var(--px) * 5) #c98a2e;
+}
+
+/* The straight-and-level pictures. */
+.orient-picture {
+	position: relative;
+	display: block;
+	overflow: hidden;
+	width: calc(var(--px) * 200);
+	height: calc(var(--px) * 200);
+}
+
+.orient-level {
+	position: absolute;
+	bottom: calc(var(--px) * 60);
+	left: 5%;
+	width: 90%;
+	height: calc(var(--px) * 70);
+	object-fit: contain;
+}
+
+.orient-picture[data-example="spirit_level"]::after,
+.orient-shelf {
+	content: "";
+	position: absolute;
+	bottom: calc(var(--px) * 30);
+	left: 5%;
+	width: 90%;
+	height: calc(var(--px) * 34);
+	border-radius: calc(var(--px) * 8);
+	background: linear-gradient(#f3d39a, #d9a85e);
+	box-shadow: inset 0 calc(var(--px) * -6) 0 rgb(0 0 0 / 15%);
+}
+
+.orient-arm {
+	position: absolute;
+	top: calc(var(--px) * 10);
+	left: 20%;
+	width: 60%;
+	height: calc(var(--px) * 12);
+	border-radius: calc(var(--px) * 6);
+	background: #8a5a2b;
+}
+
+.orient-plumb {
+	position: absolute;
+	top: calc(var(--px) * 18);
+	left: calc(50% - var(--px) * 40);
+	width: calc(var(--px) * 80);
+	height: 88%;
+	object-fit: contain;
+	object-position: top;
+}
+
+.orient-wall {
+	position: absolute;
+	bottom: calc(var(--px) * 10);
+	left: calc(50% - var(--px) * 50);
+	width: calc(var(--px) * 100);
+	height: calc(var(--px) * 180);
+	border-radius: calc(var(--px) * 10) calc(var(--px) * 10) 0 0;
+	background: linear-gradient(90deg, #f3d39a, #d9a85e);
+}
+
+.orient-wall i {
+	position: absolute;
+	top: 0;
+	right: calc(var(--px) * -4);
+	bottom: 0;
+	width: calc(var(--px) * 8);
+	border-radius: calc(var(--px) * 4);
+	background: #e74c3c;
+}
+
+.orient-test-level,
+.orient-test-plumb {
+	position: absolute;
+	inset: 0;
+	display: grid;
+	place-items: center;
+}
+
+.orient-test-level {
+	transform: rotate(var(--test-tilt, 70deg));
+}
+
+.orient-test-level[data-centred] {
+	--test-tilt: 0deg;
+}
+
+.orient-test-art {
+	width: 80%;
+	height: 40%;
+	object-fit: contain;
+}
+
+.sand-castle[data-kind="orientation"] .castle-art {
+	visibility: hidden;
+}
+
+.orient-test-plumb .orient-test-art {
+	width: 30%;
+	height: 90%;
+	transform: rotate(var(--test-swing, 25deg));
+	transform-origin: top;
+}
+
+.orient-test-plumb[data-lined] {
+	--test-swing: 0deg;
+}
+
+.orient-bubble {
+	position: absolute;
+	top: calc(50% - var(--px) * 9);
+	left: calc(50% - var(--px) * 9 + var(--px) * 50);
+	width: calc(var(--px) * 18);
+	height: calc(var(--px) * 18);
+	border-radius: 50%;
+	background: #b8f0ff;
+	box-shadow: 0 0 0 calc(var(--px) * 3) #1d6f8a;
+}
+
+.orient-test-level[data-centred] .orient-bubble {
+	left: calc(50% - var(--px) * 9);
+}
+
+/* Kiki's shape sign. */
+.castle-sign {
+	position: absolute;
+	top: calc(var(--px) * 150);
+	right: calc(var(--px) * 16);
+	display: flex;
+	align-items: flex-start;
+	gap: calc(var(--px) * 12);
+}
+
+.sand-castle[data-kind="table"] .castle-scene {
+	width: calc(var(--px) * 640);
+}
+
+.sign-table {
+	display: grid;
+	grid-template-columns: calc(var(--px) * 150) repeat(3, calc(var(--px) * 130));
+	align-items: center;
+	gap: calc(var(--px) * 6);
+	padding: calc(var(--px) * 28);
+	border-image: var(--wood-panel) 64 fill / calc(var(--px) * 40) stretch;
+}
+
+.sign-head {
+	font-size: calc(var(--px) * 22);
+	font-weight: 800;
+	text-align: center;
+}
+
+.sign-row {
+	display: contents;
+}
+
+.sign-solid {
+	display: grid;
+	justify-items: center;
+}
+
+.sign-solid small {
+	font-size: calc(var(--px) * 20);
+	font-weight: 800;
+}
+
+.sign-table .amount-cell {
+	min-width: 0;
+	min-height: calc(var(--px) * 70);
+}
+
+.castle-send {
+	position: absolute;
+	right: calc(var(--px) * 30);
+	bottom: calc(var(--px) * 30);
+	z-index: 4;
+	min-width: calc(var(--px) * 360);
+}
+
+.sand-castle[data-kind="nets"] .castle-send {
+	bottom: calc(var(--px) * 230);
+}
+
+/* ---- The help places ---- */
+
+.paper-folding,
+.sand-moulds {
+	position: relative;
+	color: var(--sand-ink);
+	display: grid;
+	justify-items: center;
+	gap: calc(var(--px) * 12);
+	width: 100%;
+	max-width: calc(var(--px) * 1180);
+}
+
+.fold-table {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: calc(var(--px) * 30);
+	min-height: calc(var(--px) * 420);
+	padding: calc(var(--px) * 20);
+	border-radius: calc(var(--px) * 30);
+	background: rgb(179 136 255 / 30%);
+}
+
+.fold-paper {
+	display: grid;
+	justify-items: center;
+	gap: calc(var(--px) * 8);
+}
+
+.fold-paper small {
+	font-size: calc(var(--px) * 26);
+	font-weight: 800;
+}
+
+.fold-made {
+	display: grid;
+	gap: calc(var(--px) * 6);
+}
+
+.fold-made-chip {
+	padding: calc(var(--px) * 4) calc(var(--px) * 14);
+	border-radius: calc(var(--px) * 16);
+	background: #fff;
+	font-size: calc(var(--px) * 26);
+	font-weight: 800;
+}
+
+.fold-buttons,
+.mould-buttons {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	align-items: center;
+	gap: calc(var(--px) * 12);
+}
+
+.fold-go,
+.mould-press,
+.mould-roll,
+.mould-next {
+	min-height: calc(var(--px) * 92);
+	padding: 0 calc(var(--px) * 28);
+	border-radius: calc(var(--px) * 46);
+	font-size: calc(var(--px) * 32);
+	font-weight: 800;
+}
+
+.fold-go,
+.mould-press {
+	background: var(--sand-gold);
+}
+
+.mould-roll {
+	background: #fff;
+	box-shadow: inset 0 0 0 calc(var(--px) * 4) #e0c9a6;
+}
+
+.mould-next {
+	background: #3fb34f;
+	color: #fff;
+}
+
+.fold-back,
+.fold-undo {
+	min-height: calc(var(--px) * 70);
+	padding: 0 calc(var(--px) * 22);
+	border-radius: calc(var(--px) * 35);
+	background: var(--sand-cream);
+	font-size: calc(var(--px) * 28);
+	font-weight: 800;
+}
+
+.fold-undo {
+	position: absolute;
+	top: 0;
+	right: 0;
+}
+
+.fold-solid {
+	display: grid;
+	justify-items: center;
+	padding: calc(var(--px) * 10);
+	border-radius: calc(var(--px) * 22);
+	background: #fff;
+	box-shadow: inset 0 0 0 calc(var(--px) * 4) #e0c9a6;
+}
+
+.fold-solid small {
+	font-size: calc(var(--px) * 24);
+	font-weight: 800;
+}
+
+[data-ghost].fold-go,
+[data-ghost].fold-solid,
+[data-ghost].mould-press,
+[data-ghost].mould-next,
+[data-ghost].plumb-tool,
+[data-ghost].orient-choice {
+	outline: calc(var(--px) * 6) dashed #fff;
+	outline-offset: calc(var(--px) * 4);
+}
+
+.mould-stage {
+	display: grid;
+	grid-template-columns: calc(var(--px) * 480) 1fr;
+	align-items: center;
+	gap: calc(var(--px) * 20);
+	width: 100%;
+}
+
+.mould-solid {
+	display: grid;
+	justify-items: center;
+	gap: calc(var(--px) * 6);
+}
+
+.mould-solid[data-rolling][data-solid="cylinder"] {
+	animation: mould-roll 900ms ease-in-out;
+}
+
+.mould-solid[data-rolling]:not([data-solid="cylinder"]) {
+	animation: castle-wobble 300ms ease-in-out 2;
+}
+
+.mould-solid small {
+	font-size: calc(var(--px) * 30);
+	font-weight: 800;
+}
+
+.mould-art {
+	width: calc(var(--px) * 280);
+	height: calc(var(--px) * 240);
+	object-fit: contain;
+}
+
+.mould-sand {
+	display: grid;
+	justify-items: center;
+	align-content: center;
+	gap: calc(var(--px) * 12);
+	min-height: calc(var(--px) * 320);
+	padding: calc(var(--px) * 20);
+	border-radius: calc(var(--px) * 30);
+	background: radial-gradient(circle at 30% 30%, #f6dfa4, #e2bf78);
+	box-shadow: inset 0 calc(var(--px) * 6) calc(var(--px) * 12) rgb(0 0 0 / 18%);
+}
+
+.mould-prints {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: calc(var(--px) * 14);
+}
+
+.mould-count {
+	padding: calc(var(--px) * 4) calc(var(--px) * 20);
+	border-radius: calc(var(--px) * 18);
+	background: var(--sand-cream);
+	font-size: calc(var(--px) * 38);
+}
+
+.count-summary {
+	display: grid;
+	gap: calc(var(--px) * 8);
+}
+
+.count-summary-row {
+	display: flex;
+	align-items: center;
+	gap: calc(var(--px) * 14);
+	padding: calc(var(--px) * 6) calc(var(--px) * 18);
+	border-radius: calc(var(--px) * 20);
+	background: rgb(255 248 232 / 92%);
+	font-size: calc(var(--px) * 28);
+}
+
+.plumb-cards {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: calc(var(--px) * 12);
+	width: 100%;
+}
+
+.plumb-tools {
+	display: flex;
+	gap: calc(var(--px) * 8);
+}
+
+.plumb-card {
+	grid-template-columns: auto 1fr;
+	align-items: center;
+	justify-items: start;
+}
+
+.plumb-card .orient-picture {
+	grid-row: span 3;
+	width: calc(var(--px) * 150);
+	height: calc(var(--px) * 150);
+}
+
+.plumb-tool-art {
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+}
+
+.plumb-tool {
+	width: calc(var(--px) * 90);
+	height: calc(var(--px) * 70);
+	padding: calc(var(--px) * 6);
+	min-width: 0;
+	border-radius: calc(var(--px) * 20);
+	background: #fff;
+	box-shadow: inset 0 0 0 calc(var(--px) * 4) #cde6f7;
+	font-size: calc(var(--px) * 36);
+}
+
+@keyframes kiki-dance {
+	from {
+		transform: rotate(-8deg) translateY(0);
+	}
+	to {
+		transform: rotate(8deg) translateY(calc(var(--px) * -12));
+	}
+}
+
+@keyframes castle-wobble {
+	25% {
+		transform: rotate(-2deg);
+	}
+	75% {
+		transform: rotate(2deg);
+	}
+}
+
+@keyframes stamp-in {
+	from {
+		opacity: 0;
+		transform: scale(1.4);
+	}
+	to {
+		opacity: 1;
+		transform: scale(1);
+	}
+}
+
+@keyframes mould-roll {
+	50% {
+		transform: translateX(calc(var(--px) * 120)) rotate(180deg);
+	}
+}
+
+@keyframes nimo-hop {
+	to {
+		transform: translateY(calc(var(--px) * -14));
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.nimo-says[data-mood="cheer"] .nimo-says-art,
+	.kiki-says[data-mood="happy"] .kiki-art,
+	.castle-scene[data-wobble],
+	.castle-piece,
+	.castle-flag,
+	.castle-kiki,
+	.stamp,
+	.mould-solid[data-rolling] {
+		animation: none;
+	}
+
+	.net-model,
+	.net-face {
+		transition: none;
+	}
+}

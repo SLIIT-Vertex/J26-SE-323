@@ -237,9 +237,9 @@ function parseManifest(value: unknown): PresentationManifest | null {
 																					: game.schema_version ===
 																							"shape-adventure-item-v1"
 																						? [
-																								"shape_table",
-																								"orientation_lab",
-																								"solid_net_match",
+																								"sandcastle",
+																								"paper_folding",
+																								"sand_moulds",
 																							]
 																						: game.schema_version ===
 																								"classroom-action-item-v1"

@@ -18,7 +18,8 @@ MODEL_VERSION = "g5-mat-shape-authored-probabilistic-v1"
 POLICY_VERSION = "g5-mat-shape-deterministic-support-v1"
 SCORING_VERSION = "g5-mat-shape-constructed-scoring-v1"
 EQUIVALENCE_VERSION = "g5-mat-shape-parallel-v1"
-Chapter = Literal["shape_table", "orientation_lab", "solid_net_match"]
+# Where each skill is played at the beach: the sandcastle, the paper-folding table or the sand moulds.
+Chapter = Literal["sandcastle", "paper_folding", "sand_moulds"]
 
 
 @dataclass(frozen=True, slots=True)
@@ -31,9 +32,9 @@ class AtomicSkill:
 
 
 ATOMIC_SKILLS = (
-    AtomicSkill("G5-MAT-SHAPE-TABLE-01", "shape_table", "හැඩතල වගුව පුරවමු", "easy", "shape_property_table"),
-    AtomicSkill("G5-MAT-ORIENTATION-01", "orientation_lab", "තිරස් හා සිරස් හඳුනාගනිමු", "medium", "orientation_identification"),
-    AtomicSkill("G5-MAT-SOLID-NET-01", "solid_net_match", "ඝන වස්තුවට පතරොම ගළපමු", "hard", "solid_net_match"),
+    AtomicSkill("G5-MAT-SHAPE-TABLE-01", "sand_moulds", "හැඩතල වගුව පුරවමු", "easy", "shape_property_table"),
+    AtomicSkill("G5-MAT-ORIENTATION-01", "sandcastle", "තිරස් හා සිරස් හඳුනාගනිමු", "medium", "orientation_identification"),
+    AtomicSkill("G5-MAT-SOLID-NET-01", "paper_folding", "ඝන වස්තුවට පතරොම ගළපමු", "hard", "solid_net_match"),
 )
 SKILLS = {skill.skill_id: skill for skill in ATOMIC_SKILLS}
 SOLIDS = ("cube", "cuboid", "cylinder", "triangular_pyramid")
@@ -102,7 +103,7 @@ def generate_item(skill_id: str, *, role: str, seed: int, simpler: bool = False)
         rows = list(solids)
         if role == "unsupported_after": rows = rows[1:] + rows[:1]
         game: dict[str, object] = {"response_kind": skill.response_kind, "row_ids": rows, "property_fields": ["faces", "vertices", "edges"]}
-        prompt = "රූප බලමින් මුහුණත්, ශීර්ෂ සහ දාර ගණන වගුවේ පුරවන්න."
+        prompt = "කිකීගේ පුවරුව පුරවමු! හැම හැඩේකම මුහුණත්, කොන් සහ දාර කීයද?"
     elif skill.response_kind == "orientation_identification":
         examples = list(ORIENTATIONS)
         rng.shuffle(examples)
@@ -111,12 +112,12 @@ def generate_item(skill_id: str, *, role: str, seed: int, simpler: bool = False)
             examples = [next(e for e in examples if ORIENTATIONS[e] == kind) for kind in ("horizontal", "vertical")]
             rng.shuffle(examples)
         game = {"response_kind": skill.response_kind, "example_ids": examples}
-        prompt = "එක් එක් රූපයේ පෙන්වන දිශාව තිරස් ද සිරස් ද තෝරන්න."
+        prompt = "මාලිගාවේ කෑලි කෙළින්ද බලමු! හැම එකම තිරස්ද, සිරස්ද?"
     else:
         nets = list(solids)
         rng.shuffle(nets)
         game = {"response_kind": skill.response_kind, "solid_ids": solids, "net_ids": nets}
-        prompt = "ඝන වස්තුව තෝරා එය සාදන නිවැරදි පතරොමට ගළපන්න."
+        prompt = "මේ හිස් තැන්වලට හරි හැඩය දාමු! නමලා ඒ හැඩේ හැදෙන කඩදාසිය තෝරමු."
     revision = f"{skill_id}:{role}{':simpler' if simpler else ''}:{seed % 100000}@v1"
     return ShapeItem(f"{skill_id}:{role}", revision, f"{skill_id}:parallel-v1", skill_id, skill.chapter, role, prompt, (), "constructed-response", {}, game)
 
