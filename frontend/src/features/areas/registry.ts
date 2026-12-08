@@ -62,7 +62,7 @@ export const AREA_GAMES = [
 	areaGame("G5-AREA-MAT-12", "mass-adventure", () => import("./maths/mat-12-mass-adventure/NimoParcelDay"), "NimoParcelDay"),
 	areaGame("G5-AREA-MAT-13", "shape-adventure", () => import("./maths/mat-13-shape-adventure/NimoSandcastle"), "NimoSandcastle"),
 	areaGame("G5-AREA-MAT-14", "direction-adventure", () => import("./maths/mat-14-direction-adventure/NimoKiteDay"), "NimoKiteDay"),
-	areaGame("G5-AREA-MAT-15", "decimal-adventure", () => import("./maths/mat-15-decimal-adventure/DecimalAdventureJourney"), "DecimalAdventureJourney"),
+	areaGame("G5-AREA-MAT-15", "decimal-adventure", () => import("./maths/mat-15-decimal-adventure/NimoLightGarden"), "NimoLightGarden"),
 	areaGame("G5-AREA-MAT-16", "roman-adventure", () => import("./maths/mat-16-roman-adventure/RomanAdventureJourney"), "RomanAdventureJourney"),
 	// English
 	areaGame("G5-AREA-ENG-01", "classroom-action-quest", () => import("./english/eng-01-classroom-action-quest/ClassroomActionQuest"), "ClassroomActionQuest"),

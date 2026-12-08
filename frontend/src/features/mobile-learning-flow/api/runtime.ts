@@ -258,10 +258,8 @@ function parseManifest(value: unknown): PresentationManifest | null {
 																								: game.schema_version ===
 																										"decimal-adventure-item-v1"
 																									? [
-																											"decimal_reading_match",
-																											"decimal_tenths_shading",
-																											"tenths_fraction_to_decimal",
-																											"decimal_to_tenths_fraction",
+																											"light_path",
+																											"lantern_wheel",
 																										]
 																									: game.schema_version ===
 																											"mass-adventure-item-v1"

@@ -19,7 +19,8 @@ POLICY_VERSION = "g5-mat-decimal-deterministic-support-v1"
 SCORING_VERSION = "g5-mat-decimal-constructed-scoring-v1"
 EQUIVALENCE_VERSION = "g5-mat-decimal-parallel-v1"
 
-Chapter = Literal["decimal_reading_match", "decimal_tenths_shading", "tenths_fraction_to_decimal", "decimal_to_tenths_fraction"]
+# Where each skill is played in the night garden: the light path or the lantern wheel.
+Chapter = Literal["light_path", "lantern_wheel"]
 READINGS = {
     1: "බින්දුවයි දශම එක", 2: "බින්දුවයි දශම දෙක", 3: "බින්දුවයි දශම තුන",
     4: "බින්දුවයි දශම හතර", 5: "බින්දුවයි දශම පහ", 6: "බින්දුවයි දශම හය",
@@ -46,10 +47,10 @@ class AtomicSkill:
 
 
 ATOMIC_SKILLS = (
-    AtomicSkill("G5-MAT-DECIMAL-READ-01", "decimal_reading_match", "නිවැරදි කියවීම ගළපමු", "easy", "decimal_reading_match"),
-    AtomicSkill("G5-MAT-DECIMAL-SHADE-01", "decimal_tenths_shading", "දශමය රූපයෙන් පෙන්වමු", "easy-medium", "decimal_tenths_shading"),
-    AtomicSkill("G5-MAT-TENTHS-TO-DECIMAL-01", "tenths_fraction_to_decimal", "භාගයෙන් දශමයට", "medium", "tenths_fraction_to_decimal"),
-    AtomicSkill("G5-MAT-DECIMAL-TO-TENTHS-01", "decimal_to_tenths_fraction", "දශමයෙන් භාගයට", "medium-hard", "decimal_to_tenths_fraction"),
+    AtomicSkill("G5-MAT-DECIMAL-READ-01", "light_path", "නිවැරදි කියවීම ගළපමු", "easy", "decimal_reading_match"),
+    AtomicSkill("G5-MAT-DECIMAL-SHADE-01", "lantern_wheel", "දශමය රූපයෙන් පෙන්වමු", "easy-medium", "decimal_tenths_shading"),
+    AtomicSkill("G5-MAT-TENTHS-TO-DECIMAL-01", "light_path", "භාගයෙන් දශමයට", "medium", "tenths_fraction_to_decimal"),
+    AtomicSkill("G5-MAT-DECIMAL-TO-TENTHS-01", "light_path", "දශමයෙන් භාගයට", "medium-hard", "decimal_to_tenths_fraction"),
 )
 SKILLS = {skill.skill_id: skill for skill in ATOMIC_SKILLS}
 
@@ -122,19 +123,19 @@ def generate_item(skill_id: str, *, role: str, seed: int, simpler: bool = False)
             seed=seed, role=role, count=SIMPLER_READING_COUNT if simpler else 4
         )
         game: dict[str, object] = {"response_kind": skill.response_kind, "decimal_tenths": digits, "reading_tiles": readings}
-        prompt = "එක් එක් දශමය එහි නිවැරදි සිංහල කියවීමට ගළපන්න."
+        prompt = "නිමෝ කියන දශමය තියෙන ගලට පනිමු! පහන් ටික පත්තු කරමු."
     elif skill.response_kind == "decimal_tenths_shading":
         tenths = rng.randint(1, highest)
         game = {"response_kind": skill.response_kind, "decimal_tenths": tenths, "representation": rng.choice(("rectangle", "circle")), "total_parts": 10, "accept_any_equal_parts": True}
-        prompt = f"0.{tenths} රූපයෙන් පෙන්වීමට සමාන කොටස් පාට කරන්න."
+        prompt = f"කොටස් දහයෙන් {tenths}ක් එළිය කරමු! ඒ 0.{tenths}."
     elif skill.response_kind == "tenths_fraction_to_decimal":
         numerator = rng.randint(1, highest)
         game = {"response_kind": skill.response_kind, "numerator": numerator, "denominator": 10, "fixed_whole_digit": 0}
-        prompt = "දහයෙන් කොටසට සමාන දශමය සම්පූර්ණ කරන්න."
+        prompt = "මේ භාගය දශමයක් කරමු! හරි ගලට පනිමු."
     else:
         tenths = rng.randint(1, highest)
         game = {"response_kind": skill.response_kind, "decimal_tenths": tenths, "decimal_value": f"0.{tenths}", "fraction_bar_present": True}
-        prompt = "දශමයට සමාන දහයෙන් කොටස සම්පූර්ණ කරන්න."
+        prompt = "මේ දශමය භාගයක් කරමු! උඩට සහ යටට හරි ඉලක්කම් දාමු."
     revision = f"{skill_id}:{role}{':simpler' if simpler else ''}:{seed % 100000}@v1"
     return DecimalItem(f"{skill_id}:{role}", revision, f"{skill_id}:parallel-v1", skill_id, skill.chapter, role, prompt, (), "constructed-response", {}, game)
 

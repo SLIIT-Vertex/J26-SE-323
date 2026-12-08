@@ -5,4 +5,5 @@ export const NIMO = {
 	think: "/curriculum/game/shared/nimo/nimo-think.webp",
 	plane: "/curriculum/game/shared/nimo/nimo-plane.webp",
 	director: "/curriculum/game/shared/nimo/nimo-director.webp",
+	run: "/curriculum/game/shared/nimo/nimo-run.webp",
 } as const;

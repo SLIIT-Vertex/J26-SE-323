@@ -81,3 +81,16 @@ def test_decimal_reading_duplicate_match_is_not_accepted():
     response = deepcopy(correct_response(item.game_data))
     response["matches"][1]["reading_id"] = response["matches"][0]["reading_id"]
     assert validate_constructed_response(item, response)[:2] == (False, "incomplete_or_duplicate_matching")
+
+
+def test_light_garden_chapters_and_spoken_prompts():
+    from app.gamification.content.decimal_adventure import SKILLS, generate_item
+
+    chapters = {skill_id: skill.chapter for skill_id, skill in SKILLS.items()}
+    assert chapters == {
+        "G5-MAT-DECIMAL-READ-01": "light_path",
+        "G5-MAT-DECIMAL-SHADE-01": "lantern_wheel",
+        "G5-MAT-TENTHS-TO-DECIMAL-01": "light_path",
+        "G5-MAT-DECIMAL-TO-TENTHS-01": "light_path",
+    }
+    assert "ගලට" in generate_item("G5-MAT-TENTHS-TO-DECIMAL-01", role="unsupported_before", seed=1).prompt_si

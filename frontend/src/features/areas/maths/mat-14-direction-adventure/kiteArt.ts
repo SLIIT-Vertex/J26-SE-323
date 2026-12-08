@@ -18,7 +18,7 @@ export const KITE_ART = {
 	/** Nimo holding the kite's reel, looking up. */
 	nimoKite: { file: "nimo-kite.webp", ready: true },
 	/** Nimo running, side view facing right (turned round for west). */
-	nimoRun: { file: "nimo-run.webp", ready: true },
+	nimoRun: { file: NIMO.run, ready: true },
 	kite: { file: "kite.webp", ready: true },
 	/** The wind wheel without its pointer, and the pointer that turns on it. */
 	windWheel: { file: "wind-wheel.webp", ready: true },

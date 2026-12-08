@@ -1,0 +1,763 @@
+/* Nimo's Light Garden. Design space 1920×1080; --px is one design pixel. */
+.light-garden {
+	--light-ink: #2a2248;
+	--light-gold: #ffd54f;
+	--light-glow: rgb(255 213 79 / 85%);
+	--light-cream: #fff8e6;
+	--light-night: #3d3560;
+	position: absolute;
+	inset: 0;
+	background:
+		var(--light-bg, linear-gradient(#10183a, #1e2d5a 45%, #23473a 46%, #1c3a2c))
+		center / cover no-repeat,
+		#1c3a2c;
+	color: var(--light-ink);
+	font-size: calc(var(--px) * 40);
+}
+
+/* ---- Placeholders and shared pieces ---- */
+
+.light-shape {
+	display: inline-grid;
+	place-items: center;
+	box-sizing: border-box;
+	border: calc(var(--px) * 4) dashed rgb(255 255 255 / 55%);
+	border-radius: calc(var(--px) * 24);
+	background: rgb(255 255 255 / 18%);
+}
+
+.light-shape::after {
+	content: attr(data-art);
+	color: rgb(255 255 255 / 75%);
+	font-size: calc(var(--px) * 22);
+}
+
+.light-path button,
+.light-board button {
+	min-width: 0;
+	min-height: 0;
+	border-style: none;
+	color: inherit;
+	font: inherit;
+}
+
+/* Nimo with his speech bubble. */
+.nimo-says {
+	display: flex;
+	align-items: center;
+	gap: calc(var(--px) * 10);
+}
+
+.nimo-says-art {
+	flex: none;
+	width: calc(var(--px) * 120);
+	height: calc(var(--px) * 150);
+	object-fit: contain;
+	object-position: bottom;
+}
+
+.nimo-says-bubble {
+	position: relative;
+	margin: 0;
+	padding: calc(var(--px) * 12) calc(var(--px) * 26);
+	border: calc(var(--px) * 5) solid var(--light-ink);
+	border-radius: calc(var(--px) * 34);
+	background: #fff;
+	font-size: calc(var(--px) * 32);
+	font-weight: 700;
+	line-height: 1.35;
+	box-shadow: 0 calc(var(--px) * 6) 0 rgb(0 0 0 / 25%);
+}
+
+.nimo-says-bubble::before {
+	content: "";
+	position: absolute;
+	top: 50%;
+	left: calc(var(--px) * -24);
+	border-width: calc(var(--px) * 14) calc(var(--px) * 24) calc(var(--px) * 14) 0;
+	border-style: solid;
+	border-color: transparent var(--light-ink) transparent transparent;
+	transform: translateY(-50%);
+}
+
+.nimo-says[data-mood="cheer"] .nimo-says-art {
+	animation: light-hop 450ms ease-in-out infinite alternate;
+}
+
+/* A fraction: top number, bar, bottom number. */
+.fraction {
+	display: inline-flex;
+	flex-direction: column;
+	align-items: center;
+	vertical-align: middle;
+	line-height: 1;
+}
+
+.fraction b {
+	min-width: 1.2em;
+	text-align: center;
+}
+
+.fraction i {
+	align-self: stretch;
+	height: calc(var(--px) * 5);
+	margin: calc(var(--px) * 6) 0;
+	border-radius: calc(var(--px) * 3);
+	background: currentColor;
+}
+
+.digit-row,
+.chip-row {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: calc(var(--px) * 10);
+}
+
+.light-garden .digit-chip {
+	width: calc(var(--px) * 72);
+	height: calc(var(--px) * 72);
+	border-radius: calc(var(--px) * 18);
+	background: #fff;
+	box-shadow: inset 0 0 0 calc(var(--px) * 4) #d9c27a;
+	font-size: calc(var(--px) * 44);
+	font-weight: 900;
+	cursor: pointer;
+}
+
+.digit-chip[data-chosen] {
+	background: var(--light-gold);
+	box-shadow: inset 0 0 0 calc(var(--px) * 5) #b8860b;
+}
+
+.den-chip {
+	position: relative;
+	display: grid;
+	place-items: center;
+	width: calc(var(--px) * 100);
+	height: calc(var(--px) * 100);
+	padding: 0;
+	background: none;
+	cursor: pointer;
+}
+
+.den-chip-art {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+}
+
+.den-chip b {
+	position: relative;
+	color: #fff;
+	font-size: calc(var(--px) * 38);
+	font-weight: 900;
+	text-shadow: 0 calc(var(--px) * 3) 0 rgb(0 0 0 / 45%);
+}
+
+.den-chip[data-chosen] {
+	transform: translateY(calc(var(--px) * -10)) scale(1.08);
+	filter: drop-shadow(0 0 calc(var(--px) * 14) var(--light-glow));
+}
+
+.den-chip:disabled {
+	opacity: 0.45;
+}
+
+.den-chip[data-chosen]:disabled {
+	opacity: 1;
+}
+
+.tenths-small {
+	font-size: calc(var(--px) * 34);
+}
+
+.den-chip[data-ghost],
+.digit-chip[data-ghost] {
+	animation: ghost-glow 1s ease-in-out infinite alternate;
+}
+
+/* ---- The light path (the mission) ---- */
+
+.light-path {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+}
+
+.path-firefly {
+	position: absolute;
+	top: calc(var(--px) * 330);
+	left: calc(var(--px) * 180);
+	width: calc(var(--px) * 70);
+	height: calc(var(--px) * 70);
+	object-fit: contain;
+	filter: drop-shadow(0 0 calc(var(--px) * 16) var(--light-glow));
+	animation: firefly-drift 7s ease-in-out infinite alternate;
+	pointer-events: none;
+}
+
+.path-firefly-2 {
+	top: calc(var(--px) * 480);
+	left: calc(var(--px) * 1560);
+	animation-duration: 9s;
+	animation-delay: -3s;
+}
+
+.path-firefly-3 {
+	top: calc(var(--px) * 610);
+	left: calc(var(--px) * 760);
+	width: calc(var(--px) * 54);
+	height: calc(var(--px) * 54);
+	animation-duration: 11s;
+	animation-delay: -6s;
+}
+
+.path-nimo-says {
+	position: absolute;
+	z-index: 2;
+	top: calc(var(--px) * 14);
+	left: calc(var(--px) * 230);
+	max-width: calc(var(--px) * 1180);
+}
+
+.path-sign {
+	position: absolute;
+	z-index: 1;
+	top: calc(var(--px) * 160);
+	left: 50%;
+	display: grid;
+	justify-items: center;
+	gap: calc(var(--px) * 12);
+	min-width: calc(var(--px) * 420);
+	padding: calc(var(--px) * 14) calc(var(--px) * 36);
+	border: calc(var(--px) * 6) solid #c9a227;
+	border-radius: calc(var(--px) * 34);
+	background: var(--light-cream);
+	box-shadow: 0 0 calc(var(--px) * 40) rgb(255 213 79 / 55%);
+	transform: translateX(-50%);
+}
+
+.sign-line {
+	margin: 0;
+	font-size: calc(var(--px) * 58);
+	font-weight: 900;
+	line-height: 1.1;
+	white-space: nowrap;
+}
+
+.sign-answer,
+.sign-line > strong {
+	color: #c62828;
+}
+
+.sign-reading {
+	font-size: calc(var(--px) * 50);
+}
+
+.path-sign[data-kind="read"] {
+	top: calc(var(--px) * 150);
+}
+
+.sign-small {
+	font-size: calc(var(--px) * 44);
+}
+
+.path-stones {
+	position: absolute;
+	inset: 0;
+}
+
+.stone-spot {
+	position: absolute;
+	width: calc(var(--px) * 156);
+	height: calc(var(--px) * 104);
+	transform: translate(-50%, -50%);
+}
+
+.stone {
+	position: relative;
+	display: grid;
+	place-items: center;
+	width: 100%;
+	height: 100%;
+	padding: 0;
+	background: none;
+	cursor: pointer;
+}
+
+.stone:disabled {
+	opacity: 1;
+	cursor: default;
+}
+
+.stone-art {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+}
+
+.stone-word {
+	position: relative;
+	color: #2a2248;
+	font-size: calc(var(--px) * 40);
+	font-weight: 900;
+	text-shadow: 0 0 calc(var(--px) * 6) rgb(255 255 255 / 80%);
+}
+
+.stone-spot[data-glow] .stone-art {
+	filter: drop-shadow(0 0 calc(var(--px) * 22) var(--light-glow));
+	animation: light-on 500ms ease-out var(--delay, 0ms) both;
+}
+
+.stone-spot[data-aim]::after {
+	content: "";
+	position: absolute;
+	inset: calc(var(--px) * -14);
+	border: calc(var(--px) * 6) solid #fff3b0;
+	border-radius: 50%;
+	box-shadow: 0 0 calc(var(--px) * 30) var(--light-glow);
+	animation: aim-pulse 380ms ease-in-out infinite alternate;
+	pointer-events: none;
+}
+
+.light-path .stone-lamp {
+	position: absolute;
+	bottom: calc(100% + var(--px) * 250);
+	left: 50%;
+	padding: 0;
+	background: none;
+	font-size: calc(var(--px) * 92);
+	line-height: 1;
+	filter: grayscale(1) brightness(0.55);
+	transform: translateX(-50%);
+}
+
+.stone-lamp::before {
+	content: "";
+	position: absolute;
+	bottom: 100%;
+	left: 50%;
+	width: calc(var(--px) * 4);
+	height: calc(var(--px) * 60);
+	background: rgb(255 255 255 / 45%);
+}
+
+.stone-lamp:disabled {
+	opacity: 1;
+}
+
+.stone-lamp[data-lit] {
+	filter: drop-shadow(0 0 calc(var(--px) * 22) var(--light-glow));
+	animation: light-on 500ms ease-out both;
+}
+
+.light-path[data-outcome="wrong"] .stone-spot[data-glow] .stone-art {
+	animation: flicker 900ms steps(2) 2;
+}
+
+.path-nimo {
+	position: absolute;
+	z-index: 1;
+	width: calc(var(--px) * 190);
+	height: calc(var(--px) * 240);
+	margin-top: calc(var(--px) * -36);
+	transform: translate(-50%, -100%);
+	transition:
+		left 450ms ease-in-out,
+		top 450ms ease-in-out;
+	pointer-events: none;
+}
+
+.path-nimo-art {
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+	object-position: bottom;
+}
+
+.path-nimo[data-jumping] .path-nimo-art {
+	animation: nimo-jump 450ms ease-out;
+}
+
+.light-path[data-outcome="correct"] .path-nimo-art {
+	animation: light-hop 450ms ease-in-out infinite alternate;
+}
+
+.light-path .jump-button {
+	position: absolute;
+	left: calc(var(--px) * 40);
+	bottom: calc(var(--px) * 26);
+	width: calc(var(--px) * 280);
+	height: calc(var(--px) * 120);
+	background:
+		url("/curriculum/game/G5-AREA-MAT-15/kit/button-round.png") center / 100%
+		100% no-repeat;
+	font-size: calc(var(--px) * 40);
+	font-weight: 900;
+	touch-action: none;
+	user-select: none;
+	cursor: pointer;
+}
+
+.jump-button:active {
+	transform: translateY(calc(var(--px) * 6));
+}
+
+.jump-hand {
+	position: absolute;
+	right: calc(var(--px) * -40);
+	bottom: calc(var(--px) * -10);
+	width: calc(var(--px) * 100);
+	height: calc(var(--px) * 110);
+	object-fit: contain;
+	filter: drop-shadow(0 0 calc(var(--px) * 6) rgb(0 0 0 / 60%));
+	animation: hand-press 1.4s ease-in-out infinite;
+	pointer-events: none;
+}
+
+.path-send {
+	position: absolute;
+	right: calc(var(--px) * 30);
+	bottom: calc(var(--px) * 26);
+}
+
+/* ---- The help games: a board beside the help words ---- */
+
+.light-board {
+	position: relative;
+	width: calc(var(--px) * 1060);
+	height: calc(var(--px) * 930);
+	color: var(--light-ink);
+}
+
+.light-board > .nimo-says {
+	position: absolute;
+	z-index: 2;
+	top: 0;
+	left: 0;
+	max-width: calc(var(--px) * 1000);
+}
+
+.tenths-card {
+	position: absolute;
+	display: grid;
+	justify-items: center;
+	align-content: center;
+	gap: calc(var(--px) * 14);
+	box-sizing: border-box;
+	padding: calc(var(--px) * 20);
+	border: calc(var(--px) * 6) solid #c9a227;
+	border-radius: calc(var(--px) * 30);
+	background: var(--light-cream);
+	box-shadow: 0 0 calc(var(--px) * 30) rgb(255 213 79 / 45%);
+}
+
+.tenths-goal,
+.tenths-live {
+	margin: 0;
+	font-size: calc(var(--px) * 52);
+	font-weight: 900;
+	white-space: nowrap;
+}
+
+.tenths-goal strong,
+.tenths-live strong {
+	color: #c62828;
+}
+
+.tenths-live .fraction {
+	margin-left: calc(var(--px) * 12);
+}
+
+.reading-card {
+	margin: 0;
+	padding: calc(var(--px) * 8) calc(var(--px) * 20);
+	border-radius: calc(var(--px) * 18);
+	background: #fff3c4;
+	font-size: calc(var(--px) * 34);
+	font-weight: 800;
+	text-align: center;
+}
+
+.light-board .tenths-done {
+	min-width: 0;
+	padding: 0 calc(var(--px) * 24);
+	font-size: calc(var(--px) * 32);
+}
+
+.reading-done {
+	display: grid;
+	gap: calc(var(--px) * 4);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	font-size: calc(var(--px) * 24);
+	font-weight: 700;
+}
+
+.reading-done strong {
+	margin-right: calc(var(--px) * 10);
+	color: #c62828;
+}
+
+/* The lantern wheel. */
+.lantern-wheel .tenths-card {
+	top: calc(var(--px) * 230);
+	right: 0;
+	width: calc(var(--px) * 330);
+	min-height: calc(var(--px) * 300);
+}
+
+.wheel-face {
+	position: absolute;
+	left: calc(var(--px) * 74);
+	top: calc(var(--px) * 214);
+	width: calc(var(--px) * 612);
+	height: calc(var(--px) * 612);
+}
+
+.wheel-face svg {
+	width: 100%;
+	height: 100%;
+	overflow: visible;
+}
+
+.wheel-face[data-spinning] {
+	animation: wheel-spin 1.4s ease-in-out;
+}
+
+.wheel-part {
+	fill: var(--light-night);
+	stroke: #e0b84a;
+	stroke-width: 5;
+	transition: fill 200ms;
+}
+
+.wheel-part[data-lit] {
+	fill: var(--light-gold);
+	filter: drop-shadow(0 0 12px rgb(255 213 79 / 90%));
+}
+
+.wheel-hub {
+	fill: #e0b84a;
+	stroke: #8a6a12;
+	stroke-width: 4;
+}
+
+.part-tap {
+	position: absolute;
+	width: calc(var(--px) * 112);
+	height: calc(var(--px) * 112);
+	padding: 0;
+	border-radius: 50%;
+	background: transparent;
+	transform: translate(-50%, -50%);
+	cursor: pointer;
+}
+
+.part-tap[data-ghost] {
+	animation: ghost-glow 1s ease-in-out infinite alternate;
+}
+
+.wheel-frame {
+	position: absolute;
+	z-index: 1;
+	left: calc(var(--px) * 23);
+	top: calc(var(--px) * 164);
+	width: calc(var(--px) * 714);
+	height: calc(var(--px) * 710);
+	object-fit: fill;
+	pointer-events: none;
+}
+
+.wheel-frame.light-shape {
+	border-radius: 50%;
+	background: none;
+}
+
+/* The firefly lantern. */
+.lantern-board-art {
+	position: absolute;
+	left: calc(var(--px) * 30);
+	top: calc(var(--px) * 160);
+	width: calc(var(--px) * 1000);
+	height: calc(var(--px) * 524);
+	object-fit: fill;
+}
+
+.lantern-boxes {
+	position: absolute;
+	left: calc(var(--px) * 179);
+	top: calc(var(--px) * 297);
+	display: grid;
+	grid-template-columns: repeat(5, calc(var(--px) * 130));
+	grid-template-rows: repeat(2, calc(var(--px) * 130));
+	gap: calc(var(--px) * 12);
+}
+
+.lantern-box {
+	position: relative;
+	display: grid;
+	place-items: center;
+	padding: 0;
+	background: none;
+	cursor: pointer;
+}
+
+.lantern-box:disabled {
+	opacity: 1;
+}
+
+.lantern-box-art {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+}
+
+.lantern-box[data-lit] .lantern-box-art {
+	filter: drop-shadow(0 0 calc(var(--px) * 18) var(--light-glow));
+}
+
+.box-firefly {
+	position: relative;
+	width: 72%;
+	height: 72%;
+	object-fit: contain;
+	animation: firefly-in 450ms cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+.lantern-box[data-ghost] {
+	border-radius: calc(var(--px) * 20);
+	animation: ghost-glow 1s ease-in-out infinite alternate;
+}
+
+.free-fireflies {
+	position: absolute;
+	left: calc(var(--px) * 90);
+	right: calc(var(--px) * 90);
+	top: calc(var(--px) * 690);
+	display: flex;
+	justify-content: center;
+	gap: calc(var(--px) * 12);
+	pointer-events: none;
+}
+
+.free-firefly-art {
+	width: calc(var(--px) * 62);
+	height: calc(var(--px) * 62);
+	object-fit: contain;
+	filter: drop-shadow(0 0 calc(var(--px) * 10) var(--light-glow));
+	animation: firefly-bob 1.6s ease-in-out infinite alternate;
+}
+
+.free-firefly[data-side="right"] .free-firefly-art {
+	animation-delay: -0.8s;
+}
+
+.firefly-lantern .tenths-card {
+	left: 50%;
+	bottom: 0;
+	grid-auto-flow: column;
+	width: max-content;
+	max-width: calc(var(--px) * 1000);
+	min-height: calc(var(--px) * 170);
+	transform: translateX(-50%);
+}
+
+/* ---- Motion ---- */
+
+@keyframes light-hop {
+	to {
+		transform: translateY(calc(var(--px) * -14));
+	}
+}
+
+@keyframes nimo-jump {
+	40% {
+		transform: translateY(calc(var(--px) * -110));
+	}
+}
+
+@keyframes light-on {
+	from {
+		filter: none;
+		transform: scale(0.92);
+	}
+}
+
+@keyframes flicker {
+	50% {
+		filter: brightness(0.4);
+	}
+}
+
+@keyframes aim-pulse {
+	to {
+		transform: scale(1.08);
+	}
+}
+
+@keyframes hand-press {
+	50% {
+		transform: scale(0.85) translateY(calc(var(--px) * 8));
+	}
+}
+
+@keyframes firefly-drift {
+	to {
+		transform: translate(calc(var(--px) * 90), calc(var(--px) * -60));
+	}
+}
+
+@keyframes firefly-bob {
+	to {
+		transform: translateY(calc(var(--px) * -14));
+	}
+}
+
+@keyframes firefly-in {
+	from {
+		transform: translateY(calc(var(--px) * 300)) scale(0.4);
+		opacity: 0;
+	}
+}
+
+@keyframes wheel-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+@keyframes ghost-glow {
+	from {
+		box-shadow: 0 0 0 calc(var(--px) * 4) rgb(255 213 79 / 40%);
+	}
+
+	to {
+		box-shadow: 0 0 calc(var(--px) * 30) calc(var(--px) * 10)
+			rgb(255 213 79 / 90%);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.light-garden .path-firefly,
+	.light-garden .free-firefly-art,
+	.light-garden .jump-hand,
+	.light-garden .path-nimo-art,
+	.light-garden .wheel-face,
+	.light-garden .nimo-says-art,
+	.light-garden .stone-art {
+		animation: none;
+	}
+
+	.light-garden .path-nimo {
+		transition: none;
+	}
+}
