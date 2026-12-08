@@ -73,3 +73,15 @@ def test_public_game_data_never_contains_explicit_answer_map():
         item = generate_item(skill.skill_id, role="unsupported_before", seed=5)
         assert "correct_response" not in item.game_data
         assert "answers" not in item.game_data
+
+
+def test_kite_day_chapters_and_spoken_prompts():
+    from app.gamification.content.direction_adventure import SKILLS
+
+    chapters = {skill_id: skill.chapter for skill_id, skill in SKILLS.items()}
+    assert chapters == {
+        "G5-MAT-DIRECTION-MAIN-01": "flag_run",
+        "G5-MAT-DIRECTION-SECONDARY-01": "wind_wheel",
+        "G5-MAT-DIRECTION-SCENE-01": "kite_flying",
+    }
+    assert "සරුංගලය" in generate_item("G5-MAT-DIRECTION-SCENE-01", role="unsupported_before", seed=1).prompt_si

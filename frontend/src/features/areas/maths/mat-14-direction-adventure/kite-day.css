@@ -1,0 +1,811 @@
+/* Nimo's Kite Day. Design space 1920×1080; --px is one design pixel. */
+.kite-day {
+	--kite-ink: #1d3b5a;
+	--kite-red: #d32f2f;
+	--kite-gold: #ffd166;
+	--kite-cream: #fff8e8;
+	position: absolute;
+	inset: 0;
+	background:
+		var(--kite-bg, linear-gradient(#8fd8ff, #b6e6ff 30%, #8fd16b 31%, #6dbb4c))
+		center / cover no-repeat,
+		#6dbb4c;
+	color: var(--kite-ink);
+	font-size: calc(var(--px) * 40);
+}
+
+/* ---- Placeholders and shared pieces ---- */
+
+.kite-shape {
+	display: inline-grid;
+	place-items: center;
+	box-sizing: border-box;
+	border: calc(var(--px) * 4) dashed rgb(29 59 90 / 45%);
+	border-radius: calc(var(--px) * 24);
+	background: rgb(255 255 255 / 45%);
+}
+
+.kite-shape::after {
+	content: attr(data-art);
+	color: rgb(29 59 90 / 60%);
+	font-size: calc(var(--px) * 22);
+}
+
+.kite-field button,
+.kite-board button {
+	min-width: 0;
+	min-height: 0;
+	border-style: none;
+	color: inherit;
+	font: inherit;
+}
+
+.kite-say {
+	color: var(--kite-red);
+}
+
+/* Nimo with his speech bubble (the help games). */
+.nimo-says {
+	display: flex;
+	align-items: center;
+	gap: calc(var(--px) * 10);
+}
+
+.nimo-says-art {
+	flex: none;
+	width: calc(var(--px) * 120);
+	height: calc(var(--px) * 150);
+	object-fit: contain;
+	object-position: bottom;
+}
+
+.nimo-says-bubble,
+.kite-bubble {
+	position: relative;
+	margin: 0;
+	padding: calc(var(--px) * 12) calc(var(--px) * 26);
+	border: calc(var(--px) * 5) solid var(--kite-ink);
+	border-radius: calc(var(--px) * 34);
+	background: #fff;
+	font-size: calc(var(--px) * 32);
+	font-weight: 700;
+	line-height: 1.35;
+	box-shadow: 0 calc(var(--px) * 6) 0 rgb(0 0 0 / 18%);
+}
+
+.nimo-says-bubble::before {
+	content: "";
+	position: absolute;
+	top: 50%;
+	left: calc(var(--px) * -24);
+	border-width: calc(var(--px) * 14) calc(var(--px) * 24) calc(var(--px) * 14) 0;
+	border-style: solid;
+	border-color: transparent var(--kite-ink) transparent transparent;
+	transform: translateY(-50%);
+}
+
+.nimo-says[data-mood="cheer"] .nimo-says-art {
+	animation: kite-hop 450ms ease-in-out infinite alternate;
+}
+
+.kite-bubble[data-nudge] {
+	border-color: #e08a00;
+}
+
+/* The map compass: north at the top. */
+.compass-card {
+	position: absolute;
+	box-sizing: border-box;
+	width: calc(var(--px) * 320);
+	height: calc(var(--px) * 250);
+	border: calc(var(--px) * 6) solid #8a5a2b;
+	border-radius: calc(var(--px) * 28);
+	background:
+		url("/curriculum/game/G5-AREA-MAT-14/kit/parchment.jpg") center / cover;
+	box-shadow: 0 calc(var(--px) * 6) 0 rgb(0 0 0 / 20%);
+}
+
+.compass-rose {
+	position: absolute;
+	top: 24%;
+	left: 33%;
+	width: 34%;
+	height: 52%;
+	object-fit: contain;
+}
+
+.compass-word {
+	position: absolute;
+	font-size: calc(var(--px) * 26);
+	font-weight: 900;
+	line-height: 1;
+	white-space: nowrap;
+}
+
+.compass-word[data-at="north"] {
+	top: 5%;
+	left: 50%;
+	color: var(--kite-red);
+	transform: translateX(-50%);
+}
+
+.compass-word[data-at="south"] {
+	bottom: 5%;
+	left: 50%;
+	transform: translateX(-50%);
+}
+
+.compass-word[data-at="east"] {
+	top: 50%;
+	right: 3%;
+	font-size: calc(var(--px) * 21);
+	transform: translateY(-50%);
+}
+
+.compass-word[data-at="west"] {
+	top: 50%;
+	left: 3%;
+	font-size: calc(var(--px) * 21);
+	transform: translateY(-50%);
+}
+
+/* A place (or flag stand) around the middle. */
+.kite-spot {
+	position: absolute;
+	display: grid;
+	justify-items: center;
+	align-content: end;
+	width: calc(var(--px) * 210);
+	height: calc(var(--px) * 170);
+	transform: translate(-50%, -50%);
+	pointer-events: none;
+}
+
+.spot-art {
+	width: calc(var(--px) * 200);
+	height: calc(var(--px) * 130);
+	object-fit: contain;
+	object-position: bottom;
+	filter: drop-shadow(0 calc(var(--px) * 6) 0 rgb(0 0 0 / 18%));
+}
+
+.spot-stand {
+	width: calc(var(--px) * 80);
+	height: calc(var(--px) * 80);
+	object-fit: contain;
+}
+
+.spot-name {
+	margin-top: calc(var(--px) * -6);
+	padding: calc(var(--px) * 2) calc(var(--px) * 14);
+	border-radius: calc(var(--px) * 16);
+	background: rgb(255 255 255 / 88%);
+	font-size: calc(var(--px) * 22);
+	font-weight: 800;
+	white-space: nowrap;
+}
+
+.kite-spot:not([data-asked]) {
+	opacity: 0.5;
+}
+
+.spot-flag {
+	position: absolute;
+	top: calc(var(--px) * -60);
+	right: calc(var(--px) * -64);
+	padding: 0;
+	background: none;
+	pointer-events: auto;
+}
+
+.spot-flag:disabled {
+	opacity: 1;
+}
+
+.kite-field[data-outcome="correct"] .spot-flag {
+	background:
+		url("/curriculum/game/G5-AREA-MAT-14/kit/star-burst.png") center / contain
+		no-repeat;
+}
+
+.planted-flag {
+	position: relative;
+	display: block;
+	width: calc(var(--px) * 120);
+	height: calc(var(--px) * 150);
+	animation: flag-plant 450ms cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.planted-flag img {
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+	object-position: left bottom;
+	transform-origin: 10% 100%;
+}
+
+.planted-flag small {
+	position: absolute;
+	top: 58%;
+	left: 0;
+	padding: calc(var(--px) * 2) calc(var(--px) * 12);
+	border: calc(var(--px) * 3) solid var(--kite-ink);
+	border-radius: calc(var(--px) * 16);
+	background: #fff;
+	color: var(--kite-ink);
+	font-size: calc(var(--px) * 22);
+	font-weight: 900;
+	white-space: nowrap;
+}
+
+.planted-flag[data-waving] img {
+	animation: flag-wave 700ms ease-in-out infinite alternate;
+}
+
+/* The kite's route: a road line from the middle out to a spot. */
+.route-line {
+	position: absolute;
+	height: calc(var(--px) * 24);
+	margin-top: calc(var(--px) * -12);
+	background:
+		url("/curriculum/game/G5-AREA-MAT-14/kit/path.png") left center / auto 100%
+		repeat-x;
+	opacity: 0.75;
+	transform-origin: 0 50%;
+	pointer-events: none;
+}
+
+.route-line[data-fresh] {
+	opacity: 1;
+	animation: route-grow 650ms ease-out;
+}
+
+/* ---- The kite field (the mission) ---- */
+
+.kite-field {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+	touch-action: none;
+}
+
+.kite-cloud {
+	position: absolute;
+	top: calc(var(--px) * 150);
+	left: -20%;
+	width: calc(var(--px) * 260);
+	height: calc(var(--px) * 150);
+	object-fit: contain;
+	opacity: 0.9;
+	animation: cloud-drift 46s linear infinite;
+	pointer-events: none;
+}
+
+.kite-cloud-2 {
+	top: calc(var(--px) * 60);
+	width: calc(var(--px) * 200);
+	animation-duration: 64s;
+	animation-delay: -30s;
+}
+
+.kite-field > .kite-bubble {
+	position: absolute;
+	z-index: 2;
+	top: calc(var(--px) * 18);
+	left: calc(var(--px) * 280);
+	max-width: calc(var(--px) * 1080);
+}
+
+.kite-compass {
+	top: calc(var(--px) * 20);
+	right: calc(var(--px) * 24);
+}
+
+.field-nimo {
+	position: absolute;
+	left: calc(var(--px) * 850);
+	top: calc(var(--px) * 465);
+	width: calc(var(--px) * 220);
+	height: calc(var(--px) * 270);
+	object-fit: contain;
+	object-position: bottom;
+	pointer-events: none;
+}
+
+.kite-field[data-outcome="correct"] .field-nimo {
+	animation: kite-hop 450ms ease-in-out infinite alternate;
+}
+
+.kite-flyer {
+	position: absolute;
+	width: calc(var(--px) * 120);
+	height: calc(var(--px) * 120);
+	transform: translate(-50%, -50%);
+	transition:
+		left 650ms ease-out,
+		top 650ms ease-out;
+	pointer-events: none;
+}
+
+.kite-art {
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+	animation: kite-sway 1.4s ease-in-out infinite alternate;
+}
+
+.kite-flyer[data-tangled] .kite-art {
+	animation: kite-tangle 600ms ease-in-out 3;
+}
+
+.kite-flyer[data-loop] .kite-art {
+	animation: kite-loop 1.2s ease-in-out 2;
+}
+
+.kite-hand {
+	position: absolute;
+	left: calc(var(--px) * 1000);
+	top: calc(var(--px) * 640);
+	width: calc(var(--px) * 110);
+	height: calc(var(--px) * 120);
+	object-fit: contain;
+	filter: drop-shadow(0 0 calc(var(--px) * 6) rgb(0 0 0 / 50%));
+	animation: hand-swipe 1.6s ease-in-out infinite;
+	pointer-events: none;
+}
+
+.kite-send {
+	position: absolute;
+	right: calc(var(--px) * 24);
+	bottom: calc(var(--px) * 420);
+}
+
+/* The yellow arrow pad. */
+.arrow-pad {
+	position: absolute;
+	right: calc(var(--px) * 24);
+	bottom: calc(var(--px) * 24);
+	display: grid;
+	grid-template-columns: repeat(3, calc(var(--px) * 118));
+	grid-template-rows: repeat(3, calc(var(--px) * 118));
+	gap: calc(var(--px) * 8);
+}
+
+.arrow-key {
+	display: grid;
+	place-items: center;
+	padding: 0;
+	background:
+		url("/curriculum/game/G5-AREA-MAT-14/kit/button-square.png") center / 100%
+		100% no-repeat;
+	cursor: pointer;
+}
+
+.arrow-key:active {
+	transform: translateY(calc(var(--px) * 4));
+}
+
+.arrow-key:disabled {
+	opacity: 0.55;
+}
+
+.arrow-key-art {
+	width: 52%;
+	height: 52%;
+	object-fit: contain;
+	transform: rotate(var(--turn));
+}
+
+.arrow-key[data-ghost] {
+	animation: ghost-glow 1s ease-in-out infinite alternate;
+}
+
+.arrow-pad-middle {
+	display: grid;
+	place-items: center;
+}
+
+.arrow-pad-kite {
+	width: 70%;
+	height: 70%;
+	object-fit: contain;
+}
+
+/* ---- The help games: a board beside the help words ---- */
+
+.kite-board {
+	position: relative;
+	width: calc(var(--px) * 1060);
+	height: calc(var(--px) * 930);
+	color: var(--kite-ink);
+	touch-action: none;
+}
+
+.kite-arena {
+	position: absolute;
+	inset: 0;
+}
+
+.kite-board > .nimo-says {
+	position: absolute;
+	z-index: 2;
+	top: 0;
+	left: 0;
+	max-width: calc(var(--px) * 900);
+}
+
+.kite-board > .board-bubble {
+	position: absolute;
+	z-index: 2;
+	top: calc(var(--px) * 10);
+	left: calc(var(--px) * 30);
+	max-width: calc(var(--px) * 760);
+}
+
+.board-spot {
+	width: calc(var(--px) * 170);
+	height: calc(var(--px) * 140);
+}
+
+.board-spot .spot-art {
+	width: calc(var(--px) * 160);
+	height: calc(var(--px) * 105);
+}
+
+.board-spot .spot-name {
+	font-size: calc(var(--px) * 19);
+}
+
+.board-compass {
+	top: calc(var(--px) * 120);
+	right: 0;
+	width: calc(var(--px) * 240);
+	height: calc(var(--px) * 190);
+}
+
+.board-compass .compass-word {
+	font-size: calc(var(--px) * 20);
+}
+
+.kite-board .arrow-pad {
+	right: 0;
+	bottom: 0;
+	grid-template-columns: repeat(3, calc(var(--px) * 104));
+	grid-template-rows: repeat(3, calc(var(--px) * 104));
+}
+
+/* The wind wheel. */
+.wheel {
+	position: absolute;
+	width: calc(var(--px) * 320);
+	height: calc(var(--px) * 320);
+	transform: translate(-50%, -50%);
+	cursor: grab;
+	touch-action: none;
+}
+
+.wheel-art {
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+	border-radius: 50%;
+}
+
+.wheel[data-spinning] .wheel-art {
+	animation: wheel-spin 900ms ease-out;
+}
+
+.wheel-pointer {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: calc(var(--px) * 280);
+	height: calc(var(--px) * 280);
+	transition: transform 250ms ease-out;
+	pointer-events: none;
+}
+
+.wheel-pointer-art {
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+}
+
+.wheel-word {
+	position: absolute;
+	padding: calc(var(--px) * 4) calc(var(--px) * 16);
+	border: calc(var(--px) * 4) solid #c8a165;
+	border-radius: calc(var(--px) * 22);
+	background: var(--kite-cream);
+	font-size: calc(var(--px) * 26);
+	font-weight: 800;
+	white-space: nowrap;
+	transform: translate(-50%, -50%);
+	pointer-events: none;
+}
+
+.wheel-word[data-pointed] {
+	border-color: #e0a400;
+	background: var(--kite-gold);
+}
+
+.wheel-word[data-ghost] {
+	animation: ghost-glow 1s ease-in-out infinite alternate;
+}
+
+.wheel-hand {
+	position: absolute;
+	left: calc(var(--px) * 560);
+	top: calc(var(--px) * 560);
+	width: calc(var(--px) * 110);
+	height: calc(var(--px) * 110);
+	object-fit: contain;
+	filter: drop-shadow(0 0 calc(var(--px) * 6) rgb(0 0 0 / 50%));
+	animation: hand-tap 1.2s ease-in-out infinite;
+	pointer-events: none;
+}
+
+.wheel-buttons {
+	position: absolute;
+	right: 0;
+	top: calc(var(--px) * 330);
+	display: grid;
+	justify-items: center;
+	gap: calc(var(--px) * 18);
+}
+
+.kite-board .wheel-turn {
+	width: calc(var(--px) * 120);
+	height: calc(var(--px) * 120);
+	padding: 0;
+	background:
+		url("/curriculum/game/G5-AREA-MAT-14/kit/button-round.png") center / 100%
+		100% no-repeat;
+	font-size: calc(var(--px) * 64);
+	font-weight: 900;
+	line-height: 1;
+	cursor: pointer;
+}
+
+.kite-board .wheel-blow {
+	padding: calc(var(--px) * 16) calc(var(--px) * 24);
+	border-radius: calc(var(--px) * 40);
+	background: #2e9e47;
+	box-shadow: 0 calc(var(--px) * 8) 0 #1d6b2f;
+	color: #fff;
+	font-size: calc(var(--px) * 32);
+	font-weight: 900;
+	white-space: nowrap;
+	cursor: pointer;
+}
+
+.wheel-blow:disabled {
+	opacity: 0.5;
+}
+
+.wheel-blow[data-ghost] {
+	animation: ghost-glow 1s ease-in-out infinite alternate;
+}
+
+.flying-kite {
+	position: absolute;
+	z-index: 1;
+	width: calc(var(--px) * 110);
+	height: calc(var(--px) * 110);
+	transform: translate(-50%, -50%);
+	animation: kite-out 1s ease-out forwards;
+	pointer-events: none;
+}
+
+/* Running to the flags. */
+.run-nimo {
+	position: absolute;
+	z-index: 1;
+	width: calc(var(--px) * 180);
+	height: calc(var(--px) * 230);
+	transform: translate(-50%, -60%);
+	transition:
+		left 550ms ease-in-out,
+		top 550ms ease-in-out;
+	pointer-events: none;
+}
+
+.run-nimo-art {
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+	object-position: bottom;
+}
+
+.run-nimo[data-facing="left"] .run-nimo-art {
+	transform: scaleX(-1);
+}
+
+.run-nimo[data-running] .run-nimo-art {
+	animation: kite-hop 180ms ease-in-out infinite alternate;
+}
+
+.flag-run[data-done] .run-nimo-art {
+	animation: kite-hop 450ms ease-in-out infinite alternate;
+}
+
+.waiting-flag {
+	width: calc(var(--px) * 110);
+	height: calc(var(--px) * 130);
+	object-fit: contain;
+	object-position: left bottom;
+	transform-origin: 10% 100%;
+	animation: flag-wave 900ms ease-in-out infinite alternate;
+}
+
+.flag-run .kite-spot:not([data-place]) .spot-flag {
+	position: static;
+}
+
+.run-hand {
+	position: absolute;
+	z-index: 2;
+	left: calc(var(--px) * 450);
+	top: calc(var(--px) * 470);
+	width: calc(var(--px) * 100);
+	height: calc(var(--px) * 110);
+	object-fit: contain;
+	filter: drop-shadow(0 0 calc(var(--px) * 6) rgb(0 0 0 / 50%));
+	animation: hand-swipe 1.6s ease-in-out infinite;
+	pointer-events: none;
+}
+
+/* ---- Motion ---- */
+
+@keyframes kite-hop {
+	to {
+		transform: translateY(calc(var(--px) * -14));
+	}
+}
+
+@keyframes kite-sway {
+	from {
+		transform: rotate(-8deg);
+	}
+
+	to {
+		transform: rotate(8deg) translateY(calc(var(--px) * -10));
+	}
+}
+
+@keyframes kite-tangle {
+	25% {
+		transform: rotate(-40deg) translateY(calc(var(--px) * 20));
+	}
+
+	75% {
+		transform: rotate(35deg) translateY(calc(var(--px) * 30));
+	}
+}
+
+@keyframes kite-loop {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+@keyframes kite-out {
+	from {
+		transform: translate(-50%, -50%) scale(0.5);
+		opacity: 1;
+	}
+
+	80% {
+		opacity: 1;
+	}
+
+	to {
+		transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy)))
+			scale(1);
+		opacity: 0;
+	}
+}
+
+@keyframes wheel-spin {
+	to {
+		transform: rotate(720deg);
+	}
+}
+
+@keyframes flag-plant {
+	from {
+		transform: translateY(calc(var(--px) * -60)) scale(0.4);
+		opacity: 0;
+	}
+}
+
+@keyframes flag-wave {
+	from {
+		transform: skewY(-3deg);
+	}
+
+	to {
+		transform: skewY(4deg) scaleX(0.94);
+	}
+}
+
+@keyframes route-grow {
+	from {
+		clip-path: inset(0 100% 0 0);
+	}
+
+	to {
+		clip-path: inset(0 0 0 0);
+	}
+}
+
+@keyframes cloud-drift {
+	to {
+		left: 110%;
+	}
+}
+
+@keyframes hand-swipe {
+	0%,
+	20% {
+		transform: translateY(0);
+		opacity: 0;
+	}
+
+	40% {
+		opacity: 1;
+	}
+
+	80% {
+		transform: translateY(calc(var(--px) * -120));
+		opacity: 1;
+	}
+
+	100% {
+		transform: translateY(calc(var(--px) * -140));
+		opacity: 0;
+	}
+}
+
+@keyframes hand-tap {
+	50% {
+		transform: scale(0.85) rotate(-10deg);
+	}
+}
+
+@keyframes ghost-glow {
+	from {
+		box-shadow: 0 0 0 calc(var(--px) * 4) rgb(255 209 102 / 40%);
+		filter: brightness(1);
+	}
+
+	to {
+		box-shadow: 0 0 calc(var(--px) * 30) calc(var(--px) * 10)
+			rgb(255 209 102 / 90%);
+		filter: brightness(1.15);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.kite-day .kite-art,
+	.kite-day .kite-cloud,
+	.kite-day .planted-flag,
+	.kite-day .planted-flag img,
+	.kite-day .waiting-flag,
+	.kite-day .kite-hand,
+	.kite-day .run-hand,
+	.kite-day .wheel-hand,
+	.kite-day .route-line,
+	.kite-day .wheel-art,
+	.kite-day .run-nimo-art,
+	.kite-day .field-nimo,
+	.kite-day .nimo-says-art {
+		animation: none;
+	}
+
+	.kite-day .kite-flyer,
+	.kite-day .run-nimo,
+	.kite-day .wheel-pointer {
+		transition: none;
+	}
+}

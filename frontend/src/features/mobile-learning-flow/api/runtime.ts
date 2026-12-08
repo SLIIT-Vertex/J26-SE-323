@@ -251,9 +251,9 @@ function parseManifest(value: unknown): PresentationManifest | null {
 																							: game.schema_version ===
 																									"direction-adventure-item-v1"
 																								? [
-																										"main_direction_compass",
-																										"secondary_direction_compass",
-																										"place_direction_scene",
+																										"kite_flying",
+																										"wind_wheel",
+																										"flag_run",
 																									]
 																								: game.schema_version ===
 																										"decimal-adventure-item-v1"

@@ -19,7 +19,8 @@ POLICY_VERSION = "g5-mat-direction-deterministic-support-v1"
 SCORING_VERSION = "g5-mat-direction-constructed-scoring-v1"
 EQUIVALENCE_VERSION = "g5-mat-direction-parallel-v1"
 
-Chapter = Literal["main_direction_compass", "secondary_direction_compass", "place_direction_scene"]
+# Where each skill is played on kite day: flying the kite, turning the wind wheel or running to the flags.
+Chapter = Literal["kite_flying", "wind_wheel", "flag_run"]
 Direction = Literal["north", "north_east", "east", "south_east", "south", "south_west", "west", "north_west"]
 
 MAIN_POSITIONS = ("top", "right", "bottom", "left")
@@ -57,9 +58,9 @@ class AtomicSkill:
 
 
 ATOMIC_SKILLS = (
-    AtomicSkill("G5-MAT-DIRECTION-MAIN-01", "main_direction_compass", "ප්‍රධාන දිශා තෝරමු", "easy", "main_direction_compass"),
-    AtomicSkill("G5-MAT-DIRECTION-SECONDARY-01", "secondary_direction_compass", "අනු දිශා තෝරමු", "easy-medium", "secondary_direction_compass"),
-    AtomicSkill("G5-MAT-DIRECTION-SCENE-01", "place_direction_scene", "ස්ථානය කියමු", "medium-hard", "place_direction_scene"),
+    AtomicSkill("G5-MAT-DIRECTION-MAIN-01", "flag_run", "ප්‍රධාන දිශා තෝරමු", "easy", "main_direction_compass"),
+    AtomicSkill("G5-MAT-DIRECTION-SECONDARY-01", "wind_wheel", "අනු දිශා තෝරමු", "easy-medium", "secondary_direction_compass"),
+    AtomicSkill("G5-MAT-DIRECTION-SCENE-01", "kite_flying", "ස්ථානය කියමු", "medium-hard", "place_direction_scene"),
 )
 SKILLS = {skill.skill_id: skill for skill in ATOMIC_SKILLS}
 
@@ -134,7 +135,7 @@ def generate_item(skill_id: str, *, role: str, seed: int, simpler: bool = False)
             "active_positions": sorted(pick.sample(MAIN_POSITIONS, SIMPLER_POSITION_COUNT), key=MAIN_POSITIONS.index) if simpler else list(MAIN_POSITIONS),
             "direction_options": ["north", "east", "south", "west"],
         }
-        prompt = "මාලිමාවේ ප්‍රධාන දිශා හතර නිවැරදි තැන්වල තෝරන්න."
+        prompt = "කොඩි ළඟට දුවමු! නිමෝ කියන පැත්තට යමු."
     elif skill.response_kind == "secondary_direction_compass":
         game = {
             "response_kind": skill.response_kind,
@@ -142,7 +143,7 @@ def generate_item(skill_id: str, *, role: str, seed: int, simpler: bool = False)
             "anchor_directions": ["north", "east", "south", "west"],
             "direction_options": ["north_east", "south_east", "south_west", "north_west"],
         }
-        prompt = "ප්‍රධාන දිශා දෙක අතර ඇති අනු දිශාව තෝරන්න."
+        prompt = "හුළං රෝදේ කරකවමු! කියන පැත්තට සරුංගලය යවමු."
     else:
         placements, statements = _scene(seed, role)
         if simpler:
@@ -154,7 +155,7 @@ def generate_item(skill_id: str, *, role: str, seed: int, simpler: bool = False)
             "response_kind": skill.response_kind, "scene_id": f"scene-{scene_digest}",
             "placements": placements, "statements": statements, "direction_options": list(ALL_DIRECTIONS),
         }
-        prompt = "ළමයා සිටින තැනින් බලමින් එක් එක් ස්ථානයේ දිශාව තෝරන්න."
+        prompt = "සරුංගලය යවමු! නිමෝ කියන පැත්තට යවලා එතන කොඩියක් දාමු."
     revision = f"{skill_id}:{role}{':simpler' if simpler else ''}:{seed % 100000}@v1"
     return DirectionItem(
         f"{skill_id}:{role}", revision, f"{skill_id}:parallel-v1", skill_id, skill.chapter, role,

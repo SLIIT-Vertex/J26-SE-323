@@ -193,7 +193,7 @@ const output =
 	`export interface CapacityAdventureGameData { schema_version: "capacity-adventure-item-v1"; chapter: "boat_race" | "dancing_fountain" | "water_balloons"; [key: string]: unknown; }\n` +
 	`export interface MassAdventureGameData { schema_version: "mass-adventure-item-v1"; chapter: "parcel_cart" | "balance_scale" | "weighing_room"; [key: string]: unknown; }\n` +
 	`export interface ShapeAdventureGameData { schema_version: "shape-adventure-item-v1"; chapter: "sandcastle" | "paper_folding" | "sand_moulds"; [key: string]: unknown; }\n` +
-	`export interface DirectionAdventureGameData { schema_version: "direction-adventure-item-v1"; chapter: "main_direction_compass" | "secondary_direction_compass" | "place_direction_scene"; [key: string]: unknown; }\n` +
+	`export interface DirectionAdventureGameData { schema_version: "direction-adventure-item-v1"; chapter: "kite_flying" | "wind_wheel" | "flag_run"; [key: string]: unknown; }\n` +
 	`export interface DecimalAdventureGameData { schema_version: "decimal-adventure-item-v1"; chapter: "decimal_reading_match" | "decimal_tenths_shading" | "tenths_fraction_to_decimal" | "decimal_to_tenths_fraction"; [key: string]: unknown; }\n` +
 	`export interface RomanAdventureGameData { schema_version: "roman-adventure-item-v1"; chapter: "roman_match" | "emoji_count" | "roman_arithmetic"; [key: string]: unknown; }\n` +
 	`export interface ClassroomActionGameData { schema_version: "classroom-action-item-v1"; chapter: "action_mirror" | "classroom_dash" | "come_back"; [key: string]: unknown; }\n` +
