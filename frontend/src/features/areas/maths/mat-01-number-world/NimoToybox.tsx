@@ -2,9 +2,14 @@ import { useEffect, useMemo } from "react";
 import { GameStoryCard } from "../../../mobile-learning-flow/landscape/GameStoryCard";
 import { LandscapeGameStage } from "../../../mobile-learning-flow/landscape/LandscapeGameStage";
 import {
-	TrainingRoom,
 	type TrainingBoardProps,
+	TrainingRoom,
 } from "../../../mobile-learning-flow/landscape/TrainingRoom";
+import {
+	type TripArt,
+	TripFinale,
+	TripScene,
+} from "../../../mobile-learning-flow/landscape/TripScene";
 import { useHardFirstEpisode } from "../../../mobile-learning-flow/landscape/useHardFirstEpisode";
 import type { useMoveEvidence } from "../../../mobile-learning-flow/landscape/useMoveEvidence";
 import type { AreaGameProps } from "../../registry";
@@ -57,6 +62,17 @@ const PLACES: Record<Place, { title: string; backdrop: string | undefined }> = {
 	},
 };
 
+/** The trip: one piece per mission fills the little scene, then the finale. */
+const TRIP: TripArt = {
+	backdrop: toyArtUrl("bgToyStage"),
+	pieces: [toyArtUrl("toyRobot"), toyArtUrl("toyDino"), toyArtUrl("toyTeddy")],
+	finaleTitle: "සෙල්ලම් පෙළපාළිය ඉවරයි!",
+	finaleLines: [
+		"රොබෝ, ඩයිනෝ, ටෙඩී හැමෝම එකතු වුණා!",
+		"නියමයි! අද ඔයා ගොඩක් දේවල් ඉගෙන ගත්තා.",
+	],
+};
+
 /**
  * Nimo's Wacky Toybox (Numbers). Nimo shrinks inside a giant toybox and directs the Great Toy
  * Show: the child orders the parade toys; a muddled parade sends Nimo backstage to the bead toy
@@ -105,11 +121,13 @@ export function NimoToybox({
 		if (phase === "training") toySounds.play("whoosh");
 		if (phase === "return") toySounds.play("jingle-return", { steady: true });
 		if (phase === "withdrawing") toySounds.play("whoosh");
-		if (phase === "victory") toySounds.play("jingle-victory", { steady: true });
+		if (phase === "victory" || phase === "finale")
+			toySounds.play("jingle-victory", { steady: true });
 		if (phase === "rest") toySounds.play("jingle-rest", { steady: true });
 	}, [phase]);
 
 	const tap = () => toySounds.play("tap");
+	const tripScene = <TripScene trip={episode.trip} art={TRIP} />;
 	const round =
 		support?.game_manifest.schema_version === "support-round-v1"
 			? support.game_manifest
@@ -161,6 +179,7 @@ export function NimoToybox({
 				)}
 				{phase === "story" && (
 					<GameStoryCard
+						scene={tripScene}
 						title="නිමෝගේ අරුම පුදුම සෙල්ලම් ලෝකය"
 						image={toyArtUrl("nimoIdle")}
 						lines={[
@@ -203,6 +222,7 @@ export function NimoToybox({
 				)}
 				{phase === "victory" && (
 					<GameStoryCard
+						scene={tripScene}
 						title="පෙළපාළිය සාර්ථකයි!"
 						image={toyArtUrl("nimoCheer")}
 						lines={["සෙල්ලම් බඩු ඔක්කොම සතුටින් නටනවා!"]}
@@ -212,8 +232,17 @@ export function NimoToybox({
 						onAction={() => void episode.startMission()}
 					/>
 				)}
+				{phase === "finale" && (
+					<TripFinale
+						trip={episode.trip}
+						art={TRIP}
+						onPress={tap}
+						onDone={onBack}
+					/>
+				)}
 				{phase === "rest" && (
 					<GameStoryCard
+						scene={tripScene}
 						title="හොඳ උත්සාහයක්!"
 						image={toyArtUrl("nimoIdle")}
 						lines={["අද නිමෝ ගොඩක් ඉගෙන ගත්තා.", "ආයෙත් පෙළපාළියක් කරමු!"]}

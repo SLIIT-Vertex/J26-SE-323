@@ -5,14 +5,19 @@ import {
 	type TrainingBoardProps,
 	TrainingRoom,
 } from "../../../mobile-learning-flow/landscape/TrainingRoom";
+import {
+	type TripArt,
+	TripFinale,
+	TripScene,
+} from "../../../mobile-learning-flow/landscape/TripScene";
 import { useHardFirstEpisode } from "../../../mobile-learning-flow/landscape/useHardFirstEpisode";
 import type { useMoveEvidence } from "../../../mobile-learning-flow/landscape/useMoveEvidence";
 import type { AreaGameProps } from "../../registry";
 import { BubbleRushMission } from "./BubbleRushMission";
 import { bubbleArtReady, bubbleArtUrl } from "./bubbleArt";
 import {
-	PATTERN_AREA_ID,
 	missionOrder,
+	PATTERN_AREA_ID,
 	PLUS_TWO_SKILL_ID,
 	readPattern,
 } from "./bubbleRules";
@@ -59,6 +64,18 @@ const PLACES: Record<
 > = {
 	"jellyfish-party": { title: "ජෙලි මාළු මැජික් සෙල්ලම", backdrop: REEF },
 	"tiki-steps": { title: "කකුළු පැටියාගේ බුබුළු පැනීම", backdrop: REEF },
+};
+
+/** The trip: one piece per mission fills the little scene, then the finale. */
+const TRIP: TripArt = {
+	backdrop: bubbleArtUrl("bgReefRace"),
+	pieces: [
+		bubbleArtUrl("jellyfish"),
+		bubbleArtUrl("octopus"),
+		bubbleArtUrl("magicShell"),
+	],
+	finaleTitle: "බුබුළු ලෝකය දිනුවා!",
+	finaleLines: ["මුහුදු පතුලේ හැමෝම සතුටින්!", "නියමයි! අද ඔයා ගොඩක් දේවල් ඉගෙන ගත්තා."],
 };
 
 /**
@@ -112,12 +129,13 @@ export function NimoBubbleTrouble({
 		if (phase === "return")
 			bubbleSounds.play("jingle-return", { steady: true });
 		if (phase === "withdrawing") bubbleSounds.play("swoosh");
-		if (phase === "victory")
+		if (phase === "victory" || phase === "finale")
 			bubbleSounds.play("jingle-victory", { steady: true });
 		if (phase === "rest") bubbleSounds.play("jingle-rest", { steady: true });
 	}, [phase]);
 
 	const tap = () => bubbleSounds.play("tap");
+	const tripScene = <TripScene trip={episode.trip} art={TRIP} />;
 	const newRace = () => {
 		const order = missionOrder(lastPattern.current);
 		lastPattern.current = order[0] ?? null;
@@ -179,6 +197,7 @@ export function NimoBubbleTrouble({
 				)}
 				{phase === "story" && (
 					<GameStoryCard
+						scene={tripScene}
 						title="නිමෝගේ බුබුළු ලෝකයේ වික්‍රමය"
 						image={bubbleArtUrl("nimoIdle")}
 						lines={[
@@ -221,6 +240,7 @@ export function NimoBubbleTrouble({
 				)}
 				{phase === "victory" && (
 					<GameStoryCard
+						scene={tripScene}
 						title="බුබුළු ශූරයා!"
 						image={bubbleArtUrl("nimoCheer")}
 						lines={["නිමෝගේ සබ්මැරීනය බුබුළු පාරක් හදාගෙන දිව්වා!"]}
@@ -230,8 +250,17 @@ export function NimoBubbleTrouble({
 						onAction={newRace}
 					/>
 				)}
+				{phase === "finale" && (
+					<TripFinale
+						trip={episode.trip}
+						art={TRIP}
+						onPress={tap}
+						onDone={onBack}
+					/>
+				)}
 				{phase === "rest" && (
 					<GameStoryCard
+						scene={tripScene}
 						title="හොඳ උත්සාහයක්!"
 						image={bubbleArtUrl("nimoIdle")}
 						lines={["අද නිමෝ ගොඩක් ඉගෙන ගත්තා.", "ආයෙත් රේස් එකක් යමු!"]}

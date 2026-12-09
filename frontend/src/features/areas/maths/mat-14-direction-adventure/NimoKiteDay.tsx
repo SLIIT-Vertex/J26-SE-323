@@ -5,6 +5,11 @@ import {
 	type TrainingBoardProps,
 	TrainingRoom,
 } from "../../../mobile-learning-flow/landscape/TrainingRoom";
+import {
+	type TripArt,
+	TripFinale,
+	TripScene,
+} from "../../../mobile-learning-flow/landscape/TripScene";
 import { useHardFirstEpisode } from "../../../mobile-learning-flow/landscape/useHardFirstEpisode";
 import type { useMoveEvidence } from "../../../mobile-learning-flow/landscape/useMoveEvidence";
 import type { AreaGameProps } from "../../registry";
@@ -42,6 +47,14 @@ const PLACES: Record<
 > = {
 	"wind-wheel": { title: "හුළං රෝදේ කරකවමු!", backdrop: PLAYGROUND },
 	"flag-run": { title: "කොඩි ළඟට යමු!", backdrop: PLAYGROUND },
+};
+
+/** The trip: one piece per mission fills the little scene, then the finale. */
+const TRIP: TripArt = {
+	backdrop: kiteArtUrl("bgPlayground"),
+	pieces: [kiteArtUrl("kite"), kiteArtUrl("kite"), kiteArtUrl("kite")],
+	finaleTitle: "සරුංගල් දවස නියමයි!",
+	finaleLines: ["සරුංගල් තුනම අහසේ පාවෙනවා!", "නියමයි! අද ඔයා ගොඩක් දේවල් ඉගෙන ගත්තා."],
 };
 
 /**
@@ -90,12 +103,13 @@ export function NimoKiteDay({
 		if (phase === "to-training")
 			kiteSounds.play("jingle-train", { steady: true });
 		if (phase === "return") kiteSounds.play("jingle-return", { steady: true });
-		if (phase === "victory")
+		if (phase === "victory" || phase === "finale")
 			kiteSounds.play("jingle-victory", { steady: true });
 		if (phase === "rest") kiteSounds.play("jingle-rest", { steady: true });
 	}, [phase]);
 
 	const tap = () => kiteSounds.play("tap");
+	const tripScene = <TripScene trip={episode.trip} art={TRIP} />;
 	const newRound = () => void episode.startMission(missionOrder());
 	const round =
 		support?.game_manifest.schema_version === "support-round-v1"
@@ -151,6 +165,7 @@ export function NimoKiteDay({
 				)}
 				{phase === "story" && (
 					<GameStoryCard
+						scene={tripScene}
 						title="නිමෝගේ සරුංගල් දවස!"
 						image={kiteArtUrl("nimoIdle")}
 						lines={[
@@ -193,6 +208,7 @@ export function NimoKiteDay({
 				)}
 				{phase === "victory" && (
 					<GameStoryCard
+						scene={tripScene}
 						title="හැම කොඩියක්ම හරි!"
 						image={kiteArtUrl("nimoCheer")}
 						lines={["සරුංගලය අහසේ නටනවා! 🪁"]}
@@ -202,8 +218,17 @@ export function NimoKiteDay({
 						onAction={newRound}
 					/>
 				)}
+				{phase === "finale" && (
+					<TripFinale
+						trip={episode.trip}
+						art={TRIP}
+						onPress={tap}
+						onDone={onBack}
+					/>
+				)}
 				{phase === "rest" && (
 					<GameStoryCard
+						scene={tripScene}
 						title="හොඳ උත්සාහයක්!"
 						image={kiteArtUrl("nimoIdle")}
 						lines={["අද නිමෝ ගොඩක් ඉගෙන ගත්තා.", "ආයෙත් සරුංගල් යවමු!"]}

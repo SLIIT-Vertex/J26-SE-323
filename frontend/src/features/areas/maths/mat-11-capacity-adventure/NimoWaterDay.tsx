@@ -5,6 +5,11 @@ import {
 	type TrainingBoardProps,
 	TrainingRoom,
 } from "../../../mobile-learning-flow/landscape/TrainingRoom";
+import {
+	type TripArt,
+	TripFinale,
+	TripScene,
+} from "../../../mobile-learning-flow/landscape/TripScene";
 import { useHardFirstEpisode } from "../../../mobile-learning-flow/landscape/useHardFirstEpisode";
 import type { useMoveEvidence } from "../../../mobile-learning-flow/landscape/useMoveEvidence";
 import type { AreaGameProps } from "../../registry";
@@ -40,6 +45,18 @@ const PLACES: Record<
 > = {
 	"dancing-fountain": { title: "නටන වතුර මල!", backdrop: GARDEN },
 	"water-balloons": { title: "බැලුම්වලට වතුර පුරවමු!", backdrop: GARDEN },
+};
+
+/** The trip: one piece per mission fills the little scene, then the finale. */
+const TRIP: TripArt = {
+	backdrop: waterArtUrl("bgGarden"),
+	pieces: [
+		waterArtUrl("boatRed"),
+		waterArtUrl("boatBlue"),
+		waterArtUrl("boatYellow"),
+	],
+	finaleTitle: "වතුර දවස සාර්ථකයි!",
+	finaleLines: ["බෝට්ටු තුනම තරඟය ඉවර කළා!", "නියමයි! අද ඔයා ගොඩක් දේවල් ඉගෙන ගත්තා."],
 };
 
 /**
@@ -89,12 +106,13 @@ export function NimoWaterDay({
 		if (phase === "to-training")
 			waterSounds.play("jingle-train", { steady: true });
 		if (phase === "return") waterSounds.play("jingle-return", { steady: true });
-		if (phase === "victory")
+		if (phase === "victory" || phase === "finale")
 			waterSounds.play("jingle-victory", { steady: true });
 		if (phase === "rest") waterSounds.play("jingle-rest", { steady: true });
 	}, [phase]);
 
 	const tap = () => waterSounds.play("tap");
+	const tripScene = <TripScene trip={episode.trip} art={TRIP} />;
 	const newRace = () => {
 		const skills = missionOrder(lastRace.current);
 		lastRace.current = skills[0] ?? null;
@@ -154,6 +172,7 @@ export function NimoWaterDay({
 				)}
 				{phase === "story" && (
 					<GameStoryCard
+						scene={tripScene}
 						title="නිමෝගේ වතුර සෙල්ලම් දවස"
 						image={waterArtUrl("nimoIdle")}
 						lines={[
@@ -196,6 +215,7 @@ export function NimoWaterDay({
 				)}
 				{phase === "victory" && (
 					<GameStoryCard
+						scene={tripScene}
 						title="බෝට්ටුව දිනුවා!"
 						image={waterArtUrl("nimoCheer")}
 						lines={["වතුර හරියටම! නිමෝගේ බෝට්ටුව දිනුවා! 🚤"]}
@@ -205,8 +225,17 @@ export function NimoWaterDay({
 						onAction={newRace}
 					/>
 				)}
+				{phase === "finale" && (
+					<TripFinale
+						trip={episode.trip}
+						art={TRIP}
+						onPress={tap}
+						onDone={onBack}
+					/>
+				)}
 				{phase === "rest" && (
 					<GameStoryCard
+						scene={tripScene}
 						title="හොඳ උත්සාහයක්!"
 						image={waterArtUrl("nimoIdle")}
 						lines={["අද නිමෝ ගොඩක් ඉගෙන ගත්තා.", "ආයෙත් තරගෙට යමු!"]}

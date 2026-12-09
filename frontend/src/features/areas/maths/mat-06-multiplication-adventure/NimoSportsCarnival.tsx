@@ -5,6 +5,11 @@ import {
 	type TrainingBoardProps,
 	TrainingRoom,
 } from "../../../mobile-learning-flow/landscape/TrainingRoom";
+import {
+	type TripArt,
+	TripFinale,
+	TripScene,
+} from "../../../mobile-learning-flow/landscape/TripScene";
 import { useHardFirstEpisode } from "../../../mobile-learning-flow/landscape/useHardFirstEpisode";
 import type { useMoveEvidence } from "../../../mobile-learning-flow/landscape/useMoveEvidence";
 import type { AreaGameProps } from "../../registry";
@@ -41,6 +46,18 @@ const PLACES: Record<
 > = {
 	"dancing-stadium": { title: "නටන ප්‍රේක්ෂකාගාරය!", backdrop: TRACK },
 	"bowling-buddies": { title: "බෝල ගහලා කූරු පෙරළමු!", backdrop: TRACK },
+};
+
+/** The trip: one piece per mission fills the little scene, then the finale. */
+const TRIP: TripArt = {
+	backdrop: carnivalArtUrl("bgCarnival"),
+	pieces: [
+		carnivalArtUrl("pinDown"),
+		carnivalArtUrl("pinDown"),
+		carnivalArtUrl("pinDown"),
+	],
+	finaleTitle: "ක්‍රීඩා උළෙල දිනුවා!",
+	finaleLines: ["පින් ඔක්කොම පෙරළුණා!", "නියමයි! අද ඔයා ගොඩක් දේවල් ඉගෙන ගත්තා."],
 };
 
 /**
@@ -94,12 +111,13 @@ export function NimoSportsCarnival({
 		if (phase === "return")
 			carnivalSounds.play("jingle-return", { steady: true });
 		if (phase === "withdrawing") carnivalSounds.play("zoom");
-		if (phase === "victory")
+		if (phase === "victory" || phase === "finale")
 			carnivalSounds.play("jingle-victory", { steady: true });
 		if (phase === "rest") carnivalSounds.play("jingle-rest", { steady: true });
 	}, [phase]);
 
 	const tap = () => carnivalSounds.play("tap");
+	const tripScene = <TripScene trip={episode.trip} art={TRIP} />;
 	const newRace = () => {
 		const skills = missionOrder(lastRace.current);
 		lastRace.current = skills[0] ?? null;
@@ -155,6 +173,7 @@ export function NimoSportsCarnival({
 				)}
 				{phase === "story" && (
 					<GameStoryCard
+						scene={tripScene}
 						title="නිමෝගේ පුදුම ක්‍රීඩා සැණකෙළිය"
 						image={carnivalArtUrl("nimoCheer")}
 						lines={[
@@ -197,6 +216,7 @@ export function NimoSportsCarnival({
 				)}
 				{phase === "victory" && (
 					<GameStoryCard
+						scene={tripScene}
 						title="ජයග්‍රහණය!"
 						image={carnivalArtUrl("nimoCheer")}
 						lines={["ලකුණු පුවරුව දැල්වුණා, ප්‍රේක්ෂකයෝ සතුටින් නටනවා!"]}
@@ -206,8 +226,17 @@ export function NimoSportsCarnival({
 						onAction={newRace}
 					/>
 				)}
+				{phase === "finale" && (
+					<TripFinale
+						trip={episode.trip}
+						art={TRIP}
+						onPress={tap}
+						onDone={onBack}
+					/>
+				)}
 				{phase === "rest" && (
 					<GameStoryCard
+						scene={tripScene}
 						title="හොඳ උත්සාහයක්!"
 						image={carnivalArtUrl("nimoIdle")}
 						lines={["අද නිමෝ ගොඩක් ඉගෙන ගත්තා.", "ආයෙත් රේස් එකක් යමු!"]}

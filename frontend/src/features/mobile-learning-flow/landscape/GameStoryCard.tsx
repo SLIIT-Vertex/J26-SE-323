@@ -1,8 +1,11 @@
+import type { ReactNode } from "react";
+
 /** A story moment between scenes: Nimo, a title, a line or two and one big button. */
 export function GameStoryCard({
 	title,
 	image,
 	lines,
+	scene,
 	action,
 	busy = false,
 	onAction,
@@ -12,6 +15,8 @@ export function GameStoryCard({
 	/** Picture beside the card, usually a Nimo pose. */
 	image: string;
 	lines: string[];
+	/** Shown under the lines, above the button (e.g. the trip's scene so far). */
+	scene?: ReactNode;
 	action?: string;
 	busy?: boolean;
 	onAction?(): void;
@@ -26,6 +31,7 @@ export function GameStoryCard({
 				{lines.map((line) => (
 					<p key={line}>{line}</p>
 				))}
+				{scene}
 				{action && onAction && (
 					<button
 						type="button"

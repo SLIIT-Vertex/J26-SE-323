@@ -5,6 +5,11 @@ import {
 	type TrainingBoardProps,
 	TrainingRoom,
 } from "../../../mobile-learning-flow/landscape/TrainingRoom";
+import {
+	type TripArt,
+	TripFinale,
+	TripScene,
+} from "../../../mobile-learning-flow/landscape/TripScene";
 import { useHardFirstEpisode } from "../../../mobile-learning-flow/landscape/useHardFirstEpisode";
 import type { useMoveEvidence } from "../../../mobile-learning-flow/landscape/useMoveEvidence";
 import type { AreaGameProps } from "../../registry";
@@ -48,6 +53,18 @@ function sceneFor(revision: string) {
 	for (const char of revision) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
 	return SCENES[hash % SCENES.length] ?? "🦖";
 }
+
+/** The trip: one piece per mission fills the little scene, then the finale. */
+const TRIP: TripArt = {
+	backdrop: studioArtUrl("bgStudio"),
+	pieces: [
+		studioArtUrl("sunPuppet"),
+		studioArtUrl("moonPuppet"),
+		studioArtUrl("tree"),
+	],
+	finaleTitle: "චිත්‍රපටය ඉවරයි!",
+	finaleLines: ["ඉර, හඳ, ගස ඔක්කොම වේදිකාවේ!", "නියමයි! අද ඔයා ගොඩක් දේවල් ඉගෙන ගත්තා."],
+};
 
 /**
  * Nimo's Silly Movie Studio (Time). Nimo directs a silly cartoon movie: each scene
@@ -99,12 +116,13 @@ export function NimoMovieStudio({
 		if (phase === "return")
 			studioSounds.play("jingle-return", { steady: true });
 		if (phase === "withdrawing") studioSounds.play("clap");
-		if (phase === "victory")
+		if (phase === "victory" || phase === "finale")
 			studioSounds.play("jingle-victory", { steady: true });
 		if (phase === "rest") studioSounds.play("jingle-rest", { steady: true });
 	}, [phase]);
 
 	const tap = () => studioSounds.play("tap");
+	const tripScene = <TripScene trip={episode.trip} art={TRIP} />;
 	const newScene = () => {
 		const skills = missionOrder(lastScene.current);
 		lastScene.current = skills[0] ?? null;
@@ -160,6 +178,7 @@ export function NimoMovieStudio({
 				)}
 				{phase === "story" && (
 					<GameStoryCard
+						scene={tripScene}
 						title="නිමෝගේ හිනා සිනමා ලෝකය"
 						image={studioArtUrl("nimoDirector")}
 						lines={[
@@ -202,6 +221,7 @@ export function NimoMovieStudio({
 				)}
 				{phase === "victory" && (
 					<GameStoryCard
+						scene={tripScene}
 						title="කට්!"
 						image={studioArtUrl("nimoCheer")}
 						lines={["දර්ශනය නියමයි! නළු නිළියෝ සතුටින් නටනවා!"]}
@@ -211,8 +231,17 @@ export function NimoMovieStudio({
 						onAction={newScene}
 					/>
 				)}
+				{phase === "finale" && (
+					<TripFinale
+						trip={episode.trip}
+						art={TRIP}
+						onPress={tap}
+						onDone={onBack}
+					/>
+				)}
 				{phase === "rest" && (
 					<GameStoryCard
+						scene={tripScene}
 						title="හොඳ උත්සාහයක්!"
 						image={studioArtUrl("nimoIdle")}
 						lines={["අද නිමෝ ගොඩක් ඉගෙන ගත්තා.", "ආයෙත් දර්ශනයක් රූගත කරමු!"]}

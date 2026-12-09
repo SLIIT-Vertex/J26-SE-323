@@ -5,6 +5,11 @@ import {
 	type TrainingBoardProps,
 	TrainingRoom,
 } from "../../../mobile-learning-flow/landscape/TrainingRoom";
+import {
+	type TripArt,
+	TripFinale,
+	TripScene,
+} from "../../../mobile-learning-flow/landscape/TripScene";
 import { useHardFirstEpisode } from "../../../mobile-learning-flow/landscape/useHardFirstEpisode";
 import type { useMoveEvidence } from "../../../mobile-learning-flow/landscape/useMoveEvidence";
 import type { AreaGameProps } from "../../registry";
@@ -41,6 +46,21 @@ const PLACES: Record<
 > = {
 	"sticker-party": { title: "ස්ටිකර් බෙදන සෙල්ලම", backdrop: ROOM },
 	"fold-and-pop": { title: "නමමු! පාට කරමු! මැජික් බලමු!", backdrop: ROOM },
+};
+
+/** The trip: one piece per mission fills the little scene, then the finale. */
+const TRIP: TripArt = {
+	backdrop: bookArtUrl("bgBook"),
+	pieces: [
+		bookArtUrl("flowerPainted"),
+		bookArtUrl("butterfly"),
+		bookArtUrl("star"),
+	],
+	finaleTitle: "චිත්‍ර පොත ලස්සනයි!",
+	finaleLines: [
+		"මල, සමනලයා, තරුව ඔක්කොම පාට වුණා!",
+		"නියමයි! අද ඔයා ගොඩක් දේවල් ඉගෙන ගත්තා.",
+	],
 };
 
 /**
@@ -91,12 +111,13 @@ export function NimoPictureBook({
 		if (phase === "training") bookSounds.play("page");
 		if (phase === "return") bookSounds.play("jingle-return", { steady: true });
 		if (phase === "withdrawing") bookSounds.play("page");
-		if (phase === "victory")
+		if (phase === "victory" || phase === "finale")
 			bookSounds.play("jingle-victory", { steady: true });
 		if (phase === "rest") bookSounds.play("jingle-rest", { steady: true });
 	}, [phase]);
 
 	const tap = () => bookSounds.play("tap");
+	const tripScene = <TripScene trip={episode.trip} art={TRIP} />;
 	const newPage = () => void episode.startMission(missionOrder());
 	const round =
 		support?.game_manifest.schema_version === "support-round-v1"
@@ -147,6 +168,7 @@ export function NimoPictureBook({
 				)}
 				{phase === "story" && (
 					<GameStoryCard
+						scene={tripScene}
 						title="නිමෝගේ මැජික් චිත්‍ර පොත"
 						image={bookArtUrl(nimo)}
 						lines={[
@@ -189,6 +211,7 @@ export function NimoPictureBook({
 				)}
 				{phase === "victory" && (
 					<GameStoryCard
+						scene={tripScene}
 						title="චිත්‍රය පණ ලැබුවා!"
 						image={bookArtUrl("nimoCheer")}
 						lines={["මල් නටනවා, පිපී සතුටින් පියාඹනවා!"]}
@@ -198,8 +221,17 @@ export function NimoPictureBook({
 						onAction={newPage}
 					/>
 				)}
+				{phase === "finale" && (
+					<TripFinale
+						trip={episode.trip}
+						art={TRIP}
+						onPress={tap}
+						onDone={onBack}
+					/>
+				)}
 				{phase === "rest" && (
 					<GameStoryCard
+						scene={tripScene}
 						title="හොඳ උත්සාහයක්!"
 						image={bookArtUrl("nimoIdle")}
 						lines={["අද නිමෝ ගොඩක් ඉගෙන ගත්තා.", "ආයෙත් පිටුවක් පාට කරමු!"]}

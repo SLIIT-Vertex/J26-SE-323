@@ -5,6 +5,11 @@ import {
 	type TrainingBoardProps,
 	TrainingRoom,
 } from "../../../mobile-learning-flow/landscape/TrainingRoom";
+import {
+	type TripArt,
+	TripFinale,
+	TripScene,
+} from "../../../mobile-learning-flow/landscape/TripScene";
 import { useHardFirstEpisode } from "../../../mobile-learning-flow/landscape/useHardFirstEpisode";
 import type { useMoveEvidence } from "../../../mobile-learning-flow/landscape/useMoveEvidence";
 import type { AreaGameProps } from "../../registry";
@@ -42,6 +47,21 @@ const PLACES: Record<
 > = {
 	"sign-machine": { title: "අංක පුවරු හදමු!", backdrop: RAILWAY },
 	"passenger-train": { title: "බෝගි ගණන් කරමු!", backdrop: RAILWAY },
+};
+
+/** The trip: one piece per mission fills the little scene, then the finale. */
+const TRIP: TripArt = {
+	backdrop: trainArtUrl("bgRailway"),
+	pieces: [
+		trainArtUrl("engine"),
+		trainArtUrl("carriage"),
+		trainArtUrl("carriage"),
+	],
+	finaleTitle: "දුම්රිය ගමන ඉවරයි!",
+	finaleLines: [
+		"එන්ජිමට මැදිරි දෙකම එකතු වුණා! චූ චූ!",
+		"නියමයි! අද ඔයා ගොඩක් දේවල් ඉගෙන ගත්තා.",
+	],
 };
 
 /**
@@ -90,12 +110,13 @@ export function NimoToyRailway({
 		if (phase === "to-training")
 			trainSounds.play("jingle-train", { steady: true });
 		if (phase === "return") trainSounds.play("jingle-return", { steady: true });
-		if (phase === "victory")
+		if (phase === "victory" || phase === "finale")
 			trainSounds.play("jingle-victory", { steady: true });
 		if (phase === "rest") trainSounds.play("jingle-rest", { steady: true });
 	}, [phase]);
 
 	const tap = () => trainSounds.play("tap");
+	const tripScene = <TripScene trip={episode.trip} art={TRIP} />;
 	const newRound = () => void episode.startMission(missionOrder());
 	const round =
 		support?.game_manifest.schema_version === "support-round-v1"
@@ -162,6 +183,7 @@ export function NimoToyRailway({
 				)}
 				{phase === "story" && (
 					<GameStoryCard
+						scene={tripScene}
 						title="නිමෝගේ පුංචි දුම්රිය"
 						image={trainArtUrl("nimoIdle")}
 						lines={[
@@ -204,6 +226,7 @@ export function NimoToyRailway({
 				)}
 				{phase === "victory" && (
 					<GameStoryCard
+						scene={tripScene}
 						title="ගමන සාර්ථකයි!"
 						image={trainArtUrl("nimoCheer")}
 						lines={["චූ චූ! යාළුවෝ හැමෝම සතුටින්! 🚂"]}
@@ -213,8 +236,17 @@ export function NimoToyRailway({
 						onAction={newRound}
 					/>
 				)}
+				{phase === "finale" && (
+					<TripFinale
+						trip={episode.trip}
+						art={TRIP}
+						onPress={tap}
+						onDone={onBack}
+					/>
+				)}
 				{phase === "rest" && (
 					<GameStoryCard
+						scene={tripScene}
 						title="හොඳ උත්සාහයක්!"
 						image={trainArtUrl("nimoIdle")}
 						lines={["අද නිමෝ ගොඩක් ඉගෙන ගත්තා.", "ආයෙත් දුම්රිය පදිමු!"]}

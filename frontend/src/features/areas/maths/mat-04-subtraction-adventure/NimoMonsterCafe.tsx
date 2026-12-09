@@ -5,6 +5,11 @@ import {
 	type TrainingBoardProps,
 	TrainingRoom,
 } from "../../../mobile-learning-flow/landscape/TrainingRoom";
+import {
+	type TripArt,
+	TripFinale,
+	TripScene,
+} from "../../../mobile-learning-flow/landscape/TripScene";
 import { useHardFirstEpisode } from "../../../mobile-learning-flow/landscape/useHardFirstEpisode";
 import type { useMoveEvidence } from "../../../mobile-learning-flow/landscape/useMoveEvidence";
 import type { AreaGameProps } from "../../registry";
@@ -39,6 +44,21 @@ const PLACES: Record<
 > = {
 	"snack-swap": { title: "මැජික් කෑම පැකට් මාරුව", backdrop: CAFE },
 	"fluffball-feast": { title: "බඩගිනි රාක්ෂ පැටව්", backdrop: CAFE },
+};
+
+/** The trip: one piece per mission fills the little scene, then the finale. */
+const TRIP: TripArt = {
+	backdrop: cafeArtUrl("bgCafe"),
+	pieces: [
+		cafeArtUrl("monsterGreen"),
+		cafeArtUrl("monsterPink"),
+		cafeArtUrl("monsterPurple"),
+	],
+	finaleTitle: "කැෆේ එක සාර්ථකයි!",
+	finaleLines: [
+		"බඩගිනි රාක්ෂයෝ තුන්දෙනාම බඩ පිරෙන්න කෑවා!",
+		"නියමයි! අද ඔයා ගොඩක් දේවල් ඉගෙන ගත්තා.",
+	],
 };
 
 /**
@@ -90,12 +110,13 @@ export function NimoMonsterCafe({
 		if (phase === "training") cafeSounds.play("unwrap");
 		if (phase === "return") cafeSounds.play("jingle-return", { steady: true });
 		if (phase === "withdrawing") cafeSounds.play("shelf");
-		if (phase === "victory")
+		if (phase === "victory" || phase === "finale")
 			cafeSounds.play("jingle-victory", { steady: true });
 		if (phase === "rest") cafeSounds.play("jingle-rest", { steady: true });
 	}, [phase]);
 
 	const tap = () => cafeSounds.play("tap");
+	const tripScene = <TripScene trip={episode.trip} art={TRIP} />;
 	const newOrder = () => {
 		const skills = missionOrder(lastOrder.current);
 		lastOrder.current = skills[0] ?? null;
@@ -154,6 +175,7 @@ export function NimoMonsterCafe({
 				)}
 				{phase === "story" && (
 					<GameStoryCard
+						scene={tripScene}
 						title="නිමෝගේ මධ්‍යම රාත්‍රී රාක්ෂ කැෆේ"
 						image={cafeArtUrl(
 							cafeArtReady("nimoChef") ? "nimoChef" : "nimoIdle",
@@ -198,6 +220,7 @@ export function NimoMonsterCafe({
 				)}
 				{phase === "victory" && (
 					<GameStoryCard
+						scene={tripScene}
 						title="ඇණවුම හරි!"
 						image={cafeArtUrl("nimoCheer")}
 						lines={["රාක්ෂයෝ සතුටින් බඩ අතගානවා!"]}
@@ -207,8 +230,17 @@ export function NimoMonsterCafe({
 						onAction={newOrder}
 					/>
 				)}
+				{phase === "finale" && (
+					<TripFinale
+						trip={episode.trip}
+						art={TRIP}
+						onPress={tap}
+						onDone={onBack}
+					/>
+				)}
 				{phase === "rest" && (
 					<GameStoryCard
+						scene={tripScene}
 						title="හොඳ උත්සාහයක්!"
 						image={cafeArtUrl("nimoIdle")}
 						lines={["අද රෑ නිමෝ ගොඩක් ඉගෙන ගත්තා.", "ආයෙත් ඇණවුමක් ගමු!"]}

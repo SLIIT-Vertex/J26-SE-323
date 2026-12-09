@@ -14,6 +14,10 @@ import { useMoveEvidence } from "./useMoveEvidence";
  * The story of every remade game: the child starts on the hard mission (unsupported); a wrong
  * answer leads, through a story card, to training where the server picks each help round; then
  * a fresh mission with no help. Correct answers end the episode; a new mission opens a new one.
+ *
+ * A visit is a short trip of `tripLength` missions. Every finished mission (solved, or tried with
+ * help and still muddled) earns one piece of the trip; after the last one the game shows its
+ * finale and sends the child back to choose another game, so a visit never loops.
  */
 export type EpisodePhase =
 	| "story"
@@ -23,7 +27,20 @@ export type EpisodePhase =
 	| "training"
 	| "return"
 	| "withdrawing"
-	| "rest";
+	| "rest"
+	| "finale";
+
+/** How a finished mission went: solved, or tried (help given, still muddled). Both earn a piece. */
+export type TripResult = "solved" | "tried";
+
+export type TripProgress = {
+	/** Missions in this visit. */
+	length: number;
+	/** One entry per finished mission, in order. */
+	results: TripResult[];
+};
+
+export const TRIP_LENGTH = 3;
 
 export type MissionOutcome = "playing" | "correct" | "wrong";
 
@@ -45,6 +62,7 @@ export function useHardFirstEpisode({
 	onMissionResult,
 	onNextHelpRound,
 	summaryFields,
+	tripLength = TRIP_LENGTH,
 }: Pick<AreaGameProps, "api" | "learnerId" | "condition" | "onFailure"> & {
 	areaId: string;
 	/** The hard mission's skill (the default for `startMission`). */
@@ -58,6 +76,8 @@ export function useHardFirstEpisode({
 	 * field (it could carry personal data), so a game sends only these. Default: all of them.
 	 */
 	summaryFields?: readonly string[];
+	/** Missions in one visit before the finale (default `TRIP_LENGTH`). */
+	tripLength?: number;
 }) {
 	const [phase, setPhase] = useState<EpisodePhase>("story");
 	const [episodeId, setEpisodeId] = useState<string | null>(null);
@@ -66,6 +86,8 @@ export function useHardFirstEpisode({
 	const [outcome, setOutcome] = useState<MissionOutcome>("playing");
 	const [busy, setBusy] = useState(false);
 	const [withdrawal, setWithdrawal] = useState<Withdrawal | null>(null);
+	const [results, setResults] = useState<TripResult[]>([]);
+	const finished = useRef(0);
 	const inFlight = useRef(false);
 	const pause = useRef<ReturnType<typeof setTimeout>>(undefined);
 	const callbacks = useRef({ onMissionResult, onNextHelpRound });
@@ -129,7 +151,9 @@ export function useHardFirstEpisode({
 	const startMission = async (
 		missionSkills: string | readonly string[] = skillId,
 	) => {
-		const skills = typeof missionSkills === "string" ? [missionSkills] : missionSkills;
+		if (finished.current >= tripLength) return;
+		const skills =
+			typeof missionSkills === "string" ? [missionSkills] : missionSkills;
 		const opened = await run(async () => {
 			for (const [index, missionSkillId] of skills.entries()) {
 				try {
@@ -194,11 +218,19 @@ export function useHardFirstEpisode({
 		callbacks.current.onMissionResult?.(correct);
 		const help = next.status === "support_active" ? next.support : null;
 		if (help) setSupport(help);
+		let ending: EpisodePhase = "to-training";
+		if (correct || !help) {
+			finished.current += 1;
+			setResults((done) => [...done, correct ? "solved" : "tried"]);
+			ending =
+				finished.current >= tripLength
+					? "finale"
+					: correct
+						? "victory"
+						: "rest";
+		}
 		clearTimeout(pause.current);
-		pause.current = setTimeout(
-			() => setPhase(correct ? "victory" : help ? "to-training" : "rest"),
-			OUTCOME_PAUSE_MS,
-		);
+		pause.current = setTimeout(() => setPhase(ending), OUTCOME_PAUSE_MS);
 	};
 
 	const advanceTraining = (next: ChildEpisodeResponse) => {
@@ -310,6 +342,8 @@ export function useHardFirstEpisode({
 		outcome,
 		busy,
 		evidence,
+		/** This visit's trip: how many missions, and how each finished one went. */
+		trip: { length: tripLength, results } satisfies TripProgress,
 		/** Open a new episode on the hard mission (or on the first of the given skills that opens). */
 		startMission,
 		submitMission,

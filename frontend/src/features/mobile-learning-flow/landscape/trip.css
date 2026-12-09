@@ -1,0 +1,198 @@
+/* The trip: a little scene that gains one piece per mission, and the finale at the end. */
+
+.trip-scene {
+	position: relative;
+	display: flex;
+	justify-content: center;
+	align-items: flex-end;
+	gap: calc(var(--px) * 36);
+	width: calc(var(--px) * 760);
+	height: calc(var(--px) * 220);
+	padding: calc(var(--px) * 18) calc(var(--px) * 40);
+	box-sizing: border-box;
+	border: calc(var(--px) * 8) solid #fff;
+	border-radius: calc(var(--px) * 32);
+	background:
+		linear-gradient(rgb(255 255 255 / 25%), rgb(255 255 255 / 25%)),
+		var(--trip-bg, linear-gradient(#bfe6ff, #e9f7d4)) center / cover;
+	box-shadow: inset 0 calc(var(--px) * -40) 0 rgb(80 140 60 / 25%);
+	overflow: visible;
+}
+
+.trip-scene.is-finale {
+	width: calc(var(--px) * 900);
+	height: calc(var(--px) * 260);
+}
+
+.trip-slot {
+	position: relative;
+	display: grid;
+	place-items: end center;
+	width: calc(var(--px) * 190);
+	height: 100%;
+}
+
+.trip-slot img {
+	max-width: 100%;
+	max-height: 100%;
+	object-fit: contain;
+	filter: drop-shadow(
+		0 calc(var(--px) * 6) calc(var(--px) * 4) rgb(0 0 0 / 25%)
+	);
+}
+
+/* Not earned yet: a pale outline of the piece to come. */
+.trip-slot.is-waiting img {
+	filter: brightness(0) invert(1);
+	opacity: 0.55;
+}
+
+.trip-slot.is-waiting::after {
+	content: "?";
+	position: absolute;
+	inset: 0;
+	display: grid;
+	place-items: center;
+	color: #5a7a96;
+	font-size: calc(var(--px) * 72);
+	font-weight: 700;
+}
+
+.trip-slot.is-new img {
+	animation: trip-pop 700ms cubic-bezier(0.34, 1.56, 0.64, 1) 200ms both;
+}
+
+.trip-star {
+	position: absolute;
+	top: calc(var(--px) * -24);
+	right: calc(var(--px) * -8);
+	color: #ffc21a;
+	font-size: calc(var(--px) * 64);
+	line-height: 1;
+	text-shadow:
+		0 0 calc(var(--px) * 4) #fff,
+		0 calc(var(--px) * 4) 0 #c98a00;
+}
+
+.trip-slot.is-new .trip-star {
+	animation: trip-pop 600ms cubic-bezier(0.34, 1.56, 0.64, 1) 700ms both;
+}
+
+/* The finale. */
+.trip-finale {
+	position: absolute;
+	inset: 0;
+	z-index: 4;
+	display: grid;
+	place-items: center;
+	background: radial-gradient(
+		circle at 60% 45%,
+		rgb(255 240 170 / 85%),
+		rgb(15 42 74 / 60%) 75%
+	);
+	overflow: hidden;
+}
+
+.trip-finale-nimo {
+	position: absolute;
+	bottom: calc(var(--px) * 30);
+	left: calc(var(--px) * 40);
+	height: calc(var(--px) * 520);
+	animation: trip-bounce 900ms ease-in-out infinite alternate;
+}
+
+.trip-finale-card {
+	margin-left: calc(var(--px) * 340);
+	display: grid;
+	justify-items: center;
+	gap: calc(var(--px) * 20);
+	width: calc(var(--px) * 1160);
+	padding: calc(var(--px) * 44);
+	box-sizing: border-box;
+	border: calc(var(--px) * 10) solid var(--wood-edge, #b0793d);
+	border-radius: calc(var(--px) * 40);
+	background: var(--wood, #fff4dc);
+	text-align: center;
+	animation: trip-pop 600ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.trip-finale-card h2 {
+	margin: 0;
+	font-size: calc(var(--px) * 80);
+}
+
+.trip-finale-card p {
+	margin: 0;
+	font-size: calc(var(--px) * 46);
+	line-height: 1.4;
+}
+
+.trip-finale .trip-slot.is-earned img {
+	animation: trip-pop 600ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+	animation-delay: calc(300ms + var(--trip-slot) * 250ms);
+}
+
+.trip-finale-action {
+	min-width: calc(var(--px) * 560);
+}
+
+.trip-confetti {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+}
+
+.trip-confetti i {
+	position: absolute;
+	top: calc(var(--px) * -40);
+	left: calc((var(--confetti) * 5.5% + 2%));
+	width: calc(var(--px) * 22);
+	height: calc(var(--px) * 34);
+	border-radius: calc(var(--px) * 6);
+	background: hsl(calc(var(--confetti) * 47deg) 90% 60%);
+	animation: trip-fall calc(2400ms + var(--confetti) * 90ms) linear
+		calc(var(--confetti) * 130ms) infinite;
+}
+
+@keyframes trip-pop {
+	from {
+		transform: scale(0.2);
+		opacity: 0;
+	}
+	to {
+		transform: scale(1);
+		opacity: 1;
+	}
+}
+
+@keyframes trip-bounce {
+	from {
+		transform: translateY(0);
+	}
+	to {
+		transform: translateY(calc(var(--px) * -24));
+	}
+}
+
+@keyframes trip-fall {
+	from {
+		transform: translateY(0) rotate(0deg);
+	}
+	to {
+		transform: translateY(calc(var(--px) * 1180)) rotate(540deg);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.trip-slot img,
+	.trip-star,
+	.trip-finale-nimo,
+	.trip-finale-card,
+	.trip-finale .trip-slot.is-earned img {
+		animation: none;
+	}
+
+	.trip-confetti {
+		display: none;
+	}
+}

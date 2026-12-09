@@ -5,6 +5,11 @@ import {
 	type TrainingBoardProps,
 	TrainingRoom,
 } from "../../../mobile-learning-flow/landscape/TrainingRoom";
+import {
+	type TripArt,
+	TripFinale,
+	TripScene,
+} from "../../../mobile-learning-flow/landscape/TripScene";
 import { useHardFirstEpisode } from "../../../mobile-learning-flow/landscape/useHardFirstEpisode";
 import type { useMoveEvidence } from "../../../mobile-learning-flow/landscape/useMoveEvidence";
 import type { AreaGameProps } from "../../registry";
@@ -42,6 +47,18 @@ const PLACES: Record<
 > = {
 	"cash-box": { title: "සල්ලි මාරු කරමු!", backdrop: SHOP },
 	"coin-box": { title: "කාසි පෙට්ටිය!", backdrop: backdrop("bgPlayshop") },
+};
+
+/** The trip: one piece per mission fills the little scene, then the finale. */
+const TRIP: TripArt = {
+	backdrop: shopArtUrl("bgShop"),
+	pieces: [
+		shopArtUrl("sackRice"),
+		shopArtUrl("sackDhal"),
+		shopArtUrl("sackSugar"),
+	],
+	finaleTitle: "කඩේ වැඩ ඉවරයි!",
+	finaleLines: ["සහල්, පරිප්පු, සීනි ඔක්කොම ගත්තා!", "නියමයි! අද ඔයා ගොඩක් දේවල් ඉගෙන ගත්තා."],
 };
 
 /**
@@ -91,12 +108,13 @@ export function NimoShopDay({
 		if (phase === "to-training")
 			shopSounds.play("jingle-train", { steady: true });
 		if (phase === "return") shopSounds.play("jingle-return", { steady: true });
-		if (phase === "victory")
+		if (phase === "victory" || phase === "finale")
 			shopSounds.play("jingle-victory", { steady: true });
 		if (phase === "rest") shopSounds.play("jingle-rest", { steady: true });
 	}, [phase]);
 
 	const tap = () => shopSounds.play("tap");
+	const tripScene = <TripScene trip={episode.trip} art={TRIP} />;
 	const newTrip = () => {
 		const skills = missionOrder(lastTrip.current);
 		lastTrip.current = skills[0] ?? null;
@@ -156,6 +174,7 @@ export function NimoShopDay({
 				)}
 				{phase === "story" && (
 					<GameStoryCard
+						scene={tripScene}
 						title="නිමෝගේ සාප්පු දවස"
 						image={shopArtUrl("nimoIdle")}
 						lines={[
@@ -198,6 +217,7 @@ export function NimoShopDay({
 				)}
 				{phase === "victory" && (
 					<GameStoryCard
+						scene={tripScene}
 						title="බඩු ටික ගත්තා!"
 						image={shopArtUrl("nimoCheer")}
 						lines={["දැන් උත්සවයට කෑම හදන්න පුළුවන්! 🍚"]}
@@ -207,8 +227,17 @@ export function NimoShopDay({
 						onAction={newTrip}
 					/>
 				)}
+				{phase === "finale" && (
+					<TripFinale
+						trip={episode.trip}
+						art={TRIP}
+						onPress={tap}
+						onDone={onBack}
+					/>
+				)}
 				{phase === "rest" && (
 					<GameStoryCard
+						scene={tripScene}
 						title="හොඳ උත්සාහයක්!"
 						image={shopArtUrl("nimoIdle")}
 						lines={["අද නිමෝ ගොඩක් ඉගෙන ගත්තා.", "ආයෙත් කඩේට යමු!"]}

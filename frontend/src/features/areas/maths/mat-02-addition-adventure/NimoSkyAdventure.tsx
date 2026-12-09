@@ -2,6 +2,11 @@ import { useEffect, useMemo } from "react";
 import { GameStoryCard } from "../../../mobile-learning-flow/landscape/GameStoryCard";
 import { LandscapeGameStage } from "../../../mobile-learning-flow/landscape/LandscapeGameStage";
 import { TrainingRoom } from "../../../mobile-learning-flow/landscape/TrainingRoom";
+import {
+	type TripArt,
+	TripFinale,
+	TripScene,
+} from "../../../mobile-learning-flow/landscape/TripScene";
 import { useHardFirstEpisode } from "../../../mobile-learning-flow/landscape/useHardFirstEpisode";
 import type { AreaGameProps } from "../../registry";
 import { SkyCityMission } from "./SkyCityMission";
@@ -14,6 +19,21 @@ import {
 	trainingPlace,
 } from "./TrainingGround";
 import "./sky-adventure.css";
+
+/** The trip: one piece per mission fills the little scene, then the finale. */
+const TRIP: TripArt = {
+	backdrop: artUrl("bgSkyCity"),
+	pieces: [
+		artUrl("airshipRed"),
+		artUrl("airshipBlue"),
+		artUrl("airshipOrange"),
+	],
+	finaleTitle: "අහස් සවාරිය සාර්ථකයි!",
+	finaleLines: [
+		"ගුවන් නැව් තුනම ආරක්ෂිතව ගොඩ බැස්සා!",
+		"නියමයි! අද ඔයා ගොඩක් දේවල් ඉගෙන ගත්තා.",
+	],
+};
 
 /**
  * Nimo's Sky Adventure (Addition). The child starts on the city mission; a closed warehouse door
@@ -64,11 +84,13 @@ export function NimoSkyAdventure({
 		if (phase === "training") skySounds.play("whoosh");
 		if (phase === "return") skySounds.play("jingle-return", { steady: true });
 		if (phase === "withdrawing") skySounds.play("fly");
-		if (phase === "victory") skySounds.play("jingle-victory", { steady: true });
+		if (phase === "victory" || phase === "finale")
+			skySounds.play("jingle-victory", { steady: true });
 		if (phase === "rest") skySounds.play("jingle-rest", { steady: true });
 	}, [phase]);
 
 	const tap = () => skySounds.play("tap");
+	const tripScene = <TripScene trip={episode.trip} art={TRIP} />;
 	const round =
 		support?.game_manifest.schema_version === "support-round-v1"
 			? support.game_manifest
@@ -123,6 +145,7 @@ export function NimoSkyAdventure({
 				)}
 				{phase === "story" && (
 					<GameStoryCard
+						scene={tripScene}
 						title="අහස් නගරය බේරාගමු"
 						image={artUrl("nimoIdle")}
 						lines={[
@@ -165,6 +188,7 @@ export function NimoSkyAdventure({
 				)}
 				{phase === "victory" && (
 					<GameStoryCard
+						scene={tripScene}
 						title="නගරය බේරුණා!"
 						image={artUrl("nimoCheer")}
 						lines={["ගබඩාව ඇරුණා. උත්සවයට ශක්තිය ලැබුණා!"]}
@@ -174,8 +198,17 @@ export function NimoSkyAdventure({
 						onAction={() => void episode.startMission()}
 					/>
 				)}
+				{phase === "finale" && (
+					<TripFinale
+						trip={episode.trip}
+						art={TRIP}
+						onPress={tap}
+						onDone={onBack}
+					/>
+				)}
 				{phase === "rest" && (
 					<GameStoryCard
+						scene={tripScene}
 						title="හොඳ උත්සාහයක්!"
 						image={artUrl("nimoIdle")}
 						lines={["අද නිමෝ ගොඩක් ඉගෙන ගත්තා.", "ආයෙත් නගරයට උදව් කරමු!"]}

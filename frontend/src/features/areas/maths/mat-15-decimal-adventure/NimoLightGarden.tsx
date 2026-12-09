@@ -5,6 +5,11 @@ import {
 	type TrainingBoardProps,
 	TrainingRoom,
 } from "../../../mobile-learning-flow/landscape/TrainingRoom";
+import {
+	type TripArt,
+	TripFinale,
+	TripScene,
+} from "../../../mobile-learning-flow/landscape/TripScene";
 import { useHardFirstEpisode } from "../../../mobile-learning-flow/landscape/useHardFirstEpisode";
 import type { useMoveEvidence } from "../../../mobile-learning-flow/landscape/useMoveEvidence";
 import type { AreaGameProps } from "../../registry";
@@ -40,6 +45,21 @@ const PLACES: Record<
 > = {
 	"lantern-wheel": { title: "පහන් රෝදේ එළිය කරමු!", backdrop: GARDEN },
 	"firefly-lantern": { title: "පුංචි එළි කොටු පුරවමු!", backdrop: GARDEN },
+};
+
+/** The trip: one piece per mission fills the little scene, then the finale. */
+const TRIP: TripArt = {
+	backdrop: lightArtUrl("bgGarden"),
+	pieces: [
+		lightArtUrl("firefly"),
+		lightArtUrl("stoneLit"),
+		lightArtUrl("boxLit"),
+	],
+	finaleTitle: "ආලෝක උයන දිලිසෙනවා!",
+	finaleLines: [
+		"කණාමැදිරියෝ, ගල්, පහන් ඔක්කොම පත්තු වුණා!",
+		"නියමයි! අද ඔයා ගොඩක් දේවල් ඉගෙන ගත්තා.",
+	],
 };
 
 /**
@@ -88,12 +108,13 @@ export function NimoLightGarden({
 		if (phase === "to-training")
 			lightSounds.play("jingle-train", { steady: true });
 		if (phase === "return") lightSounds.play("jingle-return", { steady: true });
-		if (phase === "victory")
+		if (phase === "victory" || phase === "finale")
 			lightSounds.play("jingle-victory", { steady: true });
 		if (phase === "rest") lightSounds.play("jingle-rest", { steady: true });
 	}, [phase]);
 
 	const tap = () => lightSounds.play("tap");
+	const tripScene = <TripScene trip={episode.trip} art={TRIP} />;
 	const lastPath = useRef<string | null>(null);
 	const newRound = () => {
 		const skills = missionOrder(lastPath.current);
@@ -154,6 +175,7 @@ export function NimoLightGarden({
 				)}
 				{phase === "story" && (
 					<GameStoryCard
+						scene={tripScene}
 						title="නිමෝගේ එළිය වත්ත"
 						image={lightArtUrl("nimoIdle")}
 						lines={[
@@ -196,6 +218,7 @@ export function NimoLightGarden({
 				)}
 				{phase === "victory" && (
 					<GameStoryCard
+						scene={tripScene}
 						title="වත්තම එළියයි!"
 						image={lightArtUrl("nimoCheer")}
 						lines={["කණාමැදිරියෝ නටනවා! ✨"]}
@@ -205,8 +228,17 @@ export function NimoLightGarden({
 						onAction={newRound}
 					/>
 				)}
+				{phase === "finale" && (
+					<TripFinale
+						trip={episode.trip}
+						art={TRIP}
+						onPress={tap}
+						onDone={onBack}
+					/>
+				)}
 				{phase === "rest" && (
 					<GameStoryCard
+						scene={tripScene}
 						title="හොඳ උත්සාහයක්!"
 						image={lightArtUrl("nimoIdle")}
 						lines={["අද නිමෝ ගොඩක් ඉගෙන ගත්තා.", "ආයෙත් පහන් පත්තු කරමු!"]}

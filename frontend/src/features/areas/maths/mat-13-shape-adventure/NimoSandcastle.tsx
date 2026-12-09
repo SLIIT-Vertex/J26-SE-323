@@ -5,6 +5,11 @@ import {
 	type TrainingBoardProps,
 	TrainingRoom,
 } from "../../../mobile-learning-flow/landscape/TrainingRoom";
+import {
+	type TripArt,
+	TripFinale,
+	TripScene,
+} from "../../../mobile-learning-flow/landscape/TripScene";
 import { useHardFirstEpisode } from "../../../mobile-learning-flow/landscape/useHardFirstEpisode";
 import type { useMoveEvidence } from "../../../mobile-learning-flow/landscape/useMoveEvidence";
 import type { AreaGameProps } from "../../registry";
@@ -40,6 +45,21 @@ const PLACES: Record<
 > = {
 	"paper-folding": { title: "කඩදාසි නමලා හැඩ හදමු!", backdrop: BEACH },
 	"sand-moulds": { title: "වැලි අච්චුවලින් හැඩ හදමු!", backdrop: BEACH },
+};
+
+/** The trip: one piece per mission fills the little scene, then the finale. */
+const TRIP: TripArt = {
+	backdrop: sandArtUrl("bgBeach"),
+	pieces: [
+		sandArtUrl("sandCube"),
+		sandArtUrl("sandCylinder"),
+		sandArtUrl("sandPyramid"),
+	],
+	finaleTitle: "වැලි මාලිගාව ලෑස්තියි!",
+	finaleLines: [
+		"ඝනකය, සිලින්ඩරය, පිරමිඩය එකතු වුණා!",
+		"නියමයි! අද ඔයා ගොඩක් දේවල් ඉගෙන ගත්තා.",
+	],
 };
 
 /**
@@ -90,12 +110,13 @@ export function NimoSandcastle({
 		if (phase === "to-training")
 			sandSounds.play("jingle-train", { steady: true });
 		if (phase === "return") sandSounds.play("jingle-return", { steady: true });
-		if (phase === "victory")
+		if (phase === "victory" || phase === "finale")
 			sandSounds.play("jingle-victory", { steady: true });
 		if (phase === "rest") sandSounds.play("jingle-rest", { steady: true });
 	}, [phase]);
 
 	const tap = () => sandSounds.play("tap");
+	const tripScene = <TripScene trip={episode.trip} art={TRIP} />;
 	const newCastle = () => {
 		const skills = missionOrder(lastCastle.current);
 		lastCastle.current = skills[0] ?? null;
@@ -155,6 +176,7 @@ export function NimoSandcastle({
 				)}
 				{phase === "story" && (
 					<GameStoryCard
+						scene={tripScene}
 						title="නිමෝගේ වැලි මාලිගාව"
 						image={sandArtUrl("nimoIdle")}
 						lines={[
@@ -197,6 +219,7 @@ export function NimoSandcastle({
 				)}
 				{phase === "victory" && (
 					<GameStoryCard
+						scene={tripScene}
 						title="මාලිගාව ලෑස්තියි!"
 						image={sandArtUrl("nimoCheer")}
 						lines={["කොඩිය උඩින්ම! කිකී නටනවා! 🦀"]}
@@ -206,8 +229,17 @@ export function NimoSandcastle({
 						onAction={newCastle}
 					/>
 				)}
+				{phase === "finale" && (
+					<TripFinale
+						trip={episode.trip}
+						art={TRIP}
+						onPress={tap}
+						onDone={onBack}
+					/>
+				)}
 				{phase === "rest" && (
 					<GameStoryCard
+						scene={tripScene}
 						title="හොඳ උත්සාහයක්!"
 						image={sandArtUrl("nimoIdle")}
 						lines={["අද නිමෝ ගොඩක් ඉගෙන ගත්තා.", "ආයෙත් මාලිගාවක් හදමු!"]}

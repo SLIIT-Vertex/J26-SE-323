@@ -5,6 +5,11 @@ import {
 	type TrainingBoardProps,
 	TrainingRoom,
 } from "../../../mobile-learning-flow/landscape/TrainingRoom";
+import {
+	type TripArt,
+	TripFinale,
+	TripScene,
+} from "../../../mobile-learning-flow/landscape/TripScene";
 import { useHardFirstEpisode } from "../../../mobile-learning-flow/landscape/useHardFirstEpisode";
 import type { useMoveEvidence } from "../../../mobile-learning-flow/landscape/useMoveEvidence";
 import type { AreaGameProps } from "../../registry";
@@ -42,6 +47,21 @@ const PLACES: Record<
 > = {
 	"toy-road": { title: "සෙල්ලම් ගෙදර පාර හදමු!", backdrop: backdrop("bgToyroom") },
 	"tikki-garden": { title: "ටික්කි එක්ක දුර මනිමු!", backdrop: backdrop("bgGarden") },
+};
+
+/** The trip: one piece per mission fills the little scene, then the finale. */
+const TRIP: TripArt = {
+	backdrop: villageArtUrl("bgVillage"),
+	pieces: [
+		villageArtUrl("flag"),
+		villageArtUrl("compass"),
+		villageArtUrl("toyCar"),
+	],
+	finaleTitle: "ගමේ ඇවිදීම ඉවරයි!",
+	finaleLines: [
+		"කොඩිය, මාලිමාව, සෙල්ලම් කාරය හොයාගත්තා!",
+		"නියමයි! අද ඔයා ගොඩක් දේවල් ඉගෙන ගත්තා.",
+	],
 };
 
 /**
@@ -93,12 +113,13 @@ export function NimoVillageWalk({
 			villageSounds.play("jingle-train", { steady: true });
 		if (phase === "return")
 			villageSounds.play("jingle-return", { steady: true });
-		if (phase === "victory")
+		if (phase === "victory" || phase === "finale")
 			villageSounds.play("jingle-victory", { steady: true });
 		if (phase === "rest") villageSounds.play("jingle-rest", { steady: true });
 	}, [phase]);
 
 	const tap = () => villageSounds.play("tap");
+	const tripScene = <TripScene trip={episode.trip} art={TRIP} />;
 	const newRoad = () => {
 		const skills = missionOrder(lastRoad.current);
 		lastRoad.current = skills[0] ?? null;
@@ -158,6 +179,7 @@ export function NimoVillageWalk({
 				)}
 				{phase === "story" && (
 					<GameStoryCard
+						scene={tripScene}
 						title="නිමෝගේ ගමේ දවස"
 						image={villageArtUrl("nimoIdle")}
 						lines={[
@@ -200,6 +222,7 @@ export function NimoVillageWalk({
 				)}
 				{phase === "victory" && (
 					<GameStoryCard
+						scene={tripScene}
 						title="පොළට ආවා!"
 						image={villageArtUrl("nimoCheer")}
 						lines={["නිමෝ පොළෙන් රසම රස පලතුරු ගත්තා! 🍌 🥭 🍍"]}
@@ -209,8 +232,17 @@ export function NimoVillageWalk({
 						onAction={newRoad}
 					/>
 				)}
+				{phase === "finale" && (
+					<TripFinale
+						trip={episode.trip}
+						art={TRIP}
+						onPress={tap}
+						onDone={onBack}
+					/>
+				)}
 				{phase === "rest" && (
 					<GameStoryCard
+						scene={tripScene}
 						title="හොඳ උත්සාහයක්!"
 						image={villageArtUrl("nimoIdle")}
 						lines={["අද නිමෝ ගොඩක් ඉගෙන ගත්තා.", "ආයෙත් පොළට යමු!"]}

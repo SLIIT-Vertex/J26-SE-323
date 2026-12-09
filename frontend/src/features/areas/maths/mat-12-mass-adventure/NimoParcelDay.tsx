@@ -5,6 +5,11 @@ import {
 	type TrainingBoardProps,
 	TrainingRoom,
 } from "../../../mobile-learning-flow/landscape/TrainingRoom";
+import {
+	type TripArt,
+	TripFinale,
+	TripScene,
+} from "../../../mobile-learning-flow/landscape/TripScene";
 import { useHardFirstEpisode } from "../../../mobile-learning-flow/landscape/useHardFirstEpisode";
 import type { useMoveEvidence } from "../../../mobile-learning-flow/landscape/useMoveEvidence";
 import type { AreaGameProps } from "../../registry";
@@ -43,6 +48,14 @@ const PLACES: Record<
 > = {
 	"balance-scale": { title: "තරාදිය සම කරමු!", backdrop: ROOM },
 	"weighing-room": { title: "බර බලලා හොයමු!", backdrop: ROOM },
+};
+
+/** The trip: one piece per mission fills the little scene, then the finale. */
+const TRIP: TripArt = {
+	backdrop: weighArtUrl("bgYard"),
+	pieces: [weighArtUrl("box"), weighArtUrl("box"), weighArtUrl("box")],
+	finaleTitle: "පාර්සල් ඔක්කොම ගියා!",
+	finaleLines: ["පාර්සල් තුනම හරියට කිරලා යැව්වා!", "නියමයි! අද ඔයා ගොඩක් දේවල් ඉගෙන ගත්තා."],
 };
 
 /**
@@ -92,12 +105,13 @@ export function NimoParcelDay({
 		if (phase === "to-training")
 			weighSounds.play("jingle-train", { steady: true });
 		if (phase === "return") weighSounds.play("jingle-return", { steady: true });
-		if (phase === "victory")
+		if (phase === "victory" || phase === "finale")
 			weighSounds.play("jingle-victory", { steady: true });
 		if (phase === "rest") weighSounds.play("jingle-rest", { steady: true });
 	}, [phase]);
 
 	const tap = () => weighSounds.play("tap");
+	const tripScene = <TripScene trip={episode.trip} art={TRIP} />;
 	const newDelivery = () => {
 		const skills = missionOrder(lastDelivery.current);
 		lastDelivery.current = skills[0] ?? null;
@@ -157,6 +171,7 @@ export function NimoParcelDay({
 				)}
 				{phase === "story" && (
 					<GameStoryCard
+						scene={tripScene}
 						title="නිමෝගේ පුංචි බඩු පෙට්ටි ගමන"
 						image={weighArtUrl("nimoIdle")}
 						lines={[
@@ -199,6 +214,7 @@ export function NimoParcelDay({
 				)}
 				{phase === "victory" && (
 					<GameStoryCard
+						scene={tripScene}
 						title="පෙට්ටි ගෙනිච්චා!"
 						image={weighArtUrl("nimoCheer")}
 						lines={["පෙට්ටිය ඇරියාම පුදුම සෙල්ලම් බඩුවක්! 🎁"]}
@@ -208,8 +224,17 @@ export function NimoParcelDay({
 						onAction={newDelivery}
 					/>
 				)}
+				{phase === "finale" && (
+					<TripFinale
+						trip={episode.trip}
+						art={TRIP}
+						onPress={tap}
+						onDone={onBack}
+					/>
+				)}
 				{phase === "rest" && (
 					<GameStoryCard
+						scene={tripScene}
 						title="හොඳ උත්සාහයක්!"
 						image={weighArtUrl("nimoIdle")}
 						lines={["අද නිමෝ ගොඩක් ඉගෙන ගත්තා.", "ආයෙත් පෙට්ටි පටවමු!"]}

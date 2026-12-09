@@ -5,6 +5,11 @@ import {
 	type TrainingBoardProps,
 	TrainingRoom,
 } from "../../../mobile-learning-flow/landscape/TrainingRoom";
+import {
+	type TripArt,
+	TripFinale,
+	TripScene,
+} from "../../../mobile-learning-flow/landscape/TripScene";
 import { useHardFirstEpisode } from "../../../mobile-learning-flow/landscape/useHardFirstEpisode";
 import type { useMoveEvidence } from "../../../mobile-learning-flow/landscape/useMoveEvidence";
 import type { AreaGameProps } from "../../registry";
@@ -40,6 +45,14 @@ const PLACES: Record<
 > = {
 	"star-splitter": { title: "තරු බෙදන මැජික් සෙල්ලම!", backdrop: STATION },
 	"alien-bedtime": { title: "පිටසක්වල පැටවු නිදි කරමු!", backdrop: STATION },
+};
+
+/** The trip: one piece per mission fills the little scene, then the finale. */
+const TRIP: TripArt = {
+	backdrop: spaceArtUrl("bgSpace"),
+	pieces: [spaceArtUrl("shuttle"), spaceArtUrl("station"), spaceArtUrl("dome")],
+	finaleTitle: "අභ්‍යවකාශ සාදය සාර්ථකයි!",
+	finaleLines: ["අභ්‍යවකාශ නගරය ලෑස්තියි!", "නියමයි! අද ඔයා ගොඩක් දේවල් ඉගෙන ගත්තා."],
 };
 
 /**
@@ -91,12 +104,13 @@ export function NimoSpaceSleepover({
 		if (phase === "training") spaceSounds.play("beam");
 		if (phase === "return") spaceSounds.play("jingle-return", { steady: true });
 		if (phase === "withdrawing") spaceSounds.play("beam");
-		if (phase === "victory")
+		if (phase === "victory" || phase === "finale")
 			spaceSounds.play("jingle-victory", { steady: true });
 		if (phase === "rest") spaceSounds.play("jingle-rest", { steady: true });
 	}, [phase]);
 
 	const tap = () => spaceSounds.play("tap");
+	const tripScene = <TripScene trip={episode.trip} art={TRIP} />;
 	const newBoarding = () => {
 		const skills = missionOrder(lastBoarding.current);
 		lastBoarding.current = skills[0] ?? null;
@@ -151,6 +165,7 @@ export function NimoSpaceSleepover({
 				)}
 				{phase === "story" && (
 					<GameStoryCard
+						scene={tripScene}
 						title="නිමෝගේ පුංචි පිටසක්වල සාදය"
 						image={spaceArtUrl("nimoIdle")}
 						lines={[
@@ -193,6 +208,7 @@ export function NimoSpaceSleepover({
 				)}
 				{phase === "victory" && (
 					<GameStoryCard
+						scene={tripScene}
 						title="යානා ඉගිලුණා!"
 						image={spaceArtUrl("nimoCheer")}
 						lines={["හැම යානයකටම එක ගාණක්. සාදය පටන් ගන්නවා!"]}
@@ -202,8 +218,17 @@ export function NimoSpaceSleepover({
 						onAction={newBoarding}
 					/>
 				)}
+				{phase === "finale" && (
+					<TripFinale
+						trip={episode.trip}
+						art={TRIP}
+						onPress={tap}
+						onDone={onBack}
+					/>
+				)}
 				{phase === "rest" && (
 					<GameStoryCard
+						scene={tripScene}
 						title="හොඳ උත්සාහයක්!"
 						image={spaceArtUrl("nimoIdle")}
 						lines={["අද නිමෝ ගොඩක් ඉගෙන ගත්තා.", "ආයෙත් යානා පුරවමු!"]}
