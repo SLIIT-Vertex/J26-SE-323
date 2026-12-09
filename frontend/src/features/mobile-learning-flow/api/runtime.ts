@@ -230,9 +230,9 @@ function parseManifest(value: unknown): PresentationManifest | null {
 																				: game.schema_version ===
 																						"roman-adventure-item-v1"
 																					? [
-																							"roman_match",
-																							"emoji_count",
-																							"roman_arithmetic",
+																							"railway",
+																							"passenger_train",
+																							"sign_machine",
 																						]
 																					: game.schema_version ===
 																							"shape-adventure-item-v1"

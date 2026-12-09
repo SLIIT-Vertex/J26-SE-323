@@ -1,0 +1,858 @@
+/* Nimo's Toy Railway. Design space 1920×1080; --px is one design pixel. */
+.toy-railway {
+	--rail-ink: #3b2414;
+	--rail-gold: #ffd54f;
+	--rail-cream: #fff6e0;
+	position: absolute;
+	inset: 0;
+	background:
+		var(
+			--railway-bg,
+			linear-gradient(#9fdcff, #c9eeff 32%, #8fd16b 33%, #6dbb4c)
+		)
+		center / cover no-repeat,
+		#6dbb4c;
+	color: var(--rail-ink);
+	font-size: calc(var(--px) * 40);
+}
+
+/* ---- Placeholders and shared pieces ---- */
+
+.train-shape {
+	display: inline-grid;
+	place-items: center;
+	box-sizing: border-box;
+	border: calc(var(--px) * 4) dashed rgb(59 36 20 / 45%);
+	border-radius: calc(var(--px) * 24);
+	background: rgb(255 255 255 / 40%);
+}
+
+.train-shape::after {
+	content: attr(data-art);
+	color: rgb(59 36 20 / 65%);
+	font-size: calc(var(--px) * 22);
+}
+
+.railway button,
+.train-board button {
+	min-width: 0;
+	min-height: 0;
+	border-style: none;
+	color: inherit;
+	font: inherit;
+}
+
+.nimo-says {
+	display: flex;
+	align-items: center;
+	gap: calc(var(--px) * 10);
+}
+
+.nimo-says-art {
+	flex: none;
+	width: calc(var(--px) * 120);
+	height: calc(var(--px) * 150);
+	object-fit: contain;
+	object-position: bottom;
+}
+
+.nimo-says-bubble {
+	position: relative;
+	margin: 0;
+	padding: calc(var(--px) * 12) calc(var(--px) * 26);
+	border: calc(var(--px) * 5) solid var(--rail-ink);
+	border-radius: calc(var(--px) * 34);
+	background: #fff;
+	font-size: calc(var(--px) * 32);
+	font-weight: 700;
+	line-height: 1.35;
+	box-shadow: 0 calc(var(--px) * 6) 0 rgb(0 0 0 / 18%);
+}
+
+.nimo-says-bubble::before {
+	content: "";
+	position: absolute;
+	top: 50%;
+	left: calc(var(--px) * -24);
+	border-width: calc(var(--px) * 14) calc(var(--px) * 24) calc(var(--px) * 14) 0;
+	border-style: solid;
+	border-color: transparent var(--rail-ink) transparent transparent;
+	transform: translateY(-50%);
+}
+
+.nimo-says[data-mood="cheer"] .nimo-says-art {
+	animation: rail-hop 450ms ease-in-out infinite alternate;
+}
+
+/* A wooden sign with a numeral: serif capitals like the textbook. */
+.roman-sign {
+	display: inline-grid;
+	place-items: center;
+	min-width: calc(var(--px) * 150);
+	padding: calc(var(--px) * 10) calc(var(--px) * 26);
+	border: calc(var(--px) * 6) solid #8a5a2b;
+	border-radius: calc(var(--px) * 22);
+	background: linear-gradient(#fff3d6, #f2dcae);
+	box-shadow: 0 calc(var(--px) * 6) 0 rgb(0 0 0 / 22%);
+}
+
+.roman-sign b {
+	color: var(--rail-ink);
+	font-family: Georgia, "Times New Roman", serif;
+	font-size: calc(var(--px) * 62);
+	font-weight: 900;
+	line-height: 1;
+	letter-spacing: calc(var(--px) * 3);
+}
+
+/* Wooden I, V, X tiles. */
+.letter-tile {
+	position: relative;
+	display: grid;
+	place-items: center;
+	width: calc(var(--px) * 112);
+	height: calc(var(--px) * 112);
+}
+
+.letter-tile-art {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+}
+
+.letter-tile b {
+	position: relative;
+	color: #fff8e6;
+	font-family: Georgia, "Times New Roman", serif;
+	font-size: var(--tile-font, calc(var(--px) * 66));
+	font-weight: 900;
+	text-shadow: 0 calc(var(--px) * 3) 0 rgb(0 0 0 / 45%);
+}
+
+.tile-tray {
+	display: flex;
+	align-items: center;
+	gap: calc(var(--px) * 16);
+}
+
+.tile-pick,
+.window-tile {
+	padding: 0;
+	background: none;
+	cursor: pointer;
+}
+
+.tile-pick:active {
+	transform: translateY(calc(var(--px) * 6));
+}
+
+.tile-pick[data-ghost] {
+	border-radius: calc(var(--px) * 18);
+	animation: ghost-glow 1s ease-in-out infinite alternate;
+}
+
+.train-board .tile-rub {
+	width: calc(var(--px) * 96);
+	height: calc(var(--px) * 96);
+	border-radius: 50%;
+	background: #fff;
+	box-shadow: inset 0 0 0 calc(var(--px) * 5) #c9a26b;
+	font-size: calc(var(--px) * 44);
+	cursor: pointer;
+}
+
+.value-wheel {
+	margin: 0;
+	border: 0;
+	display: inline-flex;
+	align-items: center;
+	gap: calc(var(--px) * 8);
+	padding: calc(var(--px) * 6);
+	border-radius: calc(var(--px) * 40);
+	background: #fff;
+	box-shadow: inset 0 0 0 calc(var(--px) * 4) #c9a26b;
+}
+
+.train-board .value-wheel button {
+	width: calc(var(--px) * 70);
+	height: calc(var(--px) * 70);
+	border-radius: 50%;
+	background: var(--rail-gold);
+	font-size: calc(var(--px) * 34);
+	cursor: pointer;
+}
+
+.value-wheel b {
+	min-width: calc(var(--px) * 70);
+	font-size: calc(var(--px) * 52);
+	font-weight: 900;
+	text-align: center;
+}
+
+/* ---- The railway journey (the mission) ---- */
+
+.railway {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+}
+
+.railway-nimo {
+	position: absolute;
+	z-index: 3;
+	top: calc(var(--px) * 14);
+	left: calc(var(--px) * 230);
+	max-width: calc(var(--px) * 1000);
+}
+
+.railway-goal {
+	position: absolute;
+	z-index: 2;
+	top: calc(var(--px) * 230);
+	left: calc(var(--px) * 40);
+	display: grid;
+	justify-items: center;
+	width: calc(var(--px) * 210);
+	padding: calc(var(--px) * 14) 0;
+	border: calc(var(--px) * 7) solid #8a5a2b;
+	border-radius: calc(var(--px) * 28);
+	background: var(--rail-cream);
+	box-shadow: 0 calc(var(--px) * 8) 0 rgb(0 0 0 / 20%);
+}
+
+.railway-goal small {
+	font-size: calc(var(--px) * 30);
+	font-weight: 800;
+}
+
+.railway-goal b {
+	color: #c62828;
+	font-size: calc(var(--px) * 120);
+	font-weight: 900;
+	line-height: 1;
+}
+
+.railway-stops {
+	position: absolute;
+	z-index: 2;
+	top: calc(var(--px) * 24);
+	right: calc(var(--px) * 30);
+	display: flex;
+	gap: calc(var(--px) * 10);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.railway-stops li {
+	position: relative;
+	display: grid;
+	place-items: center;
+	width: calc(var(--px) * 104);
+	height: calc(var(--px) * 104);
+	opacity: 0.55;
+}
+
+.railway-stops li[data-now],
+.railway-stops li[data-done] {
+	opacity: 1;
+}
+
+.railway-stops li[data-now] {
+	animation: rail-hop 600ms ease-in-out infinite alternate;
+}
+
+.stop-marker {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+}
+
+.railway-stops b {
+	position: relative;
+	color: #fff;
+	font-family: Georgia, "Times New Roman", serif;
+	font-size: calc(var(--px) * 22);
+	text-shadow: 0 calc(var(--px) * 2) 0 rgb(0 0 0 / 50%);
+}
+
+.railway-tracks {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	pointer-events: none;
+}
+
+.rail-sleepers {
+	fill: none;
+	stroke: #8b5a2b;
+	stroke-width: 11;
+	stroke-linecap: round;
+}
+
+.rail-line {
+	fill: none;
+	stroke: #8d99a6;
+	stroke-width: 7;
+	stroke-linejoin: round;
+}
+
+.rail[data-set] .rail-line {
+	stroke: #ffc928;
+	filter: drop-shadow(0 0 6px rgb(255 201 40 / 90%));
+}
+
+.station {
+	position: absolute;
+	z-index: 1;
+	width: calc(var(--px) * 400);
+	height: calc(var(--px) * 295);
+	transform: translate(-50%, -50%);
+}
+
+.station-art {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+	object-position: bottom;
+}
+
+/* The sign sits on the station's painted blank board. */
+.railway .station-sign {
+	position: absolute;
+	top: 25.2%;
+	left: 21.7%;
+	width: 52.5%;
+	height: 23.4%;
+	padding: 0;
+	border-radius: calc(var(--px) * 16);
+	background: none;
+	cursor: pointer;
+}
+
+.station-sign .roman-sign {
+	width: 100%;
+	height: 100%;
+	min-width: 0;
+	padding: 0;
+	border-color: transparent;
+	border-radius: calc(var(--px) * 16);
+	background: none;
+	box-shadow: none;
+}
+
+.station-sign .roman-sign b {
+	font-size: calc(var(--px) * 52);
+}
+
+.station-sign:disabled {
+	opacity: 1;
+	cursor: default;
+}
+
+.station[data-set] .roman-sign {
+	border-color: #ffb300;
+	box-shadow:
+		0 0 calc(var(--px) * 30) rgb(255 201 40 / 90%),
+		0 calc(var(--px) * 6) 0 rgb(0 0 0 / 22%);
+}
+
+.station-friends {
+	position: absolute;
+	bottom: calc(var(--px) * -20);
+	left: 50%;
+	font-size: calc(var(--px) * 64);
+	transform: translateX(-50%);
+	animation: rail-hop 300ms ease-in-out infinite alternate;
+}
+
+.railway .lever {
+	position: absolute;
+	z-index: 2;
+	left: calc(var(--px) * 720);
+	top: calc(var(--px) * 860);
+	width: calc(var(--px) * 180);
+	height: calc(var(--px) * 200);
+	padding: 0;
+	background: none;
+	cursor: pointer;
+}
+
+.lever:disabled {
+	opacity: 1;
+}
+
+/* The handle tips about its painted pivot, which sits inside the base's yellow plate. */
+.lever-base {
+	position: absolute;
+	z-index: 1;
+	right: 0;
+	bottom: 0;
+	left: 0;
+	height: calc(var(--px) * 106);
+	width: 100%;
+	object-fit: contain;
+	object-position: bottom;
+}
+
+.lever-handle {
+	position: absolute;
+	bottom: calc(var(--px) * 38);
+	left: 50%;
+	width: calc(var(--px) * 32);
+	height: calc(var(--px) * 150);
+	margin-left: calc(var(--px) * -16);
+	transform: rotate(var(--tilt, 0deg));
+	transform-origin: 50% 92%;
+	transition: transform 250ms ease-out;
+}
+
+.lever-handle-art {
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+	object-position: bottom;
+}
+
+.toy-train {
+	position: absolute;
+	z-index: 2;
+	display: flex;
+	align-items: flex-end;
+	width: calc(var(--px) * 520);
+	height: calc(var(--px) * 200);
+	transform: translate(-50%, -100%);
+	transform-origin: 50% 100%;
+	transition:
+		left 1400ms ease-in-out,
+		top 1400ms ease-in-out,
+		transform 1400ms ease-in-out;
+	pointer-events: none;
+}
+
+.toy-train[data-ride="riding"],
+.toy-train[data-ride="arrived"] {
+	transform: translate(-50%, -100%) scale(0.5);
+}
+
+.train-carriage {
+	width: 52%;
+	height: 85%;
+	object-fit: contain;
+	object-position: bottom;
+}
+
+.train-engine {
+	width: 48%;
+	height: 100%;
+	object-fit: contain;
+	object-position: bottom;
+}
+
+.train-smoke {
+	position: absolute;
+	top: calc(var(--px) * -90);
+	right: 8%;
+	width: calc(var(--px) * 110);
+	height: calc(var(--px) * 110);
+	object-fit: contain;
+	opacity: 0.8;
+	filter: brightness(1.6);
+	animation: smoke-puff 1.6s ease-out infinite;
+}
+
+.toy-train[data-tangled] {
+	animation: train-wobble 500ms ease-in-out 3;
+}
+
+.railway-go {
+	position: absolute;
+	right: calc(var(--px) * 30);
+	bottom: calc(var(--px) * 26);
+}
+
+/* ---- The help games: a board beside the help words ---- */
+
+.train-board {
+	position: relative;
+	width: calc(var(--px) * 1060);
+	height: calc(var(--px) * 930);
+	color: var(--rail-ink);
+}
+
+.train-board > .nimo-says {
+	position: absolute;
+	z-index: 3;
+	top: 0;
+	left: 0;
+	max-width: calc(var(--px) * 1000);
+}
+
+/* The sign machine. */
+.machine-order {
+	position: absolute;
+	top: calc(var(--px) * 160);
+	left: 0;
+	right: 0;
+	display: flex;
+	align-items: flex-start;
+	justify-content: center;
+	gap: calc(var(--px) * 24);
+}
+
+.order-part {
+	display: grid;
+	justify-items: center;
+	gap: calc(var(--px) * 10);
+}
+
+.order-op {
+	margin-top: calc(var(--px) * 16);
+	font-size: calc(var(--px) * 80);
+	font-weight: 900;
+}
+
+.order-number {
+	min-width: calc(var(--px) * 180);
+	padding: calc(var(--px) * 4) calc(var(--px) * 30);
+	border: calc(var(--px) * 6) solid #8a5a2b;
+	border-radius: calc(var(--px) * 24);
+	background: var(--rail-cream);
+	color: #c62828;
+	font-size: calc(var(--px) * 100);
+	font-weight: 900;
+	line-height: 1.1;
+	text-align: center;
+}
+
+.machine {
+	position: absolute;
+	top: calc(var(--px) * 380);
+	left: calc(var(--px) * 30);
+	width: calc(var(--px) * 1000);
+	height: calc(var(--px) * 417);
+}
+
+/* Numbers: the stamped signs stand in a column on the right, so the machine moves left. */
+.sign-machine[data-kind="match"] .machine {
+	top: calc(var(--px) * 330);
+	left: 0;
+	width: calc(var(--px) * 860);
+	height: calc(var(--px) * 358);
+}
+
+.machine-art {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: fill;
+}
+
+/* The tiles sit in the machine's painted wooden window. */
+.machine-window {
+	position: absolute;
+	top: 30%;
+	left: 16%;
+	width: 53.2%;
+	height: 36.2%;
+	display: flex;
+	gap: calc(var(--px) * 6);
+	justify-content: center;
+	align-items: center;
+	border-radius: calc(var(--px) * 18);
+}
+
+.machine-window .letter-tile {
+	width: calc(var(--px) * 98);
+	height: calc(var(--px) * 98);
+}
+
+.sign-machine[data-kind="match"] .machine-window .letter-tile {
+	--tile-font: calc(var(--px) * 56);
+	width: calc(var(--px) * 84);
+	height: calc(var(--px) * 84);
+}
+
+.machine-window[data-stamped] {
+	animation: stamp 400ms ease-out;
+	box-shadow: 0 0 calc(var(--px) * 30) rgb(255 213 79 / 90%);
+}
+
+.stamped-signs {
+	position: absolute;
+	top: calc(var(--px) * 160);
+	right: 0;
+	display: grid;
+	gap: calc(var(--px) * 6);
+}
+
+.stamped {
+	display: flex;
+	align-items: center;
+	gap: calc(var(--px) * 8);
+	font-size: calc(var(--px) * 30);
+	font-weight: 800;
+}
+
+.sign-machine .stamped .roman-sign {
+	min-width: 0;
+	padding: calc(var(--px) * 2) calc(var(--px) * 12);
+	border-width: calc(var(--px) * 4);
+}
+
+.stamped .roman-sign b {
+	font-size: calc(var(--px) * 30);
+}
+
+.machine-controls {
+	position: absolute;
+	bottom: 0;
+	left: 0;
+	right: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: calc(var(--px) * 30);
+}
+
+.train-board .stamp-button {
+	padding: calc(var(--px) * 20) calc(var(--px) * 30);
+	border-radius: calc(var(--px) * 40);
+	background: #e53935;
+	box-shadow: 0 calc(var(--px) * 8) 0 #9a1f1c;
+	color: #fff;
+	font-size: calc(var(--px) * 36);
+	font-weight: 900;
+	cursor: pointer;
+}
+
+.stamp-button:disabled {
+	opacity: 0.5;
+}
+
+/* The passenger train. */
+.carriage-row {
+	position: absolute;
+	top: calc(var(--px) * 190);
+	left: calc(var(--px) * 20);
+	width: calc(var(--px) * 1010);
+	height: calc(var(--px) * 360);
+}
+
+/* The carriage is drawn 680×347; seats and plate sit on its painted windows and blank plate. */
+.carriage-art {
+	position: absolute;
+	bottom: 0;
+	left: 0;
+	width: calc(var(--px) * 680);
+	height: calc(var(--px) * 347);
+	object-fit: fill;
+}
+
+.carriage-engine {
+	position: absolute;
+	left: calc(var(--px) * 650);
+	bottom: 0;
+	width: calc(var(--px) * 360);
+	height: calc(var(--px) * 262);
+	object-fit: contain;
+	object-position: bottom;
+}
+
+.carriage-seats {
+	position: absolute;
+	top: calc(var(--px) * 91);
+	left: calc(var(--px) * 56);
+	width: calc(var(--px) * 566);
+	height: calc(var(--px) * 91);
+	display: flex;
+	align-items: flex-end;
+	justify-content: space-evenly;
+	overflow: visible;
+}
+
+.train-board .seat-friend,
+.train-board .platform-friend {
+	padding: 0;
+	background: none;
+	font-size: calc(var(--px) * 76);
+	line-height: 1.1;
+	cursor: pointer;
+}
+
+.train-board .seat-friend:disabled,
+.train-board .platform-friend:disabled {
+	opacity: 1;
+}
+
+.train-board .seat-friend {
+	animation: friend-in 400ms cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.train-board.passenger-train[data-done] .seat-friend {
+	animation: rail-hop 400ms ease-in-out infinite alternate;
+}
+
+/* More than five friends share the carriage's one row of windows. */
+.train-board .carriage-seats[data-many] .seat-friend {
+	font-size: calc(var(--px) * 52);
+}
+
+.carriage-plate {
+	position: absolute;
+	top: calc(var(--px) * 210);
+	left: calc(var(--px) * 220);
+	width: calc(var(--px) * 243);
+	height: calc(var(--px) * 65);
+}
+
+.passenger-train .carriage-plate .roman-sign {
+	width: 100%;
+	height: 100%;
+	min-width: 0;
+	padding: 0;
+	border-style: none;
+	background: none;
+	box-shadow: none;
+	animation: sign-pop 400ms ease-out;
+}
+
+.passenger-train .carriage-plate .roman-sign b {
+	font-size: calc(var(--px) * 52);
+}
+
+.platform {
+	position: absolute;
+	top: calc(var(--px) * 590);
+	left: calc(var(--px) * 30);
+	width: calc(var(--px) * 700);
+	display: flex;
+	flex-wrap: wrap;
+	gap: calc(var(--px) * 8);
+	padding: calc(var(--px) * 14);
+	border-radius: calc(var(--px) * 24);
+	background: rgb(210 180 140 / 70%);
+}
+
+.platform-gap {
+	width: calc(var(--px) * 84);
+	height: calc(var(--px) * 84);
+}
+
+.train-board .platform-friend[data-ghost] {
+	border-radius: 50%;
+	animation: ghost-glow 1s ease-in-out infinite alternate;
+}
+
+.sign-choices {
+	position: absolute;
+	right: 0;
+	top: calc(var(--px) * 580);
+	display: grid;
+	gap: calc(var(--px) * 12);
+}
+
+.sign-choice {
+	padding: 0;
+	background: none;
+	cursor: pointer;
+}
+
+.sign-choice[data-chosen] .roman-sign {
+	border-color: #ffb300;
+	box-shadow: 0 0 calc(var(--px) * 24) rgb(255 201 40 / 90%);
+}
+
+.sign-choice[data-ghost] {
+	border-radius: calc(var(--px) * 22);
+	animation: ghost-glow 1s ease-in-out infinite alternate;
+}
+
+/* The journey's fallbacks: a help board on the railway. */
+.railway-board {
+	position: absolute;
+	inset: 0;
+}
+
+.railway-board > .train-board {
+	position: absolute;
+	top: calc(var(--px) * 120);
+	left: calc(var(--px) * 420);
+}
+
+/* ---- Motion ---- */
+
+@keyframes rail-hop {
+	to {
+		transform: translateY(calc(var(--px) * -12));
+	}
+}
+
+@keyframes smoke-puff {
+	from {
+		transform: translateY(0) scale(0.6);
+		opacity: 0.9;
+	}
+
+	to {
+		transform: translateY(calc(var(--px) * -80)) scale(1.3);
+		opacity: 0;
+	}
+}
+
+@keyframes train-wobble {
+	50% {
+		transform: translate(-50%, -100%) rotate(-4deg);
+	}
+}
+
+@keyframes stamp {
+	from {
+		transform: translate(-50%, -55%) scale(1.25);
+	}
+}
+
+@keyframes sign-pop {
+	from {
+		transform: scale(1.3);
+	}
+}
+
+@keyframes friend-in {
+	from {
+		transform: translateY(calc(var(--px) * 260)) scale(0.5);
+	}
+}
+
+@keyframes ghost-glow {
+	from {
+		box-shadow: 0 0 0 calc(var(--px) * 4) rgb(255 213 79 / 40%);
+	}
+
+	to {
+		box-shadow: 0 0 calc(var(--px) * 30) calc(var(--px) * 10)
+			rgb(255 213 79 / 90%);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.toy-railway .train-smoke,
+	.toy-railway .station-friends,
+	.toy-railway .seat-friend,
+	.toy-railway .railway-stops li,
+	.toy-railway .nimo-says-art {
+		animation: none;
+	}
+
+	.toy-railway .toy-train {
+		transition: none;
+	}
+}

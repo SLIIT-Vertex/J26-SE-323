@@ -195,7 +195,7 @@ const output =
 	`export interface ShapeAdventureGameData { schema_version: "shape-adventure-item-v1"; chapter: "sandcastle" | "paper_folding" | "sand_moulds"; [key: string]: unknown; }\n` +
 	`export interface DirectionAdventureGameData { schema_version: "direction-adventure-item-v1"; chapter: "kite_flying" | "wind_wheel" | "flag_run"; [key: string]: unknown; }\n` +
 	`export interface DecimalAdventureGameData { schema_version: "decimal-adventure-item-v1"; chapter: "light_path" | "lantern_wheel"; [key: string]: unknown; }\n` +
-	`export interface RomanAdventureGameData { schema_version: "roman-adventure-item-v1"; chapter: "roman_match" | "emoji_count" | "roman_arithmetic"; [key: string]: unknown; }\n` +
+	`export interface RomanAdventureGameData { schema_version: "roman-adventure-item-v1"; chapter: "railway" | "passenger_train" | "sign_machine"; [key: string]: unknown; }\n` +
 	`export interface ClassroomActionGameData { schema_version: "classroom-action-item-v1"; chapter: "action_mirror" | "classroom_dash" | "come_back"; [key: string]: unknown; }\n` +
 	`export interface SriLankaDiscoveryGameData { schema_version: "sri-lanka-discovery-item-v1"; chapter: "word_explorer" | "national_gallery" | "community_sort"; [key: string]: unknown; }\n` +
 	`export interface PlantExplorerGameData { schema_version: "plant-explorer-item-v1"; chapter: "garden_word_hunt" | "build_a_plant" | "one_or_many"; [key: string]: unknown; }\n` +

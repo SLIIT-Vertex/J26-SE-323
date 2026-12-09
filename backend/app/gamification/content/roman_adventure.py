@@ -19,7 +19,8 @@ MODEL_VERSION = "g5-mat-roman-authored-probabilistic-v1"
 POLICY_VERSION = "g5-mat-roman-deterministic-support-v1"
 SCORING_VERSION = "g5-mat-roman-constructed-scoring-v1"
 EQUIVALENCE_VERSION = "g5-mat-roman-parallel-v1"
-Chapter = Literal["roman_match", "emoji_count", "roman_arithmetic"]
+# Where each skill is played on the toy railway: the journey, the passenger train or the sign machine.
+Chapter = Literal["railway", "passenger_train", "sign_machine"]
 ROMANS = {
     1: "i",
     2: "ii",
@@ -42,15 +43,16 @@ ROMANS = {
     19: "xix",
     20: "xx",
 }
+# The toy train's passengers, counted as they board.
 EMOJIS = (
-    ("flower", "🌸"),
-    ("football", "⚽"),
-    ("mango", "🥭"),
-    ("cherries", "🍒"),
-    ("leaf", "🍃"),
-    ("pencil", "✏️"),
-    ("star", "⭐"),
-    ("shell", "🐚"),
+    ("rabbit", "🐰"),
+    ("bear", "🐻"),
+    ("cat", "🐱"),
+    ("panda", "🐼"),
+    ("frog", "🐸"),
+    ("monkey", "🐵"),
+    ("elephant", "🐘"),
+    ("penguin", "🐧"),
 )
 MISCONCEPTIONS = (
     "confused_i_v_x",
@@ -86,21 +88,21 @@ class AtomicSkill:
 ATOMIC_SKILLS = (
     AtomicSkill(
         "G5-MAT-ROMAN-MATCH-01",
-        "roman_match",
+        "railway",
         "අංකය හා රෝම සංඛ්‍යාව ගළපමු",
         "easy",
         "roman_numeral_match",
     ),
     AtomicSkill(
         "G5-MAT-ROMAN-COUNT-01",
-        "emoji_count",
+        "passenger_train",
         "රූප ගණන රෝම සංඛ්‍යාවක් කරමු",
         "easy-medium",
         "emoji_quantity_to_roman",
     ),
     AtomicSkill(
         "G5-MAT-ROMAN-ARITHMETIC-01",
-        "roman_arithmetic",
+        "sign_machine",
         "රෝම සංඛ්‍යා එකතු කර අඩු කරමු",
         "medium-hard",
         "roman_arithmetic",
@@ -182,7 +184,7 @@ def generate_item(skill_id: str, *, role: str, seed: int, simpler: bool = False)
             "arabic_values": values,
             "roman_tiles": romans,
         }
-        prompt = "අංකය එහි නිවැරදි රෝම සංඛ්‍යාවට ගළපන්න."
+        prompt = "හැම නැවතුමකටම හරි පාරේ දුම්රිය යවමු!"
     elif skill.response_kind == "emoji_quantity_to_roman":
         quantity = rng.randint(2, 4) if simpler else rng.randint(2, 10)
         emoji_id, symbol = rng.choice(EMOJIS)
@@ -193,7 +195,7 @@ def generate_item(skill_id: str, *, role: str, seed: int, simpler: bool = False)
             "emoji_symbol": symbol,
             "quantity": quantity,
         }
-        prompt = "ඉමෝජි එකින් එක ගණන් කර රෝම සංඛ්‍යාව ගොඩනඟන්න."
+        prompt = "යාළුවෝ එක්කෙනා බැගින් බෝගියට නග්ගමු! කී දෙනෙක්ද?"
     else:
         examples = (
             (5, "add", 5),
@@ -215,7 +217,7 @@ def generate_item(skill_id: str, *, role: str, seed: int, simpler: bool = False)
             "operation": operation,
             "right_roman": ROMANS[right],
         }
-        prompt = "රෝම සංඛ්‍යා ගැටලුව විසඳා පිළිතුර ගොඩනඟන්න."
+        prompt = "පුවරු දෙක එකතු කරමු, නැත්නම් අඩු කරමු! උත්තරේ පුවරුව හදමු."
     revision = f"{skill_id}:{role}{':simpler' if simpler else ''}:{seed % 100000}@v1"
     return RomanItem(
         f"{skill_id}:{role}",

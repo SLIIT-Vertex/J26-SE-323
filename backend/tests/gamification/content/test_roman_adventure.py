@@ -43,3 +43,19 @@ def test_public_item_contains_no_answer() -> None:
     item = generate_item("G5-MAT-ROMAN-MATCH-01", role="unsupported_before", seed=4)
     assert "correct_response" not in item.game_data
     assert "answer" not in item.game_data
+
+
+def test_toy_railway_chapters_animal_passengers_and_spoken_prompts():
+    from app.gamification.content.roman_adventure import EMOJIS, SKILLS, generate_item
+
+    chapters = {skill_id: skill.chapter for skill_id, skill in SKILLS.items()}
+    assert chapters == {
+        "G5-MAT-ROMAN-MATCH-01": "railway",
+        "G5-MAT-ROMAN-COUNT-01": "passenger_train",
+        "G5-MAT-ROMAN-ARITHMETIC-01": "sign_machine",
+    }
+    assert {emoji_id for emoji_id, _ in EMOJIS} >= {"rabbit", "bear", "panda"}
+    assert (
+        "දුම්රිය"
+        in generate_item("G5-MAT-ROMAN-MATCH-01", role="unsupported_before", seed=1).prompt_si
+    )
