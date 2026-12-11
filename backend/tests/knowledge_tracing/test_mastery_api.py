@@ -34,7 +34,7 @@ from app.shared.learner.model import LearnerModel
 
 BACKEND = Path(__file__).parents[2]
 SPEC_PATH = BACKEND.parent / "shared" / "feature_spec.json"
-WEIGHTS = BACKEND / "app/knowledge_tracing/infrastructure/ml/weights/mindbridge_dkt_v2_best.pt"
+WEIGHTS = BACKEND / "app/knowledge_tracing/infrastructure/ml/weights/mindbridge_dkt_mixed_v2.pt"
 GOLDEN = BACKEND / "tests/knowledge_tracing/fixtures/golden_history.json"
 START = datetime(2026, 10, 1, 9, 0, tzinfo=UTC)
 LEARNER = UUID("11111111-1111-1111-1111-111111111111")

@@ -23,7 +23,7 @@ from app.knowledge_tracing.infrastructure.ml.service import KnowledgeModel
 
 BACKEND = Path(__file__).parents[2]
 WEIGHTS = (
-    BACKEND / "app/knowledge_tracing/infrastructure/ml/weights/mindbridge_dkt_v2_best.pt"
+    BACKEND / "app/knowledge_tracing/infrastructure/ml/weights/mindbridge_dkt_mixed_v2.pt"
 )
 GOLDEN = BACKEND / "tests/knowledge_tracing/fixtures/golden_history.json"
 SPEC_PATH = BACKEND.parent / "shared" / "feature_spec.json"
