@@ -2,39 +2,60 @@ import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 
 import { LANGUAGE_CHOICES, setLanguage, t, useLanguage } from "./i18n";
 
-// The shared look of the practice screens follows the game's: purple pill buttons, pastel cards with
-// a coloured outline, a round white badge for the icon, and a purple eyebrow label above the title.
+// The shared pieces of the practice screens. Their look (thick outlines, flat colours) is in papers.css.
 
 const GEAR_PATH =
   "M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z";
+
+/** A small panel that slides over the page for one short task. Escape or a tap outside closes it. */
+export function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+  const titleId = useId();
+  const panel = useRef<HTMLDivElement>(null);
+  const close = useRef(onClose);
+  close.current = onClose;
+
+  useEffect(() => {
+    const opener = document.activeElement;
+    const first = panel.current?.querySelector<HTMLElement>("input:checked") ?? panel.current?.querySelector("button");
+    first?.focus();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") close.current();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      if (opener instanceof HTMLElement) opener.focus();
+    };
+  }, []);
+
+  return (
+    <div className="mb-sheet">
+      <button
+        type="button"
+        className="mb-sheet__backdrop"
+        tabIndex={-1}
+        aria-label={t("settings.done")}
+        onClick={onClose}
+      />
+      <div ref={panel} className="mb-sheet__panel" role="dialog" aria-modal="true" aria-labelledby={titleId}>
+        <h2 id={titleId} className="mb-h2">
+          {title}
+        </h2>
+        {children}
+      </div>
+    </div>
+  );
+}
 
 /** The gear at the top right of every practice page. It opens a small sheet to pick the language. */
 export function SettingsButton() {
   const language = useLanguage();
   const [open, setOpen] = useState(false);
-  const titleId = useId();
-  const button = useRef<HTMLButtonElement>(null);
-  const panel = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    panel.current?.querySelector<HTMLInputElement>("input:checked")?.focus();
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [open]);
-
-  function close() {
-    setOpen(false);
-    button.current?.focus();
-  }
+  const close = () => setOpen(false);
 
   return (
     <>
       <button
-        ref={button}
         type="button"
         className="mb-settings-btn"
         aria-label={t("settings.title")}
@@ -48,46 +69,31 @@ export function SettingsButton() {
         </svg>
       </button>
       {open ? (
-        <div className="mb-sheet">
-          <button
-            type="button"
-            className="mb-sheet__backdrop"
-            tabIndex={-1}
-            aria-label={t("settings.done")}
-            onClick={close}
-          />
-          <div ref={panel} className="mb-sheet__panel" role="dialog" aria-modal="true" aria-labelledby={titleId}>
-            <h2 id={titleId} className="mb-h2">
-              {t("settings.title")}
-            </h2>
-            <p className="mb-sheet__label" id={`${titleId}-lang`}>
-              {t("settings.language")}
-            </p>
-            <div className="mb-sheet__choices" role="radiogroup" aria-labelledby={`${titleId}-lang`}>
-              {LANGUAGE_CHOICES.map((choice) => (
-                <label
-                  key={choice.code}
-                  lang={choice.code}
-                  className={`mb-sheet__choice${language === choice.code ? " is-selected" : ""}`}
-                >
-                  <input
-                    type="radio"
-                    name="practice-language"
-                    className="mb-visually-hidden"
-                    checked={language === choice.code}
-                    onChange={() => setLanguage(choice.code)}
-                  />
-                  <span>{choice.native}</span>
-                  {language === choice.code ? <Tick /> : null}
-                </label>
-              ))}
-            </div>
-            <p className="mb-fineprint">{t("settings.note")}</p>
-            <button type="button" className="mb-btn mb-btn--wide" onClick={close}>
-              {t("settings.done")}
-            </button>
+        <Sheet title={t("settings.language")} onClose={close}>
+          <div className="mb-sheet__choices" role="radiogroup" aria-label={t("settings.language")}>
+            {LANGUAGE_CHOICES.map((choice) => (
+              <label
+                key={choice.code}
+                lang={choice.code}
+                className={`mb-sheet__choice${language === choice.code ? " is-selected" : ""}`}
+              >
+                <input
+                  type="radio"
+                  name="practice-language"
+                  className="mb-visually-hidden"
+                  checked={language === choice.code}
+                  onChange={() => setLanguage(choice.code)}
+                />
+                <span>{choice.native}</span>
+                {language === choice.code ? <Tick /> : null}
+              </label>
+            ))}
           </div>
-        </div>
+          <p className="mb-fineprint">{t("settings.note")}</p>
+          <button type="button" className="mb-btn" onClick={close}>
+            {t("settings.done")}
+          </button>
+        </Sheet>
       ) : null}
     </>
   );
@@ -97,92 +103,72 @@ export function ScreenHeader({
   title,
   kicker,
   back,
-  icon,
   children,
 }: {
   title: string;
   kicker?: string;
-  back?: { href: string; label: string };
-  icon?: ReactNode;
+  /** onClick: go back inside this page instead of following the link. */
+  back?: { href: string; label: string; onClick?: () => void };
   children?: ReactNode;
 }) {
-  const text = (
-    <div className="mb-head__text">
-      {kicker ? <p className="mb-kicker">{kicker}</p> : null}
-      <h1 className="mb-title">{title}</h1>
-      {children}
-    </div>
-  );
   return (
     <header className="mb-head">
       <SettingsButton />
       {back ? (
-        <a className="mb-back" href={back.href}>
+        <a
+          className="mb-back"
+          href={back.href}
+          onClick={
+            back.onClick
+              ? (event) => {
+                  event.preventDefault();
+                  back.onClick?.();
+                }
+              : undefined
+          }
+        >
           <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
             <path d="M12.5 4 6.5 10l6 6" />
           </svg>
           {back.label}
         </a>
       ) : null}
-      {icon ? (
-        <div className="mb-head__row">
-          <span className="mb-head__badge" aria-hidden="true">
-            {icon}
-          </span>
-          {text}
-        </div>
-      ) : (
-        text
-      )}
+      <div className="mb-head__text">
+        {kicker ? <p className="mb-kicker">{kicker}</p> : null}
+        <h1 className="mb-title">{title}</h1>
+        {children}
+      </div>
     </header>
   );
 }
 
 export type Tone = "sky" | "violet" | "rose" | "sun" | "mint" | "ink" | "plain";
 
-/** A button-sized card that opens another practice page, in the style of the game's subject cards. */
+/** A tile that opens another practice page. */
 export function LinkCard({
   href,
   tone,
   icon,
-  image,
   title,
-  text,
 }: {
   href: string;
   tone: Tone;
-  icon?: ReactNode;
-  /** A picture for the card (a round illustration). Used instead of the icon when given. */
-  image?: string;
+  icon: ReactNode;
   title: string;
-  text: string;
 }) {
   return (
-    <a className={`mb-link-card mb-link-card--${tone}${image ? " mb-link-card--picture" : ""}`} href={href}>
-      {image ? (
-        <img className="mb-link-card__art" src={image} alt="" width={96} height={96} />
-      ) : (
-        <span className="mb-link-card__badge" aria-hidden="true">
-          {icon}
-        </span>
-      )}
-      <span className="mb-link-card__copy">
-        <strong>{title}</strong>
-        <small>{text}</small>
+    <a className={`mb-link-card mb-tone--${tone}`} href={href}>
+      <span className="mb-link-card__badge" aria-hidden="true">
+        {icon}
       </span>
-      <span className="mb-link-card__go">
-        {t("common.open")}
-        <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
-          <path d="M4 10h11M11 5l5 5-5 5" />
-        </svg>
-      </span>
+      <strong>{title}</strong>
     </a>
   );
 }
 
 export function Chip({ tone = "plain", children, icon }: { tone?: Tone; children: ReactNode; icon?: ReactNode }) {
   return (
-    <span className={`mb-chip mb-chip--${tone}`}>
+    <span className={`mb-chip mb-tone--${tone}`}>
       {icon}
       {children}
     </span>
@@ -204,7 +190,7 @@ export function Loading({ label }: { label?: string }) {
 
 export function ErrorBox({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
-    <div className="mb-note mb-note--rose" role="alert">
+    <div className="mb-note mb-tone--rose" role="alert">
       <p>{message}</p>
       {onRetry ? (
         <button type="button" className="mb-btn mb-btn--ghost mb-btn--small" onClick={onRetry}>
@@ -239,29 +225,12 @@ export function PageGuide() {
   );
 }
 
-/** Ten stepping stones, filled up to the value. Unknown is drawn as empty dashed stones. */
-export function StoneMeter({ value, tone, label }: { value: number | null; tone: Tone; label: string }) {
-  const filled = value === null ? 0 : Math.max(0, Math.min(10, Math.round(value * 10)));
+/** A bar filled up to the value. An unknown value is an empty dashed bar, never a made-up number. */
+export function Meter({ value, label }: { value: number | null; label: string }) {
   return (
-    <span className={`mb-stones mb-stones--${tone}`} role="img" aria-label={label}>
-      {Array.from({ length: 10 }, (_, index) => (
-        <i
-          // biome-ignore lint/suspicious/noArrayIndexKey: ten fixed stones
-          key={index}
-          className={value === null ? "is-unknown" : index < filled ? "is-filled" : undefined}
-        />
-      ))}
+    <span className={`mb-meter${value === null ? " is-unknown" : ""}`} role="img" aria-label={label}>
+      {value === null ? null : <i style={{ width: `${Math.max(0, Math.min(1, value)) * 100}%` }} />}
     </span>
-  );
-}
-
-export function PaperIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <path d="M7 3.5h7.5L19 8v12.5H7z" />
-      <path d="M14.5 3.5V8H19" />
-      <path d="M10 12.5h6M10 16h6" />
-    </svg>
   );
 }
 

@@ -30,6 +30,7 @@ import {
 import { parseRoute } from "./router";
 import { HistoryScreen } from "./screens/HistoryScreen";
 import { MasteryScreen, skillLine } from "./screens/MasteryScreen";
+import { PaperDetail } from "./screens/PaperDetail";
 import { ReportScreen } from "./screens/ReportScreen";
 import { Review } from "./screens/Review";
 
@@ -310,18 +311,24 @@ describe("review screen", () => {
 
     await show(<Review submissionId="s1" />);
 
-    // the explanation at the top says "right or wrong" in words; everything else must not
-    host.querySelector(".mb-lead")?.remove();
     const text = (host.textContent ?? "").toLowerCase();
     expect(text).toContain("question 4");
-    expect(text).toContain("question 9");
+    expect(text).not.toContain("question 9"); // one question at a time
     expect(text).not.toContain("question 1");
     expect(text).not.toMatch(/\b(correct|wrong|incorrect|right answer|mistake)\b/);
     for (const pressed of host.querySelectorAll("[aria-pressed]")) {
       expect(pressed.getAttribute("aria-pressed")).toBe("false");
     }
-    const save = [...host.querySelectorAll("button")].find((b) => b.textContent === "Save answers");
-    expect(save?.disabled).toBe(true);
+    const button = (label: string) => [...host.querySelectorAll("button")].find((b) => b.textContent === label);
+    expect(button("Next")?.disabled).toBe(true);
+    expect(button("Save answers")).toBeUndefined(); // only after the last question
+
+    await act(async () => host.querySelector<HTMLButtonElement>(".mb-choice--round")?.click());
+    await act(async () => button("Next")?.click());
+    expect(host.textContent).toContain("Question 9");
+    expect(button("Save answers")?.disabled).toBe(true);
+    await act(async () => button("Go back")?.click());
+    expect(host.querySelector(".mb-choice--round")?.getAttribute("aria-pressed")).toBe("true"); // kept
   });
 });
 
@@ -352,12 +359,16 @@ describe("mastery screen", () => {
 
     await show(<MasteryScreen learnerId={ID_A} />);
 
+    expect(host.textContent).toContain("0 of 1 measured");
+    const open = async (n: number) => act(async () => host.querySelectorAll<HTMLButtonElement>(".mb-area")[n].click());
+    await open(0); // aptitude
+    expect(host.textContent).toContain("80%");
+    await act(async () => host.querySelector<HTMLAnchorElement>("a.mb-back")?.click());
+    await open(1); // maths
     const text = host.textContent ?? "";
-    expect(text).toContain("Not enough questions yet (2 answered)");
-    expect(text).toContain("80%");
-    expect(text).not.toContain("50%");
-    expect(text).not.toMatch(/(^|[^0-9])0%/);
-    expect(text).toContain("1 of 2");
+    const meters = [...host.querySelectorAll(".mb-meter")].map((m) => m.getAttribute("aria-label"));
+    expect(meters).toContain("Not enough questions yet (2 answered)");
+    expect(text).not.toMatch(/\d%/);
   });
 });
 
@@ -386,7 +397,7 @@ describe("review screen with a question that has several answers", () => {
 
     await show(<Review submissionId="s1" />);
 
-    expect(host.querySelectorAll("li.mb-review").length).toBe(1); // one card for the question
+    expect(host.querySelectorAll(".mb-review").length).toBe(1); // one card for the question
     expect(host.querySelectorAll("img").length).toBe(1); // one picture
     expect(host.querySelectorAll("input[type=text]").length).toBe(2); // one box per answer
     const text = host.textContent ?? "";
@@ -441,42 +452,69 @@ const reportBody = {
   photos_kept_until: null,
 };
 
+describe("one paper", () => {
+  const paper = (statuses: (string | null)[]) => ({
+    paper_id: ID_A,
+    code: "C",
+    status: "generated",
+    mode: "practice",
+    language: "si",
+    week_start: "2026-10-10",
+    next_paper_date: "2026-10-17",
+    page_count: statuses.length,
+    question_count: 8,
+    estimated_minutes: 10,
+    pdf_url: "/x",
+    created_at: null,
+    skipped_skills: [],
+    pages: statuses.map((status, index) => ({
+      page: index + 1,
+      submission_id: status ? `s${index + 1}` : null,
+      submission_status: status,
+    })),
+  });
+
+  it("starts with printing only, then shows the pages, and a page opens the photo buttons", async () => {
+    answerWith(paper([null, null]));
+    await show(<PaperDetail paperId={ID_A} />);
+    const button = (label: string) => [...host.querySelectorAll("button")].find((b) => b.textContent === label);
+
+    expect(host.querySelector('[aria-current="step"]')?.textContent).toContain("Print");
+    expect(host.querySelectorAll(".mb-page").length).toBe(0);
+
+    await act(async () => button("I have printed it")?.click());
+    expect(host.querySelectorAll("button.mb-page").length).toBe(2);
+    expect(host.querySelector(".mb-sheet")).toBeNull();
+
+    await act(async () => host.querySelector<HTMLButtonElement>("button.mb-page")?.click());
+    expect(host.querySelector(".mb-sheet h2")?.textContent).toBe("Page 1 of 2");
+    expect(host.querySelectorAll('.mb-sheet input[type="file"]').length).toBe(2); // camera and gallery
+  });
+
+  it("continues at the photos once a page is sent, and a page with unclear answers opens the review", async () => {
+    answerWith(paper(["needs_review", null]));
+    await show(<PaperDetail paperId={ID_A} />);
+
+    expect(host.querySelector('[aria-current="step"]')?.textContent).toContain("Photos");
+    expect(host.querySelector("a.mb-page")?.getAttribute("href")).toBe("#/review/s1");
+    expect(host.querySelector(`.mb-steps a[href="#/papers/${ID_A}/report"]`)).not.toBeNull();
+  });
+});
+
 describe("results screen", () => {
   it("lists the right questions together with the wrong ones, and leaves out those still waiting", async () => {
     answerWith(reportBody);
 
     await show(<ReportScreen paperId={ID_A} />);
 
-    const cards = [...host.querySelectorAll("li.mb-mistake")].map((c) => c.textContent ?? "");
+    const cards = [...host.querySelectorAll(".mb-mistake")].map((c) => c.textContent ?? "");
     expect(cards.length).toBe(3);
     expect(cards[0]).toContain("Question 1");
     expect(cards[0]).toContain("Correct");
     expect(cards[1]).toContain("Not correct");
     expect(cards[2]).toContain("Left blank");
     expect(host.textContent).not.toContain("Question 4"); // under review: not shown yet
-    expect(host.textContent).toContain("All (3)");
-    expect(host.textContent).toContain("Correct (1)");
-    expect(host.textContent).toContain("To practise (2)");
-  });
-
-  it("the filter shows only the right questions, or only the ones to practise", async () => {
-    answerWith(reportBody);
-    await show(<ReportScreen paperId={ID_A} />);
-    const pick = async (label: string) => {
-      const radio = [...host.querySelectorAll("label")].find((l) => l.textContent?.startsWith(label));
-      await act(async () => {
-        radio?.querySelector("input")?.click();
-      });
-    };
-
-    await pick("Correct");
-    expect([...host.querySelectorAll("li.mb-mistake h3")].map((h) => h.textContent)).toEqual(["Question 1"]);
-
-    await pick("To practise");
-    expect([...host.querySelectorAll("li.mb-mistake h3")].map((h) => h.textContent)).toEqual([
-      "Question 2",
-      "Question 3",
-    ]);
+    expect(host.textContent).toContain("1 of 3 correct");
   });
 
   it("gives the answer list only for the questions that were not right", async () => {
@@ -640,14 +678,6 @@ describe("practice navigation", () => {
     const cards = [...host.querySelectorAll("a.mb-link-card")];
     expect(cards.map((c) => c.getAttribute("href"))).toEqual(["#/history", "#/mastery"]);
     expect(cards.map((c) => c.querySelector("strong")?.textContent)).toEqual(["Past papers", "My skills"]);
-    expect(cards.every((c) => c.textContent?.includes("Open"))).toBe(true);
-    // each card carries its own picture (decorative: the title says what it is)
-    const pictures = cards.map((c) => c.querySelector("img"));
-    expect(pictures.map((p) => p?.getAttribute("src"))).toEqual([
-      "/practice/past-papers.png",
-      "/practice/my-skills.png",
-    ]);
-    expect(pictures.every((p) => p?.getAttribute("alt") === "")).toBe(true);
     expect(host.querySelector(".mb-tabs, .mb-tab, nav")).toBeNull();
   });
 
@@ -683,58 +713,40 @@ describe("skill areas", () => {
     skills: [skill("APT-PAT", "APT", 0.8, 6), skill("MAT-FRC", "MAT", 0.6, 5), skill("MAT-NUM", "MAT", null, 1)],
   };
 
-  const toggles = () => [...host.querySelectorAll<HTMLButtonElement>("button.mb-area__toggle")];
-  const panelOf = (button: HTMLButtonElement) => document.getElementById(button.getAttribute("aria-controls") ?? "");
+  const tiles = () => [...host.querySelectorAll<HTMLButtonElement>("button.mb-area")];
+  const names = () => [...host.querySelectorAll(".mb-skill__name")].map((s) => s.textContent);
 
-  it("shows the four areas closed, with how many of their skills are measured", async () => {
+  it("shows the four areas as picture tiles, with how many of their skills are measured", async () => {
     answerWith(body);
 
     await show(<MasteryScreen learnerId={ID_A} />);
 
-    expect(toggles().map((b) => b.querySelector(".mb-area__name")?.textContent)).toEqual([
+    expect(tiles().map((b) => b.querySelector(".mb-area__name")?.textContent)).toEqual([
       "Aptitude",
       "Maths",
       "Language",
       "Environment",
     ]);
-    expect(toggles().every((b) => b.getAttribute("aria-expanded") === "false")).toBe(true);
-    expect(toggles()[1].textContent).toContain("1 of 2 measured");
-    // closed: the skills are there but cannot be reached or read out
-    const closed = panelOf(toggles()[1])?.querySelector(".mb-area__inner");
-    expect(closed?.hasAttribute("inert")).toBe(true);
-    expect(host.querySelectorAll(".mb-area.is-open").length).toBe(0);
+    expect(tiles().every((b) => b.querySelector("img")?.getAttribute("alt") === "")).toBe(true);
+    expect(tiles()[1].textContent).toContain("1 of 2 measured");
+    expect(names()).toEqual([]);
   });
 
-  it("opens one area to show its own skills, and closes it again", async () => {
-    answerWith(body);
-    await show(<MasteryScreen learnerId={ID_A} />);
-    const maths = toggles()[1];
-
-    await act(async () => maths.click());
-
-    expect(maths.getAttribute("aria-expanded")).toBe("true");
-    const inner = panelOf(maths)?.querySelector(".mb-area__inner");
-    expect(inner?.hasAttribute("inert")).toBe(false);
-    expect([...(inner?.querySelectorAll(".mb-skill__names strong") ?? [])].map((s) => s.textContent)).toEqual([
-      "Skill MAT-FRC",
-      "Skill MAT-NUM",
-    ]); // each skill of Maths, once, and none from another area
-    expect(toggles().filter((b) => b.getAttribute("aria-expanded") === "true")).toEqual([maths]);
-
-    await act(async () => maths.click());
-
-    expect(maths.getAttribute("aria-expanded")).toBe("false");
-    expect(panelOf(maths)?.querySelector(".mb-area__inner")?.hasAttribute("inert")).toBe(true);
-  });
-
-  it("opens each area on its own", async () => {
+  it("opens one area to show only its own skills, and goes back to the tiles", async () => {
     answerWith(body);
     await show(<MasteryScreen learnerId={ID_A} />);
 
-    await act(async () => toggles()[0].click());
-    await act(async () => toggles()[1].click());
+    await act(async () => tiles()[1].click());
 
-    expect(toggles().map((b) => b.getAttribute("aria-expanded"))).toEqual(["true", "true", "false", "false"]);
+    expect(host.querySelector("h1")?.textContent).toBe("Maths");
+    expect(names()).toEqual(["Skill MAT-FRC", "Skill MAT-NUM"]);
+    expect(tiles()).toEqual([]);
+
+    await act(async () => host.querySelector<HTMLAnchorElement>("a.mb-back")?.click());
+
+    expect(host.querySelector("h1")?.textContent).toBe("My skills");
+    expect(tiles().length).toBe(4);
+    expect(host.querySelector("a.mb-back")?.getAttribute("href")).toBe("#/papers");
   });
 });
 
@@ -780,12 +792,12 @@ describe("language", () => {
     expect(choices().map((c) => c.checked)).toEqual([false, true, false]); // the tests start in English
 
     await act(async () => choices()[0].click());
-    expect(host.querySelector("h1")?.textContent).toBe("ඉගෙනීම සිදුවන ආකාරය");
+    expect(host.querySelector("h1")?.textContent).toBe("මගේ කුසලතා");
     expect(getLanguage()).toBe("si");
     expect(localStorage.getItem("mindbridge.practiceLanguage")).toBe("si");
 
     await act(async () => choices()[2].click());
-    expect(host.querySelector("h1")?.textContent).toBe("கற்றல் எப்படிப் போகிறது");
+    expect(host.querySelector("h1")?.textContent).toBe("என் திறன்கள்");
 
     await act(async () => document.querySelector<HTMLButtonElement>(".mb-sheet__panel .mb-btn")?.click());
     expect(document.querySelector(".mb-sheet")).toBeNull();

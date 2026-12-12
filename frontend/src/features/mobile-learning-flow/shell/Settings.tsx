@@ -2,7 +2,7 @@
 
 import { CameraConsentCard } from "../../learner-state/game/CameraConsentCard";
 import type { CameraProblem } from "../../learner-state/game/cameraText";
-import { Back } from "./common";
+import { Back, Mascot } from "./common";
 
 export type SyncState = "synced" | "pending" | "offline" | "conflict";
 export const labels: Record<SyncState, string> = {
@@ -36,11 +36,12 @@ export function Settings({
 	onBack(): void;
 }) {
 	return (
-		<section>
+		<section className="settings-screen">
 			<Back onClick={onBack} />
-			<p className="eyebrow">වැඩිහිටි සැකසුම්</p>
-			<h1>යෙදුම් තත්ත්වය</h1>
-			<label className="toggle">
+			<header className="ui-title">
+				<h1>යෙදුම් සැකසුම්</h1>
+			</header>
+			<label className="ui-card ui-toggle">
 				<input
 					type="checkbox"
 					checked={reducedMotion}
@@ -80,9 +81,7 @@ export function Failure({
 				: "දැන් සේවාවට සම්බන්ධ විය නොහැක.";
 	return (
 		<section className="center-screen" data-failure-code={code}>
-			<div className="mascot" aria-hidden="true">
-				☁
-			</div>
+			<Mascot pose="worried" />
 			<h1>මොහොතක් රැඳී සිටිමු</h1>
 			<p>{copy}</p>
 			<p>ආරක්ෂිත පුහුණුවට ආපසු යා හැක. මෙය නිල ප්‍රගති ප්‍රතිඵලයක් නොවේ.</p>
