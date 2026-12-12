@@ -91,6 +91,9 @@ class PaperParams:
     covered_diagnostic_skills: tuple[str, ...] = ()  # skills an earlier diagnostic paper covered
 
 
+DEFAULT_PARAMS = PaperParams()
+
+
 @dataclass(frozen=True, slots=True)
 class SkillState:
     """What is known about one learner and one skill."""
@@ -281,7 +284,7 @@ def select_questions(
     states: Sequence[SkillState],
     item_probs: np.ndarray | None,
     candidates: Sequence[Candidate],
-    params: PaperParams = PaperParams(),  # noqa: B008
+    params: PaperParams = DEFAULT_PARAMS,
     config: SelectionConfig = DEFAULT_CONFIG,
     *,
     solver: Literal["cp_sat", "greedy"] = "cp_sat",
