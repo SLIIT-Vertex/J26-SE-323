@@ -14,7 +14,7 @@ from app.knowledge_tracing.application.mastery_service import (
     MasteryService,
 )
 from app.knowledge_tracing.application.paper_planning import PaperPlanner
-from app.knowledge_tracing.application.paper_selection import PaperParams
+from app.knowledge_tracing.application.paper_selection import DEFAULT_CONFIG, PaperParams
 from app.knowledge_tracing.domain.feature_spec import get_feature_spec
 from app.knowledge_tracing.infrastructure.db.mastery_repository import (
     SqlAlchemyMasteryRepository,
@@ -145,9 +145,12 @@ def test_a_learner_with_history_gets_a_practice_paper_with_all_three_groups(
     assert len(selection.weak_skills) >= 5
     assert max(weak_values) <= min(others) or max(weak_values) < 0.70  # hysteresis can keep one
 
-    # Skills that did well in the game and have no paper answers are to be verified on paper.
-    expected_verify = set(SPEC.skills[6:12]) - set(selection.weak_skills)
-    assert expected_verify <= set(selection.verify_skills)
+    # Game success the paper has not confirmed yet is verified, at most 3 skills, highest first.
+    game_good = set(SPEC.skills[6:12]) - set(selection.weak_skills)
+    assert set(selection.verify_skills) <= game_good
+    assert len(selection.verify_skills) == DEFAULT_CONFIG.verify_top_n
+    verified = [known[c] for c in selection.verify_skills]
+    assert min(verified) >= max(known[c] for c in game_good - set(selection.verify_skills))
     assert {q.skill_code for q in selection.questions} & set(selection.verify_skills)
 
 

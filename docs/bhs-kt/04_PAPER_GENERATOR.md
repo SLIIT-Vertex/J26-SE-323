@@ -16,7 +16,7 @@ Pipeline: `paper_selection` (choose questions) → `paper_layout` (place them) �
 | `focus_skills` | none | Optional list of skill codes to emphasise (value × 1.5) |
 | `seed` | random, stored | Makes the paper reproducible |
 
-Constants in `config` (not parameters): `TARGET_MASTERY = 0.80`, `STRETCH_CENTER = 0.60`, `UNKNOWN_NEED = 0.50`, `PER_SKILL_CAP = 3`, `UNKNOWN_SHARE_CAP = 0.25`, `RECENT_DAYS = 30`.
+Constants in `config` (not parameters): `TARGET_MASTERY = 0.80`, `STRETCH_CENTER = 0.60`, `UNKNOWN_NEED = 0.50`, `PER_SKILL_CAP = 3`, `UNKNOWN_SHARE_CAP = 0.25`, `RECENT_DAYS = 30`, `WEAK_ENTER = 0.60`, `WEAK_EXIT = 0.70`, `MIN_WEAK_SKILLS = 5`, `VERIFY_TOP_N = 3`.
 
 ## 2. Selection (`paper_selection.py`, a pure function)
 
@@ -29,6 +29,21 @@ def select_questions(mastery: dict[str, float | None],        # code -> mastery 
 
 ### 2.1 Candidate pool
 Active questions with a verified key, in the allowed languages, not attempted by this student in the last `RECENT_DAYS` days and not already on their last 3 papers.
+
+### 2.1a Skill groups (`classify_skills`)
+
+Every practised skill (one with a mastery value) is put in one group, in this order:
+
+1. **Weak.** Mastery below `WEAK_ENTER` (0.60). A skill that was weak on the previous paper stays weak until it reaches `WEAK_EXIT` (0.70), so it does not flip back and forth.
+2. **Verify.** The hybrid-state idea: game success that the paper has not confirmed yet. A skill not already weak is eligible when it has at least 3 game answers, at least 70% of them right, and fewer than 3 paper answers (`_needs_verification`). At most `VERIFY_TOP_N` (3) eligible skills are verified. They are ordered by mastery, highest first, so when more than 3 skills are eligible, **the model's estimate decides which are verified**, even though eligibility itself comes from game accuracy and paper evidence.
+3. **Top-up.** If fewer than `MIN_WEAK_SKILLS` (5) skills are weak, the lowest practised skills still below `TARGET_MASTERY` are added to the weak list until there are 5. A skill chosen for verification is never taken.
+4. **Strong.** Every other practised skill. Verify skills are a subset of strong.
+
+Verification is chosen before the top-up on purpose. With a calibrated model almost every skill is below `TARGET_MASTERY`: over 2,274 mastery values from simulated learners under the v3 model, 52.3% were below 0.60, 26.1% above 0.70 and only 6.4% above 0.80. When the top-up came first, it took the skills that would otherwise have been verified.
+
+`TARGET_MASTERY` (0.80) is therefore **not a verification gate**. It is the ceiling for the top-up and the level a question's `need` is measured from (section 2.2). No mastery floor applies to verification, so a learner whose values are all modest can still have game success checked on paper.
+
+**Open design question (not changed here).** Because the weak list is built first, a skill with strong game evidence but mastery below `WEAK_ENTER` (0.60) is taught rather than verified. The same holds below `WEAK_EXIT` (0.70) for a skill that was weak last time. Whether strong game evidence should override that threshold is undecided.
 
 ### 2.2 Value of a question (practice mode)
 
