@@ -86,7 +86,7 @@ The v3 model is slightly *less* pessimistic about a child with 1 out of 6 (media
 
 | Figure | Where it comes from |
 |---|---|
-| Model AUC on held-out students | Kaggle training notebook, phase 2b (`research/knowledge-tracing/results_phase2b.json`): AUC 0.7258 on real students (ASSISTments 2012 and Junyi Academy, mathematics skills only) and 0.737 on the calibrated simulator |
+| Model AUC on held-out students | Kaggle training notebook, v3 training run (`research/knowledge-tracing/results_mixed_v3.json`): AUC 0.7258 on real students (ASSISTments 2012 and Junyi Academy, mathematics skills only) and 0.737 on the calibrated simulator |
 | Handwriting accuracy, hand-over rate | benchmark_vision.py on labelled photos (not yet collected) |
 | Mastery vs real paper accuracy | real children's paper results (not yet collected) |
 

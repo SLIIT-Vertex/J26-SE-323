@@ -21,7 +21,7 @@ what would change it.
    answers from 6,000 learners of a simulator calibrated against that real data (sd_ability 1.00,
    sd_skill 0.85, seed 7). Test AUC is 0.7258 on held-out
    real students, against 0.6695 for the strongest leak-free baseline
-   (`research/knowledge-tracing/results_phase2b.json`).
+   (`research/knowledge-tracing/results_mixed_v3.json`).
    What this does NOT cover:
    - only 9 of the 30 skills have real data, and all 9 are mathematics;
    - the learners are US middle-school and Taiwanese primary students, not Sri Lankan Grade 5
