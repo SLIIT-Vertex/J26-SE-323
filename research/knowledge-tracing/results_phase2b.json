@@ -1,18 +1,49 @@
 {
   "phase": "2b",
-  "model": "variant B (source visible, plain loss), per-skill history features",
-  "architecture_change": "head takes 2 extra inputs: in-skill attempt count and in-skill correct rate",
-  "real_auc": {
+  "model_file": "mindbridge_dkt_mixed_v3.pt",
+  "model": "variant B (source visible, plain loss)",
+  "architecture": "DKT + per-skill history features: the head also receives the queried skill's attempt count and correct rate, computed in forward()",
+  "head_input_dim": 132,
+  "parameters": 103713,
+  "real_rows": 2064193,
+  "real_students": 12437,
+  "real_datasets": [
+    "ASSISTments 2012",
+    "Junyi Academy"
+  ],
+  "skills_real": [
+    "MAT-DAT",
+    "MAT-FRC",
+    "MAT-GEO",
+    "MAT-LEN",
+    "MAT-MAS",
+    "MAT-MON",
+    "MAT-NUM",
+    "MAT-OPS",
+    "MAT-TIM"
+  ],
+  "sim_rows": 1166108,
+  "sim_students": 6000,
+  "sim_correct_rate": 0.7156,
+  "sim_settings": {
+    "sd_ability": 1.0,
+    "sd_skill": 0.85,
+    "run_median": 10,
+    "skills_per_student": "3-30",
+    "n_students": 6000,
+    "seed": 7
+  },
+  "auc": {
     "assist": 0.7262,
     "junyi": 0.7256,
     "real": 0.7258,
     "sim": 0.737
   },
   "baselines_real": {
-    "previous answer": 0.5938157773540595,
-    "look-up: attempt no.": 0.5131772930427526,
-    "look-up: attempt + skill": 0.5443929944631569,
-    "logistic (fair)": 0.6694570420450019
+    "look-up: attempt no.": 0.5132,
+    "look-up: attempt + skill": 0.5444,
+    "previous answer": 0.5938,
+    "logistic (fair)": 0.6695
   },
   "ablation_paper_bias": {
     "A_source_hidden": 0.0394,
@@ -26,21 +57,65 @@
   },
   "skill_discrimination_gap": {
     "2_skills": 0.171,
-    "4": 0.169,
-    "8": 0.131,
-    "16": 0.124,
-    "24": 0.146,
-    "before_fix_2_skills": 0.003
+    "4_skills": 0.169,
+    "8_skills": 0.131,
+    "16_skills": 0.124,
+    "24_skills": 0.146,
+    "before_architecture_fix_2_skills": 0.003
   },
   "e2e_diagnostic": {
     "actual_0.25": 0.444,
     "actual_0.75": 0.538,
     "actual_1.00": 0.621
   },
-  "simulator": {
-    "sd_ability": 1.0,
-    "sd_skill": 0.85,
-    "run_median": 10,
-    "skills_per_student": "3-30"
+  "simulator_acceptance": {
+    "overall_correct": [
+      0.7156,
+      0.7214
+    ],
+    "attempt0": [
+      0.6856,
+      0.6845
+    ],
+    "after_correct": [
+      0.7573,
+      0.7736
+    ],
+    "after_wrong": [
+      0.6112,
+      0.587
+    ],
+    "lookup_auc": [
+      0.5091,
+      0.5132
+    ],
+    "prev_answer_auc": [
+      0.5756,
+      0.5938
+    ],
+    "skill_signal": [
+      [
+        0.6808,
+        0.6915
+      ],
+      [
+        0.6693,
+        0.6793
+      ]
+    ],
+    "lookup_auc_original_generator": 0.988,
+    "note": "[simulated, real]. Answers per student diverges deliberately: MindBridge learners practise more skills than ASSISTments or Junyi."
+  },
+  "mastery_distribution": {
+    "n": 2274,
+    "p5": 0.275,
+    "p25": 0.447,
+    "p50": 0.589,
+    "p75": 0.708,
+    "p90": 0.777,
+    "p95": 0.813,
+    "below_0.60": 0.523,
+    "above_0.70": 0.261,
+    "above_0.80": 0.064
   }
 }
