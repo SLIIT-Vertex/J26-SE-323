@@ -55,10 +55,12 @@ from scripts.pp1_multiturn_demo import (
     SCRIPTED_SCORING_VERSION,
     CallLog,
     FakeRehearsalProvider,
+    FakeRehearsalSkillMapper,
     RunGuard,
     build_report,
     execute,
     markdown,
+    provider_overrides,
 )
 
 LEARNER_ID = UUID("00000000-0000-4000-8000-000000000101")
@@ -73,6 +75,13 @@ def step(status: str = "GENERATED", reason: str | None = None) -> dict[str, obje
 
 
 UNAVAILABLE = step("PROVIDER_UNAVAILABLE", "PROVIDER_TEMPORARILY_UNAVAILABLE")
+
+
+def test_fake_runner_replaces_both_openai_calls_for_zero_network_rehearsal() -> None:
+    overrides = provider_overrides("fake", Settings(database_url="sqlite://"), CallLog(), 14)
+
+    assert isinstance(overrides["llm_provider"], FakeRehearsalProvider)
+    assert isinstance(overrides["skill_mapper"], FakeRehearsalSkillMapper)
 
 
 def test_guard_stops_after_two_consecutive_unavailability_errors() -> None:
@@ -93,7 +102,7 @@ def test_guard_resets_the_unavailability_streak_after_a_success() -> None:
 @pytest.mark.parametrize(
     ("observed", "first", "expected"),
     [
-        (UNAVAILABLE, True, "first Gemini call did not generate a draft"),
+        (UNAVAILABLE, True, "first OpenAI call did not generate a draft"),
         (step("PROVIDER_ERROR", "AUTHENTICATION_FAILED"), False, "fatal provider failure"),
         (step("PROVIDER_ERROR", "MODEL_NOT_FOUND"), False, "fatal provider failure"),
     ],
@@ -305,8 +314,8 @@ def test_complete_transcript_is_correct_and_sanitized(harness: tuple[Session, Te
         execution,
         log,
         provider="fake",
-        provider_label="FAKE PROVIDER REHEARSAL — not Gemini output",
-        thinking_level="LOW",
+        provider_label="FAKE PROVIDER REHEARSAL — not OpenAI output",
+        reasoning_effort="medium",
         database="sqlite",
         call_limit=7,
     )
@@ -336,9 +345,9 @@ def test_partial_transcript_reports_failures_without_breaking_invariants(
     report = build_report(
         execution,
         log,
-        provider="gemini",
-        provider_label="google-gemini test",
-        thinking_level="LOW",
+        provider="openai",
+        provider_label="openai-responses test",
+        reasoning_effort="medium",
         database="sqlite",
         call_limit=7,
     )
@@ -419,7 +428,7 @@ def test_api_reports_mastery_provenance_per_value(
     assert (evidence["origin"], evidence["source_id"]) == (origin, source_id)
 
 
-def test_rehearsal_drafts_are_never_labelled_as_gemini(
+def test_rehearsal_drafts_are_never_labelled_as_external_model(
     harness: tuple[Session, TestClient],
 ) -> None:
     db, http = harness
@@ -431,17 +440,17 @@ def test_rehearsal_drafts_are_never_labelled_as_gemini(
         execution,
         log,
         provider="fake",
-        provider_label="FAKE PROVIDER REHEARSAL — not Gemini output",
-        thinking_level="",
+        provider_label="FAKE PROVIDER REHEARSAL — not OpenAI output",
+        reasoning_effort="",
         database="sqlite",
         call_limit=None,
     )
 
     names = {step["experimental_provider_name"] for step in report["steps"]}
     assert names == {REHEARSAL_PROVIDER_NAME}
-    assert "google-gemini" not in str(report)
+    assert "google-gemini" not in str(report) and "openai-responses" not in str(report)
     assert all(
-        step["experimental_response_text"].startswith("[FAKE PROVIDER — NOT GEMINI]")
+        step["experimental_response_text"].startswith("[FAKE PROVIDER — NOT OPENAI]")
         for step in report["steps"]
     )
 
@@ -458,8 +467,8 @@ def test_scripted_attempts_are_persisted_and_reported_as_scripted(
         execution,
         log,
         provider="fake",
-        provider_label="FAKE PROVIDER REHEARSAL — not Gemini output",
-        thinking_level="",
+        provider_label="FAKE PROVIDER REHEARSAL — not OpenAI output",
+        reasoning_effort="",
         database="sqlite",
         call_limit=None,
     )
@@ -480,7 +489,7 @@ def test_scripted_attempts_are_persisted_and_reported_as_scripted(
         (DeterministicFakeLlmProvider(), False),
     ],
 )
-def test_only_gemini_or_the_labelled_rehearsal_provider_may_draft(
+def test_only_approved_external_or_labelled_rehearsal_provider_may_draft(
     provider: object, accepted: bool
 ) -> None:
     def build() -> ExperimentalHintGenerator:

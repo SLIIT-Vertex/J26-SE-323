@@ -57,7 +57,7 @@ def test_live_research_composition_denies_without_explicit_enablement() -> None:
         )
 
 
-def test_live_research_composition_rejects_gemini_verifier_alias() -> None:
+def test_live_research_composition_rejects_openai_verifier_alias() -> None:
     settings = Settings(
         _env_file=None,
         database_url="sqlite://",
@@ -65,16 +65,16 @@ def test_live_research_composition_rejects_gemini_verifier_alias() -> None:
         tutor_research_composition_enabled=True,
         tutor_research_access_key="research-key",
         tutor_researcher_id=str(uuid4()),
-        tutor_research_gemini_authorized=True,
+        tutor_research_authorized_generation_providers="openai-responses",
         tutor_research_severity_policy_versions="controlled-v1",
-        tutor_llm_provider="gemini",
+        tutor_llm_provider="openai",
         tutor_semantic_verifier_enabled=True,
         tutor_semantic_verifier_independent=True,
-        tutor_semantic_verifier_provider="another-gemini-service",
+        tutor_semantic_verifier_provider="another-openai-service",
     )
     with (
         Session(create_engine("sqlite://")) as session,
-        pytest.raises(ValueError, match="must differ"),
+        pytest.raises(ValueError, match="operationally independent"),
     ):
         build_local_research_tutor_service(settings, session)
 
@@ -85,9 +85,9 @@ def test_experimental_opt_in_is_explicit_and_does_not_weaken_verified_mode() -> 
         "tutor_research_composition_enabled": True,
         "tutor_research_access_key": "research-key",
         "tutor_researcher_id": str(uuid4()),
-        "tutor_research_gemini_authorized": True,
+        "tutor_research_authorized_generation_providers": "openai-responses",
         "tutor_research_severity_policy_versions": "controlled-v1",
-        "tutor_llm_provider": "gemini",
+        "tutor_llm_provider": "openai",
     }
     with pytest.raises(ValueError, match="independent semantic verifier"):
         validate_local_research_settings(Settings(_env_file=None, **common))

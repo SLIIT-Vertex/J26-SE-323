@@ -75,8 +75,17 @@ class Settings(BaseSettings):
     vision_concurrency: int = 3
     vision_timeout_seconds: int = 90
 
-    # Adaptive Tutor: explicit Task 13B generation provider selection.
-    tutor_llm_provider: str = ""  # fake | gemini; blank is intentionally invalid
+    # Adaptive Tutor: explicit generation provider selection.
+    tutor_llm_provider: str = ""  # fake | openai | gemini; blank is intentionally invalid
+    tutor_openai_api_key: str = ""
+    tutor_openai_model: str = ""
+    tutor_openai_timeout_seconds: float = 30.0
+    tutor_openai_max_output_tokens: int = 512
+    tutor_openai_reasoning_effort: str = "medium"
+    # Active research skill mapping uses the same pinned OpenAI project/model as generation.
+    tutor_skill_mapper_provider: str = "openai"
+    tutor_skill_mapper_max_output_tokens: int = 768
+    tutor_skill_mapper_reasoning_effort: str = "low"
     tutor_gemini_api_key: str = ""
     tutor_gemini_model: str = ""
     tutor_gemini_timeout_seconds: float = 30.0
@@ -96,7 +105,9 @@ class Settings(BaseSettings):
     tutor_researcher_id: str = ""
     tutor_research_composition_enabled: bool = False
     tutor_pp1_experimental_demo_enabled: bool = False
-    tutor_research_gemini_authorized: bool = False
+    # Comma-separated provider adapter names, not model aliases. Research mode requires
+    # `openai-responses`; an empty list always fails closed.
+    tutor_research_authorized_generation_providers: str = ""
     tutor_research_severity_policy_versions: str = ""
     tutor_research_trusted_question: str = ""
     tutor_research_trusted_answers_json: str = ""

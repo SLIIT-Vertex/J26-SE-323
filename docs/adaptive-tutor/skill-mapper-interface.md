@@ -1,5 +1,10 @@
 # Conversational Skill Mapper interface
 
+> This document defines the original provider-neutral Task 9 contract. The current adult-research
+> implementation is the OpenAI structured mapper described in
+> [`skill-mapper-prototype.md`](skill-mapper-prototype.md); references below to “future” work are
+> retained as the historical contract rationale.
+
 ## Status and scope
 
 Task 9 defines contracts and behavior specifications for a future Conversational Skill Mapper. It

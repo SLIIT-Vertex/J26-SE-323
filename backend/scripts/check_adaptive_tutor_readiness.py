@@ -22,16 +22,28 @@ BACKEND_ROOT = Path(__file__).resolve().parents[1]
 if str(BACKEND_ROOT) not in sys.path:
     sys.path.insert(0, str(BACKEND_ROOT))
 
-from app.adaptive_tutor.infrastructure.embeddings import SentenceTransformerE5EmbeddingModel
-from app.adaptive_tutor.infrastructure.gemini import GeminiGenerationConfig
 from app.adaptive_tutor.infrastructure.local_research import (
     EXPERIMENTAL_CURRICULUM_PATH,
     build_local_research_tutor_service,
     configured_research_trusted_answer,
 )
+from app.adaptive_tutor.infrastructure.openai_provider import (
+    OPENAI_PROVIDER_NAME,
+    OpenAIGenerationConfig,
+)
+from app.adaptive_tutor.infrastructure.openai_skill_mapper import (
+    OpenAISkillMapperConfig,
+    OpenAIStructuredSkillMapper,
+    load_shared_skill_context,
+)
+from app.adaptive_tutor.infrastructure.provider_selection import (
+    configured_authorized_provider_names,
+    providers_are_independent,
+)
 from app.adaptive_tutor.infrastructure.semantic_verifier import (
     SemanticVerifierProviderConfig,
 )
+from app.adaptive_tutor.infrastructure.skill_taxonomy import XlsxSkillTaxonomyCatalog
 from app.config import Settings, get_settings
 from app.curriculum.application import CurriculumRetrievalRequest
 from app.curriculum.infrastructure.embeddings import E5_MODEL_NAME, E5_MODEL_REVISION
@@ -90,29 +102,34 @@ def _authorization(settings: Settings) -> str:
     return "local composition, access key and researcher UUID are configured"
 
 
-def _e5() -> str:
-    os.environ.setdefault("HF_HUB_OFFLINE", "1")
-    os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
-    try:
-        vectors = SentenceTransformerE5EmbeddingModel(local_files_only=True).embed_queries(
-            ("fractions readiness check",)
-        )
-    except Exception as error:
-        raise ValueError(f"pinned E5 model unavailable ({type(error).__name__})") from error
-    if len(vectors) != 1 or not vectors[0]:
-        raise ValueError("cached E5 model returned no embedding")
-    return "pinned E5 model is available from the local cache"
+def _skill_mapper(settings: Settings) -> str:
+    if settings.tutor_skill_mapper_provider.strip().casefold() != "openai":
+        raise ValueError("TUTOR_SKILL_MAPPER_PROVIDER must be openai")
+    repository_root = BACKEND_ROOT.parent
+    nodes = XlsxSkillTaxonomyCatalog(repository_root / "docs/skill_nodes.xlsx").load()
+    shared = load_shared_skill_context(
+        feature_spec_path=repository_root / "shared/feature_spec.json",
+        game_skill_map_path=repository_root / "shared/game_skill_map.json",
+        canonical_skill_ids=tuple(node.skill_id for node in nodes),
+    )
+    OpenAIStructuredSkillMapper(
+        nodes,
+        shared,
+        OpenAISkillMapperConfig.from_settings(settings),
+        client=object(),
+    )
+    return f"OpenAI mapper prompt contains {len(nodes)} Excel taxonomy skills and shared mappings"
 
 
-def _gemini(settings: Settings) -> str:
-    config = GeminiGenerationConfig.from_settings(settings)
-    if settings.tutor_llm_provider.strip().casefold() != "gemini":
-        raise ValueError("TUTOR_LLM_PROVIDER must be gemini")
+def _openai(settings: Settings) -> str:
+    config = OpenAIGenerationConfig.from_settings(settings)
+    if settings.tutor_llm_provider.strip().casefold() != "openai":
+        raise ValueError("TUTOR_LLM_PROVIDER must be openai")
     if not config.api_key or not config.model:
-        raise ValueError("Gemini API key and pinned model are required")
-    if not settings.tutor_research_gemini_authorized:
-        raise ValueError("Gemini is not authorized for adult research")
-    return "Gemini credentials, pinned model, controls and research authorization are configured"
+        raise ValueError("OpenAI API key and pinned model are required")
+    if OPENAI_PROVIDER_NAME not in configured_authorized_provider_names(settings):
+        raise ValueError("openai-responses is not authorized for adult research")
+    return "OpenAI credentials, pinned model, controls and research authorization are configured"
 
 
 def _verifier(settings: Settings) -> str:
@@ -123,8 +140,8 @@ def _verifier(settings: Settings) -> str:
     config = SemanticVerifierProviderConfig.from_settings(settings)
     if not settings.tutor_semantic_verifier_independent:
         raise ValueError("independent verifier assertion is false")
-    if "gemini" in config.provider_name.casefold():
-        raise ValueError("verifier provider must be operationally separate from Gemini")
+    if not providers_are_independent(OPENAI_PROVIDER_NAME, config.provider_name):
+        raise ValueError("verifier provider must be operationally separate from OpenAI")
     return "structured verifier credentials, model, version and independence are configured"
 
 
@@ -184,8 +201,8 @@ def run_checks(
     checks.append(_check("POSTGRESQL", postgres))
     checks.append(_check("MIGRATIONS", migrations))
     checks.append(_check("RESEARCH_AUTHORIZATION", lambda: _authorization(settings)))
-    checks.append(_check("E5_MODEL", _e5))
-    checks.append(_check("GEMINI", lambda: _gemini(settings)))
+    checks.append(_check("LLM_SKILL_MAPPER", lambda: _skill_mapper(settings)))
+    checks.append(_check("OPENAI", lambda: _openai(settings)))
     checks.append(_check("INDEPENDENT_VERIFIER", lambda: _verifier(settings)))
     checks.append(_check("CONTROLLED_SEVERITY_POLICY", lambda: _policies(settings)))
     checks.append(_check("TRUSTED_ANSWER", lambda: _trusted_answer(settings)))

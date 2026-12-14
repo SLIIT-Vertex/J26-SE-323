@@ -1,13 +1,14 @@
 """Reproducible PP1 multi-turn Fractions demonstration through the real research HTTP API.
 
-Pipeline exercised: E5 Skill Mapper -> context assembly (KT, Learner State, assessment ledger,
-assistance history) -> Controller V1 -> experimental Gemini draft (unverified) -> researcher-reviewed
-attempt -> next decision. Only the Gemini client is swapped in rehearsal mode.
+Pipeline exercised: OpenAI Skill Mapper -> context assembly (KT, Learner State, assessment ledger,
+assistance history) -> Controller V1 -> experimental OpenAI draft (unverified) ->
+researcher-reviewed attempt -> next decision. The zero-network rehearsal swaps both OpenAI calls for
+explicitly labelled fakes.
 
 Modes:
-  --provider fake    (default) canned drafts, no network. A rehearsal, not evidence of Gemini output.
-  --provider gemini  real Gemini via the configured research settings. Requires
-                     PP1_LIVE_GEMINI_APPROVED=true and is capped by --max-gemini-calls.
+  --provider fake    (default) canned drafts, no network. A rehearsal, not external-model evidence.
+  --provider openai  real OpenAI Responses API for skill mapping and response generation. Requires
+                     PP1_LIVE_OPENAI_APPROVED=true and is capped by --max-openai-calls.
   --database sqlite      (default) fresh in-memory database with a synthetic demo learner.
   --database configured  DATABASE_URL from backend/.env; requires --learner-id.
 
@@ -26,7 +27,6 @@ import time
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
-from types import SimpleNamespace
 from typing import Any
 from uuid import UUID
 
@@ -37,18 +37,27 @@ from sqlalchemy.pool import StaticPool
 
 from app.adaptive_tutor.api.router import get_research_tutor_service
 from app.adaptive_tutor.application.generation import GenerationPrompt
+from app.adaptive_tutor.application.skill_mapper_contracts import (
+    SkillMappingRequest,
+    SkillMappingResult,
+)
 from app.adaptive_tutor.application.verification import (
     VerificationRequest,
     verify_response,
 )
-from app.adaptive_tutor.domain import AssistanceLevel
-from app.adaptive_tutor.infrastructure.gemini import (
-    GeminiGenerationConfig,
-    _create_google_genai_client,
+from app.adaptive_tutor.domain import (
+    AssistanceLevel,
+    LearningIntent,
+    SkillMappingReasonCode,
+    SkillMappingStatus,
 )
 from app.adaptive_tutor.infrastructure.local_research import (
     build_local_research_tutor_service,
     validate_local_research_settings,
+)
+from app.adaptive_tutor.infrastructure.openai_provider import (
+    OpenAIGenerationConfig,
+    create_openai_client,
 )
 from app.adaptive_tutor.infrastructure.research_sessions import REHEARSAL_PROVIDER_NAME
 from app.adaptive_tutor.infrastructure.tutor_history import (
@@ -97,7 +106,7 @@ class CallLog:
 
 
 class FakeRehearsalProvider:
-    """A separate provider for offline rehearsals; its drafts can never be labelled as Gemini."""
+    """A separate provider for offline rehearsals; never labelled as external-model output."""
 
     name = REHEARSAL_PROVIDER_NAME
 
@@ -106,28 +115,40 @@ class FakeRehearsalProvider:
 
     def generate(self, prompt: GenerationPrompt) -> str:
         self._log.calls.append({"seconds": 0.0, "outcome": "OK"})
-        return f"[FAKE PROVIDER — NOT GEMINI] Rehearsal draft for {prompt.assistance_level.value}."
+        return f"[FAKE PROVIDER — NOT OPENAI] Rehearsal draft for {prompt.assistance_level.value}."
 
 
-class CappedGeminiModels:
-    """Real google-genai models wrapper: counts, times, and hard-limits generation calls.
+class FakeRehearsalSkillMapper:
+    """Fixed Fractions mapper used only by the zero-network PP1 rehearsal."""
 
-    Holds the Client itself: google-genai closes its HTTP client when the Client object is
-    garbage-collected, so keeping only ``client.models`` makes every request fail locally.
-    """
+    name = "fake-rehearsal-skill-mapper"
+
+    def map(self, request: SkillMappingRequest) -> SkillMappingResult:
+        return SkillMappingResult(
+            status=SkillMappingStatus.MATCHED,
+            intent=LearningIntent.EXPLANATION_REQUEST,
+            skill_id="MAT-FRC",
+            confidence=1.0,
+            clarification_needed=False,
+            reason_codes=(SkillMappingReasonCode.DIRECT_SKILL_EVIDENCE,),
+        )
+
+
+class CappedOpenAIResponses:
+    """Real OpenAI Responses wrapper that counts, times and hard-limits generation calls."""
 
     def __init__(self, client: Any, log: CallLog, limit: int) -> None:
         self._client = client
-        self._inner = client.models
+        self._inner = client.responses
         self._log = log
         self._limit = limit
 
-    def generate_content(self, **kwargs: Any) -> Any:
+    def create(self, **kwargs: Any) -> Any:
         if len(self._log.calls) >= self._limit:
-            raise RuntimeError("PP1 demonstration Gemini call limit reached")
+            raise RuntimeError("PP1 demonstration OpenAI call limit reached")
         started = time.perf_counter()
         try:
-            response = self._inner.generate_content(**kwargs)
+            response = self._inner.create(**kwargs)
         except Exception as error:
             self._log.calls.append(
                 {"seconds": time.perf_counter() - started, "outcome": type(error).__name__}
@@ -137,21 +158,29 @@ class CappedGeminiModels:
         return response
 
 
+class CappedOpenAIClient:
+    def __init__(self, client: Any, log: CallLog, limit: int) -> None:
+        self.responses = CappedOpenAIResponses(client, log, limit)
+
+
 def provider_overrides(
     provider: str, settings: Settings, log: CallLog, limit: int
 ) -> dict[str, Any]:
-    """Composition keyword: a distinct fake provider, or the capped real Gemini client."""
+    """Composition keyword: a distinct fake provider, or the capped real OpenAI client."""
 
     if provider == "fake":
-        return {"llm_provider": FakeRehearsalProvider(log)}
-    return {"gemini_client": build_client(settings, log, limit)}
+        return {
+            "llm_provider": FakeRehearsalProvider(log),
+            "skill_mapper": FakeRehearsalSkillMapper(),
+        }
+    return {"openai_client": build_client(settings, log, limit)}
 
 
 def build_client(settings: Settings, log: CallLog, limit: int) -> Any:
-    if os.environ.get("PP1_LIVE_GEMINI_APPROVED", "").casefold() != "true":
-        raise PermissionError("set PP1_LIVE_GEMINI_APPROVED=true to permit live Gemini calls")
-    real = _create_google_genai_client(GeminiGenerationConfig.from_settings(settings))
-    return SimpleNamespace(models=CappedGeminiModels(real, log, limit))
+    if os.environ.get("PP1_LIVE_OPENAI_APPROVED", "").casefold() != "true":
+        raise PermissionError("set PP1_LIVE_OPENAI_APPROVED=true to permit live OpenAI calls")
+    real = create_openai_client(OpenAIGenerationConfig.from_settings(settings))
+    return CappedOpenAIClient(real, log, limit)
 
 
 def open_database(mode: str, learner_id: UUID | None) -> tuple[Session, UUID]:
@@ -252,7 +281,7 @@ class RunGuard:
             return None
         reason = step["experimental_provider_reason_code"] or step["experimental_generation_status"]
         if first:
-            return f"first Gemini call did not generate a draft ({reason})"
+            return f"first OpenAI call did not generate a draft ({reason})"
         if reason in FATAL_PROVIDER_REASONS:
             return f"fatal provider failure ({reason})"
         if reason not in TEMPORARY_PROVIDER_REASONS:
@@ -387,7 +416,7 @@ def build_report(
     *,
     provider: str,
     provider_label: str,
-    thinking_level: str,
+    reasoning_effort: str,
     database: str,
     call_limit: int | None,
 ) -> dict[str, Any]:
@@ -412,7 +441,7 @@ def build_report(
         "run_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "provider": provider,
         "provider_label": provider_label,
-        "gemini_thinking_level": thinking_level or "(provider default)",
+        "reasoning_effort": reasoning_effort or "(provider default)",
         "database": database,
         "learner": (
             "synthetic demo learner" if database == "sqlite" else "configured learner (id withheld)"
@@ -440,8 +469,8 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     if not settings.tutor_pp1_experimental_demo_enabled:
         raise ValueError("TUTOR_PP1_EXPERIMENTAL_DEMO_ENABLED must be true for this demonstration")
     log = CallLog()
-    call_limit = args.max_gemini_calls if args.provider == "gemini" else None
-    overrides = provider_overrides(args.provider, settings, log, args.max_gemini_calls)
+    call_limit = args.max_openai_calls if args.provider == "openai" else None
+    overrides = provider_overrides(args.provider, settings, log, args.max_openai_calls)
     session, learner_id = open_database(args.database, args.learner_id)
     service = build_local_research_tutor_service(settings, session, **overrides)
     app.dependency_overrides[get_research_tutor_service] = lambda: service
@@ -463,11 +492,11 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         log,
         provider=args.provider,
         provider_label=(
-            "FAKE PROVIDER REHEARSAL — not Gemini output"
+            "FAKE PROVIDER REHEARSAL — not OpenAI output"
             if args.provider == "fake"
-            else f"google-gemini {settings.tutor_gemini_model}"
+            else f"openai-responses {settings.tutor_openai_model}"
         ),
-        thinking_level=settings.tutor_gemini_thinking_level,
+        reasoning_effort=settings.tutor_openai_reasoning_effort,
         database=args.database,
         call_limit=call_limit,
     )
@@ -479,7 +508,7 @@ def markdown(report: dict[str, Any]) -> str:
         "",
         (
             f"- Run: {report['run_at']} · Provider: **{report['provider_label']}** · "
-            f"Thinking: {report['gemini_thinking_level']} · Database: {report['database']} "
+            f"Reasoning: {report['reasoning_effort']} · Database: {report['database']} "
             f"({report['learner']})"
         ),
         f"- Question ({report['language']}): “{report['question']}”",
@@ -536,10 +565,10 @@ def markdown(report: dict[str, Any]) -> str:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--provider", choices=("fake", "gemini"), default="fake")
+    parser.add_argument("--provider", choices=("fake", "openai"), default="fake")
     parser.add_argument("--database", choices=("sqlite", "configured"), default="sqlite")
     parser.add_argument("--learner-id", type=UUID)
-    parser.add_argument("--max-gemini-calls", type=int, default=len(ATTEMPTS) + 1)
+    parser.add_argument("--max-openai-calls", type=int, default=(len(ATTEMPTS) + 1) * 2)
     args = parser.parse_args()
     report = run(args)
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
