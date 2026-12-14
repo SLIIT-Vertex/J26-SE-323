@@ -7,7 +7,6 @@ import {
   blankCount,
   buildDecisions,
   type Choice,
-  decidedCount,
   groupByQuestion,
   isInstruction,
   isReadyToSubmit,
@@ -18,7 +17,7 @@ import {
   toggleBlank,
 } from "../reviewLogic";
 import { go, hrefFor } from "../router";
-import { ErrorBox, Loading, ScreenHeader, Tick } from "../ui";
+import { ErrorBox, Loading, ScreenHeader } from "../ui";
 
 // This screen never says whether an answer is right. The parent only says what the child wrote.
 // (The server also never sends the answer key or the reason a reading was doubtful, because
@@ -159,9 +158,9 @@ function PartFields({
   return (
     <div className={many ? "mb-part" : undefined}>
       {many ? <h4 className="mb-part__title">{partTitle(item)}</h4> : null}
-      {!isInstruction(item) ? (
+      {!isInstruction(item) && reading ? (
         <p className="mb-read">
-          {t("review.weRead")} <strong>{reading ?? t("review.nothingClear")}</strong>
+          {t("review.weRead")} <strong>{reading}</strong>
         </p>
       ) : null}
       <Decide item={item} choice={choice} onChange={onChange} />
@@ -182,7 +181,7 @@ function QuestionCard({
   const many = group.partCount > 1;
   const first = group.items[0];
   return (
-    <li className="mb-card mb-review">
+    <section className="mb-card mb-review">
       <h3 className="mb-h3">{t("review.question", { n: group.position })}</h3>
       <Crop item={first} />
       {many ? (
@@ -200,7 +199,7 @@ function QuestionCard({
           onChange={(next) => onChange(itemKey(item), next)}
         />
       ))}
-    </li>
+    </section>
   );
 }
 
@@ -208,6 +207,7 @@ export function Review({ submissionId }: { submissionId: string }) {
   useLanguage();
   const { state, reload } = useAsync(() => getSubmission(submissionId), `submission:${submissionId}`);
   const [choices, setChoices] = useState<Record<string, Choice>>({});
+  const [index, setIndex] = useState(0);
   const [saving, setSaving] = useState(false);
   const [confirmBlanks, setConfirmBlanks] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -221,7 +221,10 @@ export function Review({ submissionId }: { submissionId: string }) {
         label: t("review.backToPaper"),
       }
     : { href: hrefFor({ name: "papers" }), label: t("common.practice") };
-  const ready = isReadyToSubmit(items, choices);
+  // One question on the screen at a time; the last one saves them all.
+  const group = groups[index];
+  const last = index >= groups.length - 1;
+  const ready = last ? isReadyToSubmit(items, choices) : group ? isReadyToSubmit(group.items, choices) : false;
   const blanks = blankCount(items, choices);
 
   function change(key: string, next: Choice) {
@@ -250,7 +253,6 @@ export function Review({ submissionId }: { submissionId: string }) {
     <>
       <ScreenHeader
         title={t("review.title")}
-        kicker={submission ? t("review.pageKicker", { n: submission.page }) : undefined}
         back={back}
       />
       <div className="mb-body-pad mb-body-pad--bar">
@@ -258,7 +260,7 @@ export function Review({ submissionId }: { submissionId: string }) {
         {state.status === "error" ? <ErrorBox message={state.message} onRetry={reload} /> : null}
 
         {submission && items.length === 0 ? (
-          <div className="mb-note mb-note--mint">
+          <div className="mb-note mb-tone--mint">
             <p>{t("review.nothingWaiting")}</p>
             <a className="mb-btn mb-btn--small" href={back.href}>
               {t("review.backToPaper")}
@@ -266,48 +268,36 @@ export function Review({ submissionId }: { submissionId: string }) {
           </div>
         ) : null}
 
-        {items.length > 0 ? (
-          <>
-            <p className="mb-lead">{t("review.intro")}</p>
-            <ul className="mb-list mb-list--loose">
-              {groups.map((group) => (
-                <QuestionCard key={group.paperItemId} group={group} choices={choices} onChange={change} />
-              ))}
-            </ul>
-          </>
+        {group ? (
+          <QuestionCard key={group.paperItemId} group={group} choices={choices} onChange={change} />
         ) : null}
       </div>
 
       {items.length > 0 ? (
         <div className="mb-savebar">
           <div className="mb-savebar__text" aria-live="polite">
-            {confirmBlanks ? (
-              tn("review.confirmBlanks", blanks)
-            ) : ready ? (
-              <>
-                <Tick className="mb-savebar__tick" /> {t("review.allDecided")}
-              </>
-            ) : (
-              t("review.decided", {
-                n: decidedCount(items, choices),
-                total: items.length,
-              })
-            )}
+            {confirmBlanks ? tn("review.confirmBlanks", blanks) : `${index + 1} / ${groups.length}`}
             {error ? <span className="mb-savebar__error"> · {error}</span> : null}
           </div>
           <div className="mb-savebar__buttons">
-            {confirmBlanks ? (
+            {confirmBlanks || index > 0 ? (
               <button
                 type="button"
-                className="mb-btn mb-btn--ghost mb-btn--small"
-                onClick={() => setConfirmBlanks(false)}
+                className="mb-btn mb-btn--ghost"
+                onClick={() => (confirmBlanks ? setConfirmBlanks(false) : setIndex(index - 1))}
               >
                 {t("review.goBack")}
               </button>
             ) : null}
-            <button type="button" className="mb-btn" disabled={!ready || saving} onClick={save}>
-              {saving ? t("review.saving") : confirmBlanks ? t("review.saveAnyway") : t("review.save")}
-            </button>
+            {last ? (
+              <button type="button" className="mb-btn" disabled={!ready || saving} onClick={save}>
+                {saving ? t("review.saving") : confirmBlanks ? t("review.saveAnyway") : t("review.save")}
+              </button>
+            ) : (
+              <button type="button" className="mb-btn" disabled={!ready} onClick={() => setIndex(index + 1)}>
+                {t("review.next")}
+              </button>
+            )}
           </div>
         </div>
       ) : null}

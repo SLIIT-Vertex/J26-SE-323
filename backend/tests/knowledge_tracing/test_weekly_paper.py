@@ -220,7 +220,7 @@ def test_a_paper_for_a_learner_with_history_is_a_practice_paper(world: dict) -> 
 
     assert result.paper.mode == "practice"
     assert result.paper.mastery_snapshot_id is not None
-    assert result.paper.model_version.startswith("dkt-v2.1-")
+    assert result.paper.model_version.startswith("dkt-v3.0-")
     roles = {i.role for i in result.items}
     assert roles <= {"weak", "strong", "verify", "unknown"}
     assert result.paper.params["requested"]["seed"] == 3

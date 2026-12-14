@@ -148,8 +148,6 @@ describe("baseline mobile flow", () => {
 				expect(
 					card?.querySelector("button")?.getAttribute("data-area-id"),
 				).toBe(areaId);
-				await click(container, "නව දැනුම්දීම් 1ක්");
-				expect(card?.querySelector("h2")?.textContent).toBe(title);
 				await click(container, "අභියෝගය අරඹමු");
 				await waitForSelector(container, `main[data-screen="${screen}"]`);
 				expect(container.textContent).not.toContain("මෙහෙයුම බලන්න");
@@ -190,11 +188,6 @@ describe("baseline mobile flow", () => {
 		expect(container.textContent).toContain("Mindyගෙන් උදව්වක් ඕනෑ ද?");
 		expect(container.textContent).not.toContain("To be implemented");
 
-		await click(container, "නව දැනුම්දීම් 1ක්");
-		expect(container.textContent).toContain("අද මෙහෙයුම සූදානම්!");
-		await click(container, "දැනුම්දීම කියවූ ලෙස සලකුණු කරන්න");
-		expect(container.textContent).not.toContain("අද මෙහෙයුම සූදානම්!");
-
 		await click(container, "පැතිකඩ බලන්න");
 		expect(container.querySelector(".account-screen")).not.toBeNull();
 		expect(container.textContent).toContain("පුංචි ගවේෂකයා");
@@ -214,7 +207,7 @@ describe("baseline mobile flow", () => {
 		});
 		await click(container, "නිල් වර්ණය");
 		await click(container, "වෙනස්කම් සුරකින්න");
-		expect(container.querySelector(".profile-hero h1")?.textContent).toBe(
+		expect(container.querySelector(".ui-profile h2")?.textContent).toBe(
 			"නෙතුමි",
 		);
 		await click(container, "මුල් පිටුවට ආපසු");
@@ -227,8 +220,6 @@ describe("baseline mobile flow", () => {
 		expect(container.querySelector(".progress-screen")).not.toBeNull();
 		expect(container.textContent).toContain("ඔබ හොඳින් ඉදිරියට යනවා!");
 		expect(container.textContent).not.toContain("To be implemented");
-		await click(container, "මෙම මාසය");
-		expect(container.textContent).toContain("228");
 		await click(container, "පරිසරය");
 		expect(container.textContent).toContain("සත්ව ලෝකය");
 		const practiceTab = [
@@ -298,28 +289,14 @@ describe("baseline mobile flow", () => {
 		);
 		await click(container, "මගේ පැතිකඩට");
 		expect(container.textContent).toContain("කුඩා පියවර, ලොකු දියුණුව");
-		await click(container, "ඊළඟ විනිවිදකය");
+		await click(container, "ඊළඟට");
 		expect(container.textContent).toContain("සෙල්ලම් කරන අතරතුර ඉගෙන ගන්න");
-		await click(container, "ඊළඟ විනිවිදකය");
+		await click(container, "ඊළඟට");
 		expect(container.textContent).toContain("Mindy හැම පියවරකම ඔබ සමඟයි");
 		await click(container, "මඟ හරින්න");
-		expect(container.textContent).toContain("සිංහල මාධ්‍ය ඉගෙනීම");
 		expect(container.textContent).not.toMatch(/Tamil|English|தமிழ்/);
-		await click(container, "භාෂා පෙරදසුන");
-		expect(container.textContent).toContain("අප වටා ලෝකය");
-		await click(container, "ආයුබෝවන්");
-		expect(
-			container.querySelector<HTMLButtonElement>(".setup-continue")?.disabled,
-		).toBe(true);
-		await click(container, "ආයුබෝවන්");
-		await click(container, "ඉදිරියට යමු");
 		expect(container.textContent).toContain("5 ශ්‍රේණිය");
 		expect(container.textContent).not.toContain("4 ශ්‍රේණිය");
-		expect(
-			container
-				.querySelector(".setup-progress-track")
-				?.getAttribute("aria-valuenow"),
-		).toBe("3");
 		await click(container, "නිල් වර්ණය");
 		expect(
 			container

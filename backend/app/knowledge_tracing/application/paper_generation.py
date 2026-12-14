@@ -86,6 +86,9 @@ class PaperRequest:
     seed: int | None = None
 
 
+DEFAULT_REQUEST = PaperRequest()
+
+
 @dataclass(slots=True)
 class GeneratedPaper:
     paper: Paper
@@ -205,7 +208,9 @@ class PaperService:
             return None
         return GeneratedPaper(existing, False, self.repository.items(existing.id))
 
-    def generate_weekly(self, learner_id: UUID, request: PaperRequest = PaperRequest()) -> GeneratedPaper:  # noqa: B008
+    def generate_weekly(
+        self, learner_id: UUID, request: PaperRequest = DEFAULT_REQUEST
+    ) -> GeneratedPaper:
         """This week's paper: the existing one, or a new one made now."""
         week = week_start_for(self.now())
         existing = self.repository.find_for_week(learner_id, week)

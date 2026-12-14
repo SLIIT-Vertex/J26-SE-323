@@ -18,12 +18,12 @@ import torch
 from app.knowledge_tracing.domain.attempt import HistoryItem
 from app.knowledge_tracing.domain.feature_spec import FeatureSpec, load_feature_spec
 from app.knowledge_tracing.infrastructure.ml.features import build_arrays
-from app.knowledge_tracing.infrastructure.ml.model import MindBridgeDKT
+from app.knowledge_tracing.infrastructure.ml.model import MindBridgeDKT, MindBridgeDKTV2
 from app.knowledge_tracing.infrastructure.ml.service import KnowledgeModel
 
 BACKEND = Path(__file__).parents[2]
 WEIGHTS = (
-    BACKEND / "app/knowledge_tracing/infrastructure/ml/weights/mindbridge_dkt_v2_best.pt"
+    BACKEND / "app/knowledge_tracing/infrastructure/ml/weights/mindbridge_dkt_mixed_v3.pt"
 )
 GOLDEN = BACKEND / "tests/knowledge_tracing/fixtures/golden_history.json"
 SPEC_PATH = BACKEND.parent / "shared" / "feature_spec.json"
@@ -119,9 +119,11 @@ def test_weights_load_into_the_documented_architecture(spec: FeatureSpec) -> Non
 
     model = KnowledgeModel.load(WEIGHTS, spec)
 
-    assert model.version.startswith("dkt-v2.1-")
+    assert model.version.startswith("dkt-v3.0-")
     assert len(model.version.split("-")[-1]) == 8
-    assert sum(p.numel() for p in model.model.parameters()) == 103_585
+    assert type(model.model) is MindBridgeDKT
+    # v3: the head takes 2 more inputs (in-skill count, in-skill rate) than v2's 103_585
+    assert sum(p.numel() for p in model.model.parameters()) == 103_713
     assert not model.model.training
 
 
@@ -138,7 +140,32 @@ def test_weights_for_a_different_architecture_are_refused(
     path = tmp_path / "wrong.pt"
     torch.save(wrong.state_dict(), path)
 
-    with pytest.raises(RuntimeError):
+    with pytest.raises(RuntimeError, match="input width 100"):
+        KnowledgeModel.load(path, spec)
+
+
+def test_a_v2_checkpoint_loads_into_the_v2_class_for_rollback(
+    spec: FeatureSpec, tmp_path: Path
+) -> None:
+    torch.manual_seed(0)
+    path = tmp_path / "v2.pt"
+    torch.save(MindBridgeDKTV2(num_skills=len(spec.skills)).state_dict(), path)
+
+    model = KnowledgeModel.load(path, spec)
+
+    assert type(model.model) is MindBridgeDKTV2
+    assert model.version.startswith("dkt-v2.1-")
+    assert sum(p.numel() for p in model.model.parameters()) == 103_585
+    assert len(model.mastery([item(0), item(0), item(0)])) == 30
+
+
+def test_a_file_that_is_not_a_model_checkpoint_is_refused(
+    spec: FeatureSpec, tmp_path: Path
+) -> None:
+    path = tmp_path / "other.pt"
+    torch.save({"something": torch.zeros(3)}, path)
+
+    with pytest.raises(RuntimeError, match="not a MindBridgeDKT checkpoint"):
         KnowledgeModel.load(path, spec)
 
 

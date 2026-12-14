@@ -1,0 +1,109 @@
+{
+  "phase": 2,
+  "datasets": [
+    "ASSISTments 2012",
+    "Junyi Academy",
+    "calibrated simulator"
+  ],
+  "real_rows": 2064193,
+  "real_students": 12437,
+  "sim_rows": 800093,
+  "sim_students": 12000,
+  "skills_real": [
+    "MAT-DAT",
+    "MAT-FRC",
+    "MAT-GEO",
+    "MAT-LEN",
+    "MAT-MAS",
+    "MAT-MON",
+    "MAT-NUM",
+    "MAT-OPS",
+    "MAT-TIM"
+  ],
+  "baselines_real": {
+    "previous answer": 0.5938157773540595,
+    "look-up: attempt no.": 0.5131772930427526,
+    "look-up: attempt + skill": 0.5443929944631569,
+    "logistic (fair)": 0.665250134786058
+  },
+  "real_only_seeds": [
+    0.7261508764648256,
+    0.7217765381358506,
+    0.7214552585859022
+  ],
+  "mixed_seeds": [
+    0.7424008549345409,
+    0.7433457110029773,
+    0.7404340519844084
+  ],
+  "transfer": {
+    "assist_to_assist": 0.7293,
+    "assist_to_junyi": 0.7078,
+    "junyi_to_junyi": 0.7229,
+    "junyi_to_assist": 0.7184,
+    "combined_on_assist": 0.7285,
+    "combined_on_junyi": 0.7222
+  },
+  "real_test_comparison": {
+    "real_only": 0.7244,
+    "mixed": 0.7249
+  },
+  "ablation": {
+    "A_source_hidden": {
+      "paper_auc": 0.7623,
+      "digital_auc": 0.7628,
+      "paper_bias": 0.0376,
+      "paper_brier": 0.175
+    },
+    "B_source_visible": {
+      "paper_auc": 0.7614,
+      "digital_auc": 0.762,
+      "paper_bias": 0.012,
+      "paper_brier": 0.1739
+    },
+    "C_weighted_loss": {
+      "paper_auc": 0.7628,
+      "digital_auc": 0.7639,
+      "paper_bias": 0.008,
+      "paper_brier": 0.1734
+    }
+  },
+  "simulator_acceptance": {
+    "overall_correct": [
+      0.7214,
+      0.7214
+    ],
+    "attempt0": [
+      0.6964,
+      0.6845
+    ],
+    "after_correct": [
+      0.7711,
+      0.7736
+    ],
+    "after_wrong": [
+      0.594,
+      0.587
+    ],
+    "lookup_auc": [
+      0.5059,
+      0.5132
+    ],
+    "prev_answer_auc": [
+      0.591,
+      0.5938
+    ],
+    "lookup_auc_old_generator": 0.988
+  },
+  "real_stats": {
+    "overall_correct": 0.7213836109317298,
+    "hint_rate": 0.19286520204263846,
+    "median_secs": 23.0,
+    "answers_per_skill": 18.0,
+    "answers_per_student": 56.0,
+    "correct_given_hint": 6.028469446963284e-05,
+    "correct_given_no_hint": 0.8937441254392041,
+    "correct_after_correct": 0.7735839876416316,
+    "correct_after_wrong": 0.5870313611877982
+  }
+}

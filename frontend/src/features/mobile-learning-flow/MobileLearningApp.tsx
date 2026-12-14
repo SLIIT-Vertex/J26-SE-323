@@ -58,12 +58,7 @@ import type { AvatarTone } from "./shell/common";
 import { DraftTemplatePlayer } from "./shell/DraftTemplatePlayer";
 import { GamesHome, type SubjectCode } from "./shell/GamesHome";
 import { HomeScreen } from "./shell/HomeScreen";
-import {
-	LanguageSetup,
-	Onboarding,
-	ProfileSetup,
-	Splash,
-} from "./shell/Onboarding";
+import { Onboarding, ProfileSetup, Splash } from "./shell/Onboarding";
 import { ProgressScreen } from "./shell/ProgressScreen";
 import { RewardsHub } from "./shell/RewardsHub";
 import { Failure, Settings, type SyncState } from "./shell/Settings";
@@ -94,7 +89,6 @@ const TutorDemo = lazyNamed(
 type Screen =
 	| "splash"
 	| "onboarding"
-	| "language"
 	| "profile-setup"
 	| "home"
 	| "learn"
@@ -501,12 +495,6 @@ export function MobileLearningApp({
 				{screen === "onboarding" && (
 					<Onboarding
 						onBack={() => setScreen("splash")}
-						onContinue={() => setScreen("language")}
-					/>
-				)}
-				{screen === "language" && (
-					<LanguageSetup
-						onBack={() => setScreen("onboarding")}
 						onContinue={() => setScreen("profile-setup")}
 					/>
 				)}
@@ -516,7 +504,7 @@ export function MobileLearningApp({
 						onNameChange={setLearnerName}
 						avatarTone={avatarTone}
 						onAvatarToneChange={setAvatarTone}
-						onBack={() => setScreen("language")}
+						onBack={() => setScreen("onboarding")}
 						onContinue={async () => {
 							await api.saveProfile?.(learnerName);
 							setScreen(papersRoute ? "practice" : "home");
@@ -529,14 +517,11 @@ export function MobileLearningApp({
 						avatarTone={avatarTone}
 						onProfile={() => setScreen("account")}
 						onMission={chooseMission}
-						onLearn={() => setScreen("learn")}
 						onPractice={() => {
 							go({ name: "papers" });
 							setScreen("practice");
 						}}
 						onMindy={() => setScreen("mindy")}
-						onProgress={() => setScreen("progress")}
-						onRewards={() => setScreen("rewards")}
 					/>
 				)}
 				{screen === "learn" && (
@@ -555,7 +540,7 @@ export function MobileLearningApp({
 				)}
 				{screen === "mindy" && <TutorDemo embedded />}
 				{screen === "rewards" && (
-					<RewardsHub onBack={() => setScreen("home")} />
+					<RewardsHub onBack={() => setScreen("account")} />
 				)}
 				{screen === "account" && (
 					<Account
@@ -570,13 +555,7 @@ export function MobileLearningApp({
 					/>
 				)}
 				{screen === "progress" && (
-					<ProgressScreen
-						onLearn={() => setScreen("learn")}
-						onPractice={() => {
-							go({ name: "papers" });
-							setScreen("practice");
-						}}
-					/>
+					<ProgressScreen onLearn={() => setScreen("learn")} />
 				)}
 				{screen === "settings" && (
 					<Settings
@@ -589,7 +568,7 @@ export function MobileLearningApp({
 						cameraConsentFailed={cameraConsentFailed}
 						cameraProblem={cameraProblem}
 						onCameraConsent={changeCameraConsent}
-						onBack={() => setScreen("home")}
+						onBack={() => setScreen("account")}
 					/>
 				)}
 				{screen === "failure" && (
@@ -650,7 +629,7 @@ export function MobileLearningApp({
 }
 
 function isSetupScreen(screen: Screen): boolean {
-	return ["splash", "onboarding", "language", "profile-setup"].includes(screen);
+	return ["splash", "onboarding", "profile-setup"].includes(screen);
 }
 
 function isFixtureLoop(mission: DraftMissionRecord): boolean {

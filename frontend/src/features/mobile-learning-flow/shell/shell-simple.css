@@ -1,0 +1,678 @@
+/* The look of the app around the games: home, games list, practice, Mindy, progress, profile, settings
+   and first-run setup. Flat white cards on a pale blue background, one blue for actions, the mascot's
+   soft glow blue for highlights, no outlines, gradients or drop shadows.
+
+   Every rule starts with `.mobile-shell:not([data-game])`, so a screen with a game open never sees
+   any of this: the games keep their own design and fonts. Loaded last, after the shared theme. */
+
+/* Abhaya Libre (SIL Open Font License, see public/fonts) for Sinhala and English. The family has a name
+   of its own, so loading it does not change the font inside the games. It draws small for its size,
+   so size-adjust evens it out. */
+@font-face {
+	font-family: "MindBridge";
+	src: url("/abhayalibre.ttf") format("truetype");
+	font-weight: 400;
+	font-display: swap;
+	size-adjust: 112%;
+}
+@font-face {
+	font-family: "MindBridge";
+	src: url("/fonts/abhaya-libre-sinhala-700-normal.woff2") format("woff2");
+	font-weight: 600 900;
+	font-display: swap;
+	size-adjust: 112%;
+	unicode-range: U+0964-0965, U+0D80-0DFF, U+200C-200D, U+25CC;
+}
+@font-face {
+	font-family: "MindBridge";
+	src: url("/fonts/abhaya-libre-latin-700-normal.woff2") format("woff2");
+	font-weight: 600 900;
+	font-display: swap;
+	size-adjust: 112%;
+	unicode-range: U+0000-00FF, U+2000-200B, U+200E-206F, U+20AC, U+2212;
+}
+
+/* Abhaya Libre has only old-style digits, where 1 looks like a small capital I. Children read numbers
+   here, so digits come from Fredoka. */
+@font-face {
+	font-family: "MindBridge Digits";
+	src: url("@fontsource-variable/fredoka/files/fredoka-latin-wght-normal.woff2")
+		format("woff2");
+	font-weight: 400 600;
+	font-display: swap;
+	unicode-range: U+0025, U+0030-0039;
+}
+
+.mobile-shell:not([data-game]) {
+	/* The mascot's colours. The shared theme calls its action colour "purple"; here it is the blue of
+	   the mascot's eyes. */
+	--ink: #111a3a;
+	--muted: #59638a;
+	--faint: #9aa5c7;
+	--cream: #f4f8ff;
+	--cream-deep: #e6edfc;
+	--purple: #5a71f5;
+	--purple-dark: #2342cf;
+	--purple-soft: #e4ebff;
+	--hero: #d6e4ff;
+	--line: #e0e8fa;
+	--shadow: none;
+	--bottom-nav-space: calc(5.75rem + env(safe-area-inset-bottom));
+	color: var(--ink);
+	background: var(--cream);
+	font-family:
+		"MindBridge Digits", "MindBridge", "Noto Sans Sinhala", "Noto Sans Tamil",
+		"Nirmala UI", system-ui, sans-serif;
+	line-height: 1.5;
+
+	/* Sinhala letters join badly when they are spaced out or squeezed. */
+	:is(h1, h2, h3, p, .eyebrow) {
+		letter-spacing: 0;
+	}
+	h1 {
+		margin: 0;
+		font-size: 1.7rem;
+		font-weight: 700;
+		line-height: 1.35;
+	}
+	h2 {
+		margin: 0;
+		font-size: 1.35rem;
+		font-weight: 700;
+		line-height: 1.4;
+	}
+	strong {
+		font-weight: 700;
+	}
+	small {
+		font-size: 0.95rem;
+	}
+	> section {
+		max-width: 30rem;
+	}
+	.mascot-art {
+		display: block;
+		width: auto;
+		height: 7rem;
+		object-fit: contain;
+	}
+
+	.primary-action,
+	.secondary-action,
+	.setup-back,
+	.ui-round-button,
+	.ui-row,
+	.ui-subject,
+	.field-card,
+	.profile-edit-panel,
+	.camera-consent-card {
+		border: 0;
+		box-shadow: none;
+	}
+	.ui-row:active,
+	.ui-subject:active {
+		opacity: 0.75;
+	}
+
+	/* ---- buttons ---- */
+	.primary-action {
+		min-height: 56px;
+		border-radius: 18px;
+		font-size: 1.15rem;
+		color: #fff;
+		background: var(--purple);
+		font-weight: 700;
+	}
+	.primary-action:active {
+		transform: none;
+		box-shadow: none;
+		background: var(--purple-dark);
+	}
+	.secondary-action {
+		color: var(--purple-dark);
+		background: var(--purple-soft);
+		font-weight: 700;
+	}
+	.text-action,
+	.back-button {
+		font-weight: 700;
+	}
+	.setup-back,
+	.ui-round-button {
+		display: grid;
+		flex: none;
+		place-items: center;
+		width: 48px;
+		height: 48px;
+		padding: 0;
+		border-radius: 50%;
+		color: var(--ink);
+		background: #fff;
+	}
+
+	/* ---- shared pieces ---- */
+	.ui-title {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		margin-bottom: 1rem;
+	}
+	.ui-title--mascot {
+		justify-content: space-between;
+	}
+	.ui-title--mascot .mascot-art {
+		height: 6rem;
+	}
+	.ui-section {
+		margin: 1.5rem 0 0.75rem;
+	}
+	.ui-card {
+		padding: 1rem;
+		border-radius: 20px;
+		background: #fff;
+	}
+	.ui-bar {
+		display: block;
+		height: 10px;
+		overflow: hidden;
+		border-radius: 999px;
+		background: #e8eefc;
+	}
+	.ui-bar b {
+		display: block;
+		height: 100%;
+		border-radius: inherit;
+		background: var(--tone, var(--purple));
+	}
+	.ui-hero {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		align-items: center;
+		gap: 0.75rem;
+		padding: 1.25rem;
+		border-radius: 24px;
+		background: var(--hero);
+	}
+	.ui-hero p {
+		margin: 0;
+	}
+	.ui-hero .primary-action {
+		grid-column: 1 / -1;
+	}
+	.ui-hero .ui-bar {
+		margin-top: 0.75rem;
+		background: #fff;
+	}
+	.ui-big {
+		font-size: 2.5rem;
+		font-weight: 700;
+		line-height: 1.2;
+	}
+	.ui-label {
+		font-size: 0.9rem;
+	}
+	.ui-list {
+		display: grid;
+		gap: 0.75rem;
+	}
+	.ui-row {
+		display: flex;
+		align-items: center;
+		gap: 0.9rem;
+		width: 100%;
+		min-height: 64px;
+		padding: 0.85rem 1rem;
+		border-radius: 20px;
+		color: var(--ink);
+		background: #fff;
+		text-align: left;
+	}
+	.ui-row > span:not(.ui-icon),
+	.ui-area > strong {
+		display: grid;
+		flex: 1;
+		min-width: 0;
+	}
+	.ui-row > b {
+		color: var(--muted);
+		font-size: 1.4rem;
+		font-weight: 400;
+		line-height: 1;
+	}
+	.ui-row small,
+	.ui-subject small {
+		color: var(--muted);
+	}
+	.ui-icon {
+		display: grid;
+		flex: none;
+		place-items: center;
+		width: 46px;
+		height: 46px;
+		border-radius: 14px;
+		color: var(--purple-dark);
+		background: var(--purple-soft);
+		font-weight: 700;
+	}
+	.ui-tone--math {
+		--tone: #2f8df5;
+		--tone-bg: #d9ecff;
+	}
+	.ui-tone--sinhala {
+		--tone: #7b7ff2;
+		--tone-bg: #e6e7ff;
+	}
+	.ui-tone--env {
+		--tone: #26b493;
+		--tone-bg: #dcf6ee;
+	}
+	.ui-tone--english {
+		--tone: #ec6fa5;
+		--tone-bg: #ffe6f0;
+	}
+
+	/* ---- avatar ---- */
+	.learner-avatar {
+		display: grid;
+		flex: none;
+		place-items: center;
+		overflow: hidden;
+		width: 52px;
+		height: 52px;
+		border: 0;
+		border-radius: 50%;
+		background: #cdd3ff;
+	}
+	.avatar-tone--violet {
+		background: #7b6cf0;
+	}
+	.learner-avatar--sky {
+		background: #bfe6ff;
+	}
+	.learner-avatar--teal {
+		background: #b9ece2;
+	}
+	.learner-avatar--orange {
+		background: #ffdcbd;
+	}
+	.learner-avatar img {
+		align-self: end;
+		width: 78%;
+		height: auto;
+	}
+
+	/* ---- first run ---- */
+	> .splash-screen {
+		width: 100%;
+		margin: 0 auto;
+		padding: 1rem 0;
+		color: var(--ink);
+		background: none;
+	}
+	.splash-screen::before {
+		content: none;
+	}
+	.splash-screen .brand-mark--hero {
+		width: min(60vw, 230px);
+		margin: 0;
+	}
+	.splash-screen .mascot-art {
+		height: min(34dvh, 250px);
+		margin: 1.5rem 0;
+	}
+	.splash-screen h1 {
+		max-width: 20rem;
+		margin: 0 0 2rem;
+		font-size: 1.5rem;
+	}
+	.splash-screen .primary-action {
+		width: 100%;
+		margin: 0;
+		color: #fff;
+		background: var(--purple);
+	}
+	> .onboarding-screen {
+		display: flex;
+		flex-direction: column;
+		min-height: calc(100dvh - 2rem);
+		padding: 0.5rem 0 1rem;
+	}
+	.onboarding-brand {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		margin: 0;
+	}
+	.onboarding-mascot {
+		height: min(34dvh, 260px);
+		margin: auto;
+	}
+	.onboarding-copy {
+		min-height: 9rem;
+		margin: 0;
+		text-align: center;
+	}
+	.onboarding-copy p {
+		max-width: none;
+		margin: 0.5rem 0 0;
+		color: var(--muted);
+		font-size: 1rem;
+	}
+	> .setup-screen {
+		display: flex;
+		flex-direction: column;
+		min-height: calc(100dvh - 2rem);
+		padding: 0.5rem 0 1rem;
+	}
+	.setup-screen > h1,
+	.setup-screen > .quiet {
+		max-width: none;
+		margin: 0.5rem 0 0;
+		text-align: left;
+	}
+	.setup-avatar-tones legend,
+	.field-card span {
+		font-size: 0.95rem;
+	}
+	.setup-continue {
+		margin-top: auto;
+	}
+	.field-card {
+		border-radius: 20px;
+		background: #fff;
+	}
+	.avatar-picker {
+		margin: 1.25rem auto;
+		padding: 0;
+		border: 0;
+		background: none;
+	}
+	.avatar-picker .learner-avatar {
+		box-shadow: none;
+		width: 116px;
+		height: 116px;
+	}
+
+	/* ---- home ---- */
+	.home-header {
+		margin-bottom: 1.25rem;
+	}
+	.home-identity h1 {
+		font-size: 1.25rem;
+	}
+	.home-identity p {
+		margin: 0;
+		font-size: 0.9rem;
+	}
+	.ui-hero + .ui-list {
+		margin-top: 1rem;
+	}
+
+	/* ---- games list ---- */
+	.ui-subjects {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 1rem;
+	}
+	.ui-subject {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		min-width: 0;
+		padding: 1.1rem 0.6rem;
+		border-radius: 24px;
+		color: var(--ink);
+		background: var(--tone-bg);
+	}
+	.ui-subject img {
+		width: 84px;
+		height: 84px;
+		margin-bottom: 0.6rem;
+		object-fit: contain;
+	}
+	.ui-subject strong {
+		font-size: 1.2rem;
+	}
+	.ui-subject-header {
+		display: flex;
+		align-items: center;
+		gap: 0.85rem;
+		margin-bottom: 1rem;
+		padding: 0.9rem;
+		border-radius: 24px;
+		background: var(--tone-bg);
+	}
+	.ui-subject-header h1 {
+		flex: 1;
+	}
+	.ui-subject-header img {
+		width: 64px;
+		height: 64px;
+		object-fit: contain;
+	}
+	.ui-areas ul {
+		display: grid;
+		gap: 0.9rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	/* ---- progress ---- */
+	.ui-progress {
+		padding: 0;
+	}
+	.ui-progress > button {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr) auto;
+		align-items: center;
+		gap: 0.9rem;
+		width: 100%;
+		padding: 1rem;
+		border: 0;
+		border-radius: 20px;
+		color: var(--ink);
+		background: none;
+		text-align: left;
+	}
+	.ui-progress .ui-icon {
+		color: var(--ink);
+		background: var(--tone-bg);
+	}
+	.ui-progress .ui-bar {
+		margin-top: 0.4rem;
+	}
+	.ui-skills {
+		padding: 0 1rem 1rem;
+	}
+	.ui-skills p {
+		display: flex;
+		justify-content: space-between;
+		margin: 0;
+		padding: 0.6rem 0;
+		border-top: 1px solid var(--line);
+	}
+	.ui-skills button {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.5rem;
+		margin-top: 0.5rem;
+	}
+
+	/* ---- rewards ---- */
+	.ui-badges {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 0.75rem;
+	}
+	.ui-badge {
+		display: grid;
+		justify-items: center;
+		align-content: start;
+		padding: 1.1rem 0.75rem;
+		border-radius: 20px;
+		background: #fff;
+		text-align: center;
+	}
+	.ui-badge h3 {
+		font-size: 1rem;
+		font-weight: 700;
+	}
+	.ui-badge p {
+		margin: 0;
+		color: var(--muted);
+		font-size: 0.875rem;
+	}
+	.ui-badge.is-locked .ui-icon {
+		filter: grayscale(1);
+		opacity: 0.5;
+	}
+
+	/* ---- profile and settings ---- */
+	.ui-profile {
+		display: grid;
+		justify-items: center;
+		margin-bottom: 1rem;
+		text-align: center;
+	}
+	.ui-profile .learner-avatar {
+		width: 112px;
+		height: 112px;
+		margin-bottom: 0.6rem;
+	}
+	.ui-profile p {
+		margin: 0;
+		color: var(--muted);
+	}
+	.profile-edit-panel {
+		background: #fff;
+	}
+	.ui-toggle {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		min-height: 60px;
+	}
+	.ui-toggle input {
+		width: 1.5rem;
+		height: 1.5rem;
+		accent-color: var(--purple);
+	}
+	.camera-consent-card {
+		border-radius: 20px;
+	}
+	.camera-consent-facts,
+	.camera-consent-message {
+		font-size: 0.9rem;
+	}
+
+	/* ---- Mindy: the mascot is the face of the helper ---- */
+	.mindy-topbar {
+		border-color: var(--line);
+		background: var(--cream);
+	}
+	.mindy-avatar {
+		background: var(--hero) url("/mascot/face.webp") center bottom / 72% no-repeat;
+	}
+	.mindy-avatar svg {
+		display: none;
+	}
+	.mindy-topbar-copy h1 {
+		font-size: 1.15rem;
+	}
+	.mindy-empty .mindy-avatar {
+		width: 8rem;
+		height: 8rem;
+		background: url("/mascot/think.webp") center / contain no-repeat;
+		border-radius: 0;
+	}
+	.mindy-empty {
+		padding-top: 5dvh;
+	}
+
+	/* ---- bottom navigation: round icon buttons; the current tab opens into a pill with its name ---- */
+	.bottom-navigation {
+		bottom: 0;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 4px;
+		width: 100%;
+		padding: 12px max(1rem, calc((100% - 28rem) / 2))
+			max(12px, env(safe-area-inset-bottom));
+		border: 0;
+		border-radius: 24px 24px 0 0;
+		background: #fff;
+		box-shadow: 0 -4px 20px rgb(17 26 58 / 6%);
+		backdrop-filter: none;
+		-webkit-backdrop-filter: none;
+	}
+	.nav-selection {
+		display: none;
+	}
+	.nav-item {
+		flex: none;
+		flex-direction: row;
+		gap: 6px;
+		width: 48px;
+		height: 48px;
+		min-height: 48px;
+		padding: 0;
+		border-radius: 999px;
+		color: var(--muted);
+		background: var(--cream);
+	}
+	.nav-item:hover {
+		background: var(--purple-soft);
+	}
+	.nav-item > span {
+		width: 24px;
+		height: 24px;
+	}
+	/* The name stays in the page for screen readers when only the icon shows. */
+	.nav-item small {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		font-size: 0.95rem;
+	}
+	.nav-item--active,
+	.nav-item--active:hover {
+		width: auto;
+		padding: 0 1rem 0 0.85rem;
+		color: #fff;
+		background: var(--purple);
+	}
+	.nav-item--active .nav-icon {
+		transform: none;
+	}
+	.nav-item--active small {
+		position: static;
+		width: auto;
+		height: auto;
+		overflow: visible;
+		clip-path: none;
+		font-weight: 700;
+	}
+}
+
+@media (max-width: 350px) {
+	.mobile-shell:not([data-game]) {
+		.bottom-navigation {
+			padding-inline: 0.5rem;
+		}
+		.nav-item:not(.nav-item--active) {
+			width: 44px;
+		}
+	}
+}
+
+/* No room for the mascot beside long words on the smallest phones. */
+@media (max-width: 340px) {
+	.mobile-shell:not([data-game]) .ui-hero .mascot-art {
+		height: 5rem;
+	}
+}
