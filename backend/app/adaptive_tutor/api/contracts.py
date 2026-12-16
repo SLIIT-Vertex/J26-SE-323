@@ -40,6 +40,10 @@ from app.adaptive_tutor.infrastructure.demo_sessions import (
     DemoScenarioId,
     DemoSession,
 )
+from app.adaptive_tutor.infrastructure.production_service import (
+    ProductionTutorMessage,
+    ProductionTutorSession,
+)
 from app.adaptive_tutor.infrastructure.research_sessions import (
     EXPERIMENTAL_CURRICULUM_PROVENANCE,
     EXPERIMENTAL_RESPONSE_NOTICE,
@@ -304,6 +308,89 @@ class DemoHistoryResponse(BaseModel):
     interactions: tuple[DemoInteractionResponse, ...]
 
 
+class StartProductionTutorSessionRequest(BaseModel):
+    """Learners omit learner_id; delegated adult roles must name their learner."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    learner_id: UUID | None = None
+
+
+class ProductionTutorSessionResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    session_id: UUID
+    learner_id: UUID
+    expires_at: datetime
+
+    @classmethod
+    def from_session(cls, session: ProductionTutorSession) -> Self:
+        return cls(
+            session_id=session.session_id,
+            learner_id=session.learner_id,
+            expires_at=session.expires_at,
+        )
+
+
+class ProductionTutorMessageRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    student_message: StudentMessage
+    response_language: BoundedLanguage = "en"
+    active_skill_id: BoundedSkillId | None = None
+
+
+class ProductionTutorMessageResponse(BaseModel):
+    """Safe learner projection; rejected drafts never enter this contract."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    session_id: UUID
+    message_id: UUID
+    interaction_sequence: int
+    occurred_at: datetime
+    status: TutorWorkflowStatus
+    safe_message: NonBlankText
+    response_text: NonBlankText | None = None
+    delivery_authorized: bool
+    execution_origin: ContextEvidenceOrigin
+    confirmed_skill_id: NonBlankText | None = None
+    assistance_level: AssistanceLevel | None = None
+    controller_reason_codes: tuple[DecisionReasonCode, ...] = ()
+    verification_outcome: VerificationOutcome | None = None
+    verification_reason_codes: tuple[VerificationReasonCode, ...] = ()
+
+    @classmethod
+    def from_message(cls, message: ProductionTutorMessage) -> Self:
+        result = message.result
+        approved = result.status is TutorWorkflowStatus.APPROVED_RESPONSE
+        return cls(
+            session_id=message.session_id,
+            message_id=message.message_id,
+            interaction_sequence=message.sequence,
+            occurred_at=message.occurred_at,
+            status=result.status,
+            safe_message=result.safe_message,
+            response_text=result.response_text if approved else None,
+            delivery_authorized=approved,
+            execution_origin=result.execution_origin,
+            confirmed_skill_id=result.confirmed_skill_id,
+            assistance_level=result.assistance_level,
+            controller_reason_codes=result.controller_reason_codes,
+            verification_outcome=result.verification_outcome,
+            verification_reason_codes=result.verification_reason_codes,
+        )
+
+    @model_validator(mode="after")
+    def validate_delivery_boundary(self) -> Self:
+        approved = self.status is TutorWorkflowStatus.APPROVED_RESPONSE
+        if self.delivery_authorized != approved or (self.response_text is not None) != approved:
+            raise ValueError("production text requires a genuine approved workflow response")
+        if approved and self.execution_origin is not ContextEvidenceOrigin.REAL:
+            raise ValueError("production delivery requires real evidence")
+        return self
+
+
 class StartResearchSessionRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
@@ -418,9 +505,7 @@ class ResearchInteractionResponse(BaseModel):
             experimental_generation_status=(
                 experimental.status if experimental is not None else None
             ),
-            experimental_provenance=(
-                experimental.provenance if experimental is not None else None
-            ),
+            experimental_provenance=(experimental.provenance if experimental is not None else None),
             experimental_provider_name=(
                 experimental.provider_name if experimental is not None else None
             ),

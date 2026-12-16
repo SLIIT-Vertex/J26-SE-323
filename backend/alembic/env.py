@@ -3,6 +3,7 @@ from logging.config import fileConfig
 from sqlalchemy import engine_from_config, pool
 
 from alembic import context
+from app.adaptive_tutor.infrastructure import production_models as production_tutor_models  # noqa: F401
 from app.adaptive_tutor.infrastructure import (
     tutor_assessment as tutor_assessment_models,  # noqa: F401
 )
