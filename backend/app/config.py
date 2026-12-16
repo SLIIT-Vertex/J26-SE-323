@@ -1,6 +1,7 @@
 from functools import lru_cache
 from typing import Literal
 
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -76,7 +77,7 @@ class Settings(BaseSettings):
     vision_timeout_seconds: int = 90
 
     # Adaptive Tutor: explicit Task 13B generation provider selection.
-    tutor_llm_provider: str = ""  # fake | gemini; blank is intentionally invalid
+    tutor_llm_provider: str = ""  # configured generation adapter; blank is invalid
     tutor_gemini_api_key: str = ""
     tutor_gemini_model: str = ""
     tutor_gemini_timeout_seconds: float = 30.0
@@ -85,10 +86,11 @@ class Settings(BaseSettings):
     # Gemini 3.x: blank sends no thinking_config (provider default); LOW keeps latency bounded.
     tutor_gemini_thinking_level: str = ""  # blank | MINIMAL | LOW | MEDIUM | HIGH
 
-    # Adaptive Tutor API: disabled unless an offline synthetic demo is explicit.
-    # internal-shadow is application-only and has no HTTP route.
+    # Adaptive Tutor API: every delivery mode is explicit and fail-closed.
+    # internal-shadow is application-only and has no HTTP route; production also
+    # requires authentication and all production composition gates below.
     tutor_api_mode: Literal[
-        "disabled", "synthetic-demo", "internal-shadow", "research-local"
+        "disabled", "synthetic-demo", "internal-shadow", "research-local", "production"
     ] = "disabled"
     tutor_demo_access_key: str = ""
     tutor_demo_session_minutes: int = 30
@@ -109,6 +111,22 @@ class Settings(BaseSettings):
     tutor_semantic_verifier_version: str = ""
     tutor_semantic_verifier_timeout_seconds: float = 30.0
     tutor_semantic_verifier_independent: bool = False
+
+    # Adaptive Tutor production delivery. Authentication tokens are issued by the
+    # deployment's identity service and verified here; this API never issues them.
+    tutor_production_composition_enabled: bool = False
+    tutor_production_generation_authorized: bool = False
+    tutor_production_scorer_sources: str = ""
+    tutor_production_severity_policy_versions: str = ""
+    tutor_auth_jwt_secret: SecretStr = SecretStr("")
+    tutor_auth_jwt_issuer: str = ""
+    tutor_auth_jwt_audience: str = ""
+    tutor_auth_clock_skew_seconds: int = 30
+    tutor_production_session_minutes: int = 30
+    tutor_production_session_rate_limit: int = 10
+    tutor_production_session_rate_window_seconds: int = 3600
+    tutor_production_message_rate_limit: int = 20
+    tutor_production_message_rate_window_seconds: int = 60
 
     # The research dashboard shows model internals and answers. It also needs the
     # development-only researcher principal; set false to remove its routes entirely.

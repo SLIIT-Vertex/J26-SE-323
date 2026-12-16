@@ -147,6 +147,59 @@ class InternalTutorComposition:
     requests: TrustedShadowRequestFactory
 
 
+def build_production_tutor_orchestrator(
+    *,
+    session: Session,
+    skill_mapper: SkillMapper,
+    skill_mapper_source: EvidenceSource,
+    estimator: Estimator,
+    feature_spec: FeatureSpec,
+    valid_skill_ids: Collection[str],
+    curriculum_retriever: CurriculumRetriever,
+    llm_provider: LlmProvider,
+    semantic_verifier: SemanticVerifier,
+    assessment_provider: AssessmentEvidenceProvider,
+    trusted_answer_provider: TrustedAnswerProvider | None = None,
+    authorized_generation_providers: Collection[str],
+) -> TutorOrchestrator:
+    """Compose the child-delivery workflow without research session behavior."""
+
+    history = SqlAlchemyTutorHistoryRepository(session)
+    context = TutorContextAssembler(
+        learner_provider=SharedLearnerProvider(
+            LearnerService(SqlAlchemyLearnerRepository(session))
+        ),
+        mastery_provider=KnowledgeTracingMasteryProvider(
+            MasteryService(
+                SqlAlchemyMasteryRepository(session),
+                estimator,
+                feature_spec,
+            ),
+            valid_skill_ids,
+        ),
+        support_need_provider=LearnerStateSupportNeedProvider(
+            StoredSupportNeedProvider(SqlAlchemyLearnerSkillStateRepository(session))
+        ),
+        assessment_provider=assessment_provider,
+        history_provider=TutorHistoryProvider(history),
+        valid_skill_ids=valid_skill_ids,
+    )
+    return TutorOrchestrator(
+        skill_mapper=skill_mapper,
+        skill_mapper_source=skill_mapper_source,
+        context_assembler=context,
+        controller=ScaffoldingController(),
+        llm_provider=llm_provider,
+        valid_skill_ids=valid_skill_ids,
+        curriculum_retriever=curriculum_retriever,
+        semantic_verifier=semantic_verifier,
+        trusted_answer_provider=trusted_answer_provider,
+        semantic_verifier_is_simulated=False,
+        authorized_generation_providers=authorized_generation_providers,
+        decision_only=False,
+    )
+
+
 def build_internal_tutor_composition(
     *,
     session: Session,
@@ -227,9 +280,7 @@ def build_research_tutor_service(
     assessments = SqlAlchemyTutorAssessmentRepository(session)
     history = SqlAlchemyTutorHistoryRepository(session)
     context = TutorContextAssembler(
-        learner_provider=SharedLearnerProvider(
-            LearnerService(learners)
-        ),
+        learner_provider=SharedLearnerProvider(LearnerService(learners)),
         mastery_provider=KnowledgeTracingMasteryProvider(
             MasteryService(
                 SqlAlchemyMasteryRepository(session),
