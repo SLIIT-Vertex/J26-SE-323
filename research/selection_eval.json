@@ -15,32 +15,32 @@
       "pool_questions": 328,
       "source": "db",
       "seed": 11,
-      "knapsack_better": 99,
-      "tie": 1,
+      "knapsack_better": 96,
+      "tie": 4,
       "knapsack_worse": 0,
-      "value_gain_percent": 13.08,
+      "value_gain_percent": 12.39,
       "summary": {
         "cp_sat": {
-          "value": 6.1866,
+          "value": 5.9685,
           "questions": 20.0,
           "weakest3_covered": 1.0,
-          "weak_skill_coverage": 0.4615,
-          "weak_share": 0.5475,
-          "weak_or_unknown_share": 0.7625,
-          "verify_coverage": 0.7276,
-          "minutes": 31.325,
-          "ms": 56.3062
+          "weak_skill_coverage": 0.5122,
+          "weak_share": 0.6385,
+          "weak_or_unknown_share": 0.853,
+          "verify_coverage": 1.0,
+          "minutes": 30.695,
+          "ms": 56.3483
         },
         "greedy": {
-          "value": 5.471,
-          "questions": 18.82,
+          "value": 5.3104,
+          "questions": 18.93,
           "weakest3_covered": 1.0,
-          "weak_skill_coverage": 0.4499,
-          "weak_share": 0.5478,
-          "weak_or_unknown_share": 0.7577,
-          "verify_coverage": 0.7226,
-          "minutes": 25.735,
-          "ms": 1.2124
+          "weak_skill_coverage": 0.5024,
+          "weak_share": 0.6344,
+          "weak_or_unknown_share": 0.8469,
+          "verify_coverage": 1.0,
+          "minutes": 25.58,
+          "ms": 1.1417
         }
       }
     },
@@ -51,32 +51,32 @@
       "pool_questions": 328,
       "source": "db",
       "seed": 22,
-      "knapsack_better": 99,
-      "tie": 1,
+      "knapsack_better": 100,
+      "tie": 0,
       "knapsack_worse": 0,
-      "value_gain_percent": 13.53,
+      "value_gain_percent": 12.53,
       "summary": {
         "cp_sat": {
-          "value": 6.0974,
+          "value": 5.8907,
           "questions": 20.0,
           "weakest3_covered": 1.0,
-          "weak_skill_coverage": 0.5035,
-          "weak_share": 0.5375,
-          "weak_or_unknown_share": 0.7655,
-          "verify_coverage": 0.7253,
-          "minutes": 31.955,
-          "ms": 74.6769
+          "weak_skill_coverage": 0.5605,
+          "weak_share": 0.625,
+          "weak_or_unknown_share": 0.853,
+          "verify_coverage": 1.0,
+          "minutes": 31.44,
+          "ms": 79.8164
         },
         "greedy": {
-          "value": 5.3708,
-          "questions": 18.87,
+          "value": 5.2346,
+          "questions": 18.95,
           "weakest3_covered": 1.0,
-          "weak_skill_coverage": 0.4901,
-          "weak_share": 0.5252,
-          "weak_or_unknown_share": 0.7496,
-          "verify_coverage": 0.7189,
-          "minutes": 26.245,
-          "ms": 1.2134
+          "weak_skill_coverage": 0.5403,
+          "weak_share": 0.608,
+          "weak_or_unknown_share": 0.8361,
+          "verify_coverage": 1.0,
+          "minutes": 26.155,
+          "ms": 1.3923
         }
       }
     },
@@ -87,32 +87,32 @@
       "pool_questions": 328,
       "source": "db",
       "seed": 33,
-      "knapsack_better": 98,
-      "tie": 2,
+      "knapsack_better": 99,
+      "tie": 1,
       "knapsack_worse": 0,
-      "value_gain_percent": 14.34,
+      "value_gain_percent": 13.65,
       "summary": {
         "cp_sat": {
-          "value": 6.3667,
+          "value": 6.2267,
           "questions": 20.0,
           "weakest3_covered": 1.0,
-          "weak_skill_coverage": 0.4431,
-          "weak_share": 0.576,
-          "weak_or_unknown_share": 0.797,
-          "verify_coverage": 0.7835,
-          "minutes": 31.06,
-          "ms": 69.6207
+          "weak_skill_coverage": 0.486,
+          "weak_share": 0.6385,
+          "weak_or_unknown_share": 0.8605,
+          "verify_coverage": 1.0,
+          "minutes": 30.91,
+          "ms": 69.0844
         },
         "greedy": {
-          "value": 5.5683,
-          "questions": 18.72,
+          "value": 5.4787,
+          "questions": 18.75,
           "weakest3_covered": 1.0,
-          "weak_skill_coverage": 0.4243,
-          "weak_share": 0.563,
-          "weak_or_unknown_share": 0.7828,
-          "verify_coverage": 0.7805,
-          "minutes": 25.27,
-          "ms": 1.3764
+          "weak_skill_coverage": 0.462,
+          "weak_share": 0.6294,
+          "weak_or_unknown_share": 0.8529,
+          "verify_coverage": 1.0,
+          "minutes": 25.295,
+          "ms": 1.2996
         }
       }
     },
@@ -123,32 +123,32 @@
       "pool_questions": 328,
       "source": "db",
       "seed": 44,
-      "knapsack_better": 97,
-      "tie": 3,
+      "knapsack_better": 98,
+      "tie": 2,
       "knapsack_worse": 0,
-      "value_gain_percent": 12.84,
+      "value_gain_percent": 12.62,
       "summary": {
         "cp_sat": {
-          "value": 6.1444,
-          "questions": 20.0,
+          "value": 5.9346,
+          "questions": 19.99,
           "weakest3_covered": 1.0,
-          "weak_skill_coverage": 0.4793,
-          "weak_share": 0.566,
-          "weak_or_unknown_share": 0.782,
-          "verify_coverage": 0.7425,
-          "minutes": 31.4,
-          "ms": 67.1734
+          "weak_skill_coverage": 0.5249,
+          "weak_share": 0.6393,
+          "weak_or_unknown_share": 0.8559,
+          "verify_coverage": 1.0,
+          "minutes": 31.2,
+          "ms": 83.4986
         },
         "greedy": {
-          "value": 5.445,
-          "questions": 18.74,
+          "value": 5.2697,
+          "questions": 18.75,
           "weakest3_covered": 1.0,
-          "weak_skill_coverage": 0.4525,
-          "weak_share": 0.551,
-          "weak_or_unknown_share": 0.7658,
-          "verify_coverage": 0.7368,
-          "minutes": 25.78,
-          "ms": 1.3419
+          "weak_skill_coverage": 0.4915,
+          "weak_share": 0.6192,
+          "weak_or_unknown_share": 0.8397,
+          "verify_coverage": 1.0,
+          "minutes": 25.835,
+          "ms": 1.406
         }
       }
     },
@@ -159,32 +159,32 @@
       "pool_questions": 328,
       "source": "db",
       "seed": 55,
-      "knapsack_better": 99,
-      "tie": 1,
+      "knapsack_better": 97,
+      "tie": 3,
       "knapsack_worse": 0,
-      "value_gain_percent": 12.88,
+      "value_gain_percent": 11.89,
       "summary": {
         "cp_sat": {
-          "value": 6.3614,
-          "questions": 19.99,
+          "value": 6.1459,
+          "questions": 19.98,
           "weakest3_covered": 1.0,
-          "weak_skill_coverage": 0.4619,
-          "weak_share": 0.5467,
-          "weak_or_unknown_share": 0.7788,
-          "verify_coverage": 0.7553,
-          "minutes": 31.405,
-          "ms": 56.2197
+          "weak_skill_coverage": 0.5056,
+          "weak_share": 0.6216,
+          "weak_or_unknown_share": 0.8568,
+          "verify_coverage": 1.0,
+          "minutes": 30.995,
+          "ms": 115.8018
         },
         "greedy": {
-          "value": 5.6357,
-          "questions": 18.94,
+          "value": 5.493,
+          "questions": 19.05,
           "weakest3_covered": 1.0,
-          "weak_skill_coverage": 0.4504,
-          "weak_share": 0.5432,
-          "weak_or_unknown_share": 0.7739,
-          "verify_coverage": 0.7518,
-          "minutes": 25.98,
-          "ms": 1.2204
+          "weak_skill_coverage": 0.5047,
+          "weak_share": 0.6199,
+          "weak_or_unknown_share": 0.855,
+          "verify_coverage": 1.0,
+          "minutes": 26.105,
+          "ms": 1.3766
         }
       }
     }

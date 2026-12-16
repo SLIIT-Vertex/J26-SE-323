@@ -41,7 +41,9 @@ class SelectionConfig:
     # --- skill groups -------------------------------------------------------------------------
     weak_enter: float = 0.60  # known mastery below this is weak
     weak_exit: float = 0.70  # a skill that was weak stays weak until it reaches this
-    target_mastery: float = 0.80  # the level the paper is trying to bring skills to
+    # Ceiling for the weak-list top-up and the level a question's `need` is measured from.
+    # Not a verification gate: verification is decided by _needs_verification.
+    target_mastery: float = 0.80
     min_weak_skills: int = 5  # top up the weak list with the lowest skills below target
     # --- paper shape --------------------------------------------------------------------------
     weak_share: float = 0.70  # share of questions for weak/unknown skills
@@ -54,6 +56,7 @@ class SelectionConfig:
     verify_min_accuracy: float = 0.70
     verify_max_paper: int = 3  # "fewer than 3 paper answers"
     verify_boost: float = 3.0
+    verify_top_n: int = 3  # verify at most this many skills, highest mastery first
     # --- value of a question ------------------------------------------------------------------
     stretch_center: float = 0.60  # best predicted P(correct): hard enough to teach, not hopeless
     unknown_need: float = 0.50
@@ -86,6 +89,9 @@ class PaperParams:
     mode: Literal["auto", "practice", "diagnostic"] = "auto"
     focus_skills: tuple[str, ...] = ()
     covered_diagnostic_skills: tuple[str, ...] = ()  # skills an earlier diagnostic paper covered
+
+
+DEFAULT_PARAMS = PaperParams()
 
 
 @dataclass(frozen=True, slots=True)
@@ -180,11 +186,28 @@ def classify_skills(
         if s.mastery < limit:
             weak[s.code] = s
 
+    # Verification: game success the paper has not confirmed yet (the hybrid idea), for at most
+    # verify_top_n skills, highest mastery first. Chosen before the top-up so that the top-up
+    # cannot swallow them: with a calibrated model almost every skill is below target_mastery.
+    verify = [
+        s.code
+        for s in sorted(
+            (s for s in known if s.code not in weak and _needs_verification(s, config)),
+            key=lambda s: (-(s.mastery or 0.0), s.sort_index),
+        )[: config.verify_top_n]
+    ]
+
     # Keep the weak share meaningful for a strong learner: top up with the lowest skills that
-    # are still below the target.
+    # are still below the target (never a skill chosen for verification).
     if len(weak) < config.min_weak_skills:
         below_target = sorted(
-            (s for s in known if s.code not in weak and (s.mastery or 0.0) < config.target_mastery),
+            (
+                s
+                for s in known
+                if s.code not in weak
+                and s.code not in verify
+                and (s.mastery or 0.0) < config.target_mastery
+            ),
             key=lambda s: (s.mastery, s.sort_index),
         )
         for s in below_target:
@@ -193,7 +216,6 @@ def classify_skills(
             weak[s.code] = s
 
     strong = [s for s in known if s.code not in weak]
-    verify = [s.code for s in strong if _needs_verification(s, config)]
     order = {s.code: s.sort_index for s in states}
     return SkillGroups(
         weak=tuple(sorted(weak, key=order.__getitem__)),
@@ -262,7 +284,7 @@ def select_questions(
     states: Sequence[SkillState],
     item_probs: np.ndarray | None,
     candidates: Sequence[Candidate],
-    params: PaperParams = PaperParams(),  # noqa: B008
+    params: PaperParams = DEFAULT_PARAMS,
     config: SelectionConfig = DEFAULT_CONFIG,
     *,
     solver: Literal["cp_sat", "greedy"] = "cp_sat",

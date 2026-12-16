@@ -7,40 +7,90 @@ import {
   getPaper,
   getSubmission,
   type PagePhoto,
-  type PageState,
   type Paper,
   pageState,
   pdfUrl,
   uploadPagePhoto,
 } from "../api";
-import { dayLabel, pageCount, paperStatusLabel, paperTitle, questionCount } from "../format";
+import { paperTitle } from "../format";
 import { useAsync, useInterval } from "../hooks";
-import { type MessageKey, t, useLanguage } from "../i18n";
+import { type MessageKey, rich, t, useLanguage } from "../i18n";
 import { hrefFor } from "../router";
-import { Chip, ErrorBox, Loading, PageGuide, ScreenHeader, Tick, type Tone } from "../ui";
-import { PrintNote, statusTone } from "./PapersHome";
+import { ErrorBox, Loading, PageGuide, ScreenHeader, Sheet } from "../ui";
 
-const STATE_TONE: Record<PageState, Tone> = {
-  empty: "plain",
-  checking: "sun",
-  retake: "rose",
-  review: "rose",
-  done: "mint",
-  problem: "rose",
-};
+// One step at a time: print the paper, photograph its pages, see the results.
+type Step = "print" | "photos";
 
-function PageCard({ paper, page, onChanged }: { paper: Paper; page: PagePhoto; onChanged: () => void }) {
-  const state = pageState(page.submission_status);
+function Steps({ step, onStep, reportHref }: { step: Step; onStep: (step: Step) => void; reportHref: string | null }) {
+  return (
+    <ol className="mb-steps">
+      {(["print", "photos"] as const).map((name, index) => (
+        <li key={name}>
+          <button type="button" aria-current={step === name ? "step" : undefined} onClick={() => onStep(name)}>
+            <b>{index + 1}</b>
+            {t(`detail.step.${name}`)}
+          </button>
+        </li>
+      ))}
+      <li>
+        {reportHref ? (
+          <a href={reportHref}>
+            <b>3</b>
+            {t("report.title")}
+          </a>
+        ) : (
+          <span>
+            <b>3</b>
+            {t("report.title")}
+          </span>
+        )}
+      </li>
+    </ol>
+  );
+}
+
+function PrintStep({ paper, onDone }: { paper: Paper; onDone: () => void }) {
+  return (
+    <section className="mb-hero" aria-label={t("detail.step.print")}>
+      <PageGuide />
+      <p>{rich("print.note")}</p>
+      <a className="mb-btn" href={pdfUrl(paper)} target="_blank" rel="noreferrer">
+        {t("home.openPdf")}
+      </a>
+      <button type="button" className="mb-btn mb-btn--ghost" onClick={onDone}>
+        {t("detail.printed")}
+      </button>
+    </section>
+  );
+}
+
+/** Taking or choosing the photo of one page. */
+function PhotoSheet({
+  paper,
+  page,
+  onClose,
+  onChanged,
+}: {
+  paper: Paper;
+  page: PagePhoto;
+  onClose: () => void;
+  onChanged: () => void;
+}) {
   const camera = useRef<HTMLInputElement>(null);
   const gallery = useRef<HTMLInputElement>(null);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const state = pageState(page.submission_status);
 
   // Why the last photo could not be used (only asked for when a retake is needed)
   const why = useAsync(
     async () => (state === "retake" && page.submission_id ? await getSubmission(page.submission_id) : null),
     `why:${page.submission_id}:${state}`,
   );
+  const reason =
+    why.state.status === "ready" && why.state.data
+      ? describeFailure(why.state.data.failure_reason, why.state.data.message)
+      : null;
 
   async function send(file: File | undefined) {
     if (!file) return;
@@ -49,103 +99,112 @@ function PageCard({ paper, page, onChanged }: { paper: Paper; page: PagePhoto; o
     try {
       await uploadPagePhoto(paper.paper_id, page.page, file);
       onChanged();
+      onClose();
     } catch (problem) {
       setError(friendlyMessage(problem));
-    } finally {
       setSending(false);
     }
   }
 
-  const canPhotograph =
-    (state === "empty" || state === "retake" || state === "problem") && paper.status !== "cancelled";
-  const reason =
-    why.state.status === "ready" && why.state.data
-      ? describeFailure(why.state.data.failure_reason, why.state.data.message)
-      : null;
+  const picker = (ref: typeof camera, label: string, capture?: "environment") => (
+    <input
+      ref={ref}
+      className="mb-hidden"
+      type="file"
+      accept="image/*"
+      capture={capture}
+      tabIndex={-1}
+      aria-label={label}
+      onChange={(event) => {
+        void send(event.target.files?.[0]);
+        event.target.value = "";
+      }}
+    />
+  );
 
   return (
-    <li className={`mb-page mb-page--${state}`}>
-      <div className="mb-row">
-        <h3 className="mb-h3">{t("page.pageOf", { page: page.page, total: paper.page_count })}</h3>
-        <Chip tone={STATE_TONE[state]} icon={state === "done" ? <Tick className="mb-chip__tick" /> : undefined}>
-          {t(`page.state.${state}` as MessageKey)}
-        </Chip>
+    <Sheet title={t("page.pageOf", { page: page.page, total: paper.page_count })} onClose={onClose}>
+      {state === "retake" ? <p className="mb-note mb-tone--rose">{reason ?? t("page.retakeDefault")}</p> : null}
+      {state === "problem" ? <p className="mb-note mb-tone--rose">{t("page.problemText")}</p> : null}
+      <div className="mb-guide-row">
+        <PageGuide />
+        <p>{t("detail.guide.2")}</p>
       </div>
-
-      {state === "checking" ? <Loading label={t("page.checking")} /> : null}
-      {state === "retake" ? <p>{reason ?? t("page.retakeDefault")}</p> : null}
-      {state === "review" ? <p>{t("page.reviewText")}</p> : null}
-      {state === "done" ? <p className="mb-muted">{t("page.doneText")}</p> : null}
-      {state === "problem" ? <p>{t("page.problemText")}</p> : null}
       {error ? <ErrorBox message={error} /> : null}
-
-      {state === "review" && page.submission_id ? (
-        <a className="mb-btn" href={hrefFor({ name: "review", id: page.submission_id })}>
-          {t("page.reviewButton")}
-        </a>
-      ) : null}
-
-      {canPhotograph ? (
-        <div className="mb-actions">
-          <button type="button" className="mb-btn" disabled={sending} onClick={() => camera.current?.click()}>
-            {sending ? t("page.sending") : state === "empty" ? t("page.take") : t("page.retake")}
+      {sending ? (
+        <Loading label={t("page.sending")} />
+      ) : (
+        <>
+          <button type="button" className="mb-btn" onClick={() => camera.current?.click()}>
+            {t("page.take")}
           </button>
-          <button
-            type="button"
-            className="mb-btn mb-btn--ghost"
-            disabled={sending}
-            onClick={() => gallery.current?.click()}
-          >
+          <button type="button" className="mb-btn mb-btn--ghost" onClick={() => gallery.current?.click()}>
             {t("page.choose")}
           </button>
-          <input
-            ref={camera}
-            className="mb-hidden"
-            type="file"
-            accept="image/*"
-            capture="environment"
-            tabIndex={-1}
-            aria-label={t("page.takeAria", { n: page.page })}
-            onChange={(event) => {
-              void send(event.target.files?.[0]);
-              event.target.value = "";
-            }}
-          />
-          <input
-            ref={gallery}
-            className="mb-hidden"
-            type="file"
-            accept="image/*"
-            tabIndex={-1}
-            aria-label={t("page.chooseAria", { n: page.page })}
-            onChange={(event) => {
-              void send(event.target.files?.[0]);
-              event.target.value = "";
-            }}
-          />
-        </div>
-      ) : null}
-    </li>
+        </>
+      )}
+      {picker(camera, t("page.takeAria", { n: page.page }), "environment")}
+      {picker(gallery, t("page.chooseAria", { n: page.page }))}
+    </Sheet>
+  );
+}
+
+const PAGE_LOOK = {
+  empty: { tone: "plain", sign: "+" },
+  checking: { tone: "sun", sign: "…" },
+  retake: { tone: "rose", sign: "!" },
+  review: { tone: "rose", sign: "?" },
+  done: { tone: "mint", sign: "✓" },
+  problem: { tone: "rose", sign: "!" },
+} as const;
+
+/** One page of the paper. Tapping it does the one thing the page needs next. */
+function PageTile({ page, onPhoto }: { page: PagePhoto; onPhoto: () => void }) {
+  const state = pageState(page.submission_status);
+  const { tone, sign } = PAGE_LOOK[state];
+  const className = `mb-page mb-tone--${tone}`;
+  const body = (
+    <>
+      <b aria-hidden="true">{sign}</b>
+      <strong>{t("review.pageKicker", { n: page.page })}</strong>
+      <small>{t(`page.state.${state}` as MessageKey)}</small>
+    </>
+  );
+  if (state === "review" && page.submission_id) {
+    return (
+      <a className={className} href={hrefFor({ name: "review", id: page.submission_id })}>
+        {body}
+      </a>
+    );
+  }
+  if (state === "done" || state === "checking") return <div className={className}>{body}</div>;
+  return (
+    <button type="button" className={className} onClick={onPhoto}>
+      {body}
+    </button>
   );
 }
 
 export function PaperDetail({ paperId }: { paperId: string }) {
   useLanguage();
   const { state, reload } = useAsync(() => getPaper(paperId), `paper:${paperId}`);
+  const [chosenStep, setChosenStep] = useState<Step | null>(null);
+  const [photoOf, setPhotoOf] = useState<number | null>(null);
   const paper = state.status === "ready" ? state.data : null;
   useInterval(reload, anyPageChecking(paper?.pages) ? 2000 : null);
 
   const pages = paper?.pages ?? [];
-  const anyMarked = pages.some((p) => {
-    const s = pageState(p.submission_status);
-    return s === "done" || s === "review";
-  });
+  const states = pages.map((page) => pageState(page.submission_status));
+  const anyMarked = states.some((s) => s === "done" || s === "review");
+  // A paper with a photo already is past the printing step.
+  const step = chosenStep ?? (states.some((s) => s !== "empty") ? "photos" : "print");
+  const reportHref = anyMarked ? hrefFor({ name: "report", id: paperId }) : null;
+  const photoPage = pages.find((page) => page.page === photoOf);
 
   return (
     <>
       <ScreenHeader
         title={paper ? paperTitle(paper.mode) : t("detail.fallbackTitle")}
-        kicker={paper ? t("home.weekOf", { date: dayLabel(paper.week_start) }) : undefined}
         back={{
           href: hrefFor({ name: "papers" }),
           label: t("common.practice"),
@@ -155,64 +214,32 @@ export function PaperDetail({ paperId }: { paperId: string }) {
         {state.status === "loading" ? <Loading label={t("detail.opening")} /> : null}
         {state.status === "error" ? <ErrorBox message={state.message} onRetry={reload} /> : null}
 
-        {paper ? (
-          <>
-            <section className="mb-card mb-card--paper" aria-labelledby="print-title">
-              <div className="mb-row">
-                <Chip tone={statusTone(paper.status)}>{paperStatusLabel(paper.status)}</Chip>
-                <span className="mb-code">{t("detail.code", { code: paper.code })}</span>
+        {paper?.status === "cancelled" ? <div className="mb-note">{t("detail.cancelled")}</div> : null}
+        {paper && (paper.status !== "cancelled" || anyMarked) ? (
+          <Steps step={step} onStep={setChosenStep} reportHref={reportHref} />
+        ) : null}
+        {paper && paper.status !== "cancelled" ? (
+          step === "print" ? (
+            <PrintStep paper={paper} onDone={() => setChosenStep("photos")} />
+          ) : (
+            <>
+              <div className="mb-pages">
+                {pages.map((page) => (
+                  <PageTile key={page.page} page={page} onPhoto={() => setPhotoOf(page.page)} />
+                ))}
               </div>
-              <h2 id="print-title" className="mb-h2">
-                {t("detail.printIt")}
-              </h2>
-              <p className="mb-muted">
-                {t("detail.details", {
-                  questions: questionCount(paper.question_count),
-                  minutes: Math.round(paper.estimated_minutes),
-                  pages: pageCount(paper.page_count),
-                })}
-              </p>
-              <a className="mb-btn mb-btn--sun" href={pdfUrl(paper)} target="_blank" rel="noreferrer">
-                {t("home.openPdf")}
-              </a>
-              <PrintNote />
-            </section>
-
-            <section aria-labelledby="photos-title">
-              <h2 id="photos-title" className="mb-h2 mb-h2--spaced">
-                {t("detail.photograph")}
-              </h2>
-              <details className="mb-guide-box">
-                <summary>{t("detail.guide.title")}</summary>
-                <div className="mb-guide-box__body">
-                  <PageGuide />
-                  <ul>
-                    <li>{t("detail.guide.1")}</li>
-                    <li>{t("detail.guide.2")}</li>
-                    <li>{t("detail.guide.3")}</li>
-                    <li>{t("detail.guide.4")}</li>
-                  </ul>
-                </div>
-              </details>
-              {paper.status === "cancelled" ? (
-                <div className="mb-note">{t("detail.cancelled")}</div>
-              ) : (
-                <ol className="mb-bridge">
-                  {pages.map((page) => (
-                    <PageCard key={page.page} paper={paper} page={page} onChanged={reload} />
-                  ))}
-                </ol>
-              )}
-            </section>
-
-            {anyMarked ? (
-              <a className="mb-btn mb-btn--sun mb-btn--wide" href={hrefFor({ name: "report", id: paper.paper_id })}>
-                {t("detail.seeResults")}
-              </a>
-            ) : null}
-          </>
+              {reportHref ? (
+                <a className="mb-btn" href={reportHref}>
+                  {t("detail.seeResults")}
+                </a>
+              ) : null}
+            </>
+          )
         ) : null}
       </div>
+      {paper && photoPage ? (
+        <PhotoSheet paper={paper} page={photoPage} onClose={() => setPhotoOf(null)} onChanged={reload} />
+      ) : null}
     </>
   );
 }

@@ -28,45 +28,43 @@ export function BrandMark({
 	);
 }
 
-export function LearnerAvatar({ tone = "violet" }: { tone?: AvatarTone }) {
-	const palette: Record<
-		AvatarTone,
-		{ background: string; shirt: string; backpack: string }
-	> = {
-		violet: { background: "#efecfd", shirt: "#6c5ce7", backpack: "#4ebbc4" },
-		sky: { background: "#e8f5fe", shirt: "#3fa9f5", backpack: "#6c5ce7" },
-		teal: { background: "#e4faf5", shirt: "#16bfa6", backpack: "#ff9f5a" },
-		orange: { background: "#fff0e3", shirt: "#ff8b45", backpack: "#6c5ce7" },
-	};
-	const colors = palette[tone];
+export type MascotPose =
+	| "wave"
+	| "cheer"
+	| "thumbs-up"
+	| "worried"
+	| "think"
+	| "point"
+	| "happy";
+
+/** The app's mascot. Decorative: the words next to it always carry the meaning. */
+export function Mascot({
+	pose,
+	className = "",
+}: {
+	pose: MascotPose;
+	className?: string;
+}) {
 	return (
-		<svg
-			className="learner-avatar"
-			viewBox="0 0 100 100"
+		<img
+			className={`mascot-art ${className}`.trim()}
+			src={`/mascot/${pose}.webp`}
+			alt=""
+			aria-hidden="true"
+		/>
+	);
+}
+
+/** The mascot's face on the colour the child picked. */
+export function LearnerAvatar({ tone = "violet" }: { tone?: AvatarTone }) {
+	return (
+		<span
+			className={`learner-avatar learner-avatar--${tone}`}
 			role="img"
 			aria-label="තෝරාගත් අවතාරය"
 		>
-			<circle cx="50" cy="50" r="48" fill={colors.background} />
-			<path
-				d="M24 69q2-15 13-19l13 19-9 20H28q-5-9-4-20Z"
-				fill={colors.backpack}
-				opacity=".82"
-			/>
-			<ellipse cx="50" cy="71" rx="27" ry="20" fill={colors.shirt} />
-			<circle cx="50" cy="43" r="23" fill="#f2bf91" />
-			<path d="M27 38Q50 12 73 38Q72 20 50 19Q28 21 27 38Z" fill="#342a38" />
-			<circle cx="42" cy="43" r="2.7" fill="#2e2a45" />
-			<circle cx="58" cy="43" r="2.7" fill="#2e2a45" />
-			<path
-				d="M43 52q7 7 14 0"
-				fill="none"
-				stroke="#2e2a45"
-				strokeLinecap="round"
-				strokeWidth="2.4"
-			/>
-			<circle cx="34" cy="49" r="3" fill="#ff9f5a" opacity=".45" />
-			<circle cx="66" cy="49" r="3" fill="#ff9f5a" opacity=".45" />
-		</svg>
+			<img src="/mascot/face.webp" alt="" />
+		</span>
 	);
 }
 

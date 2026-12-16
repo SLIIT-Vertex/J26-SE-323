@@ -155,6 +155,34 @@ def test_verification_needs_good_game_accuracy_and_little_paper_evidence() -> No
     assert set(groups.verify) <= set(groups.strong)
 
 
+GAME_GOOD = {"digital_attempts": 8, "digital_correct": 7, "paper_attempts": 0}
+
+
+def test_verification_is_capped_at_the_highest_three() -> None:
+    mastery = dict(zip(SKILLS[:5], (0.95, 0.90, 0.85, 0.75, 0.65), strict=True))
+    states = make_states(mastery, **{code: GAME_GOOD for code in SKILLS[:5]})
+
+    groups = classify_skills(states, ps.with_config(min_weak_skills=0))
+
+    assert DEFAULT_CONFIG.verify_top_n == 3
+    assert set(groups.verify) == set(SKILLS[:3])  # eligibility from the game, order from mastery
+    assert set(groups.verify) <= set(groups.strong)
+
+
+def test_the_top_up_does_not_swallow_skills_to_verify() -> None:
+    # Two weak skills, then four below target_mastery; the two higher ones did well in the game.
+    mastery = dict(zip(SKILLS[:6], (0.40, 0.45, 0.62, 0.65, 0.66, 0.68), strict=True))
+    states = make_states(mastery, **{SKILLS[4]: GAME_GOOD, SKILLS[5]: GAME_GOOD})
+
+    groups = classify_skills(states)  # min_weak_skills = 5: the top-up wants three more
+
+    # Before the fix the top-up took the three lowest below 0.80 (S2, S3, S4), so S4 was taught
+    # instead of verified.
+    assert set(groups.verify) == {SKILLS[4], SKILLS[5]}
+    assert set(groups.weak) == set(SKILLS[:4])
+    assert not set(groups.verify) & set(groups.weak)
+
+
 # ---- value ----------------------------------------------------------------------------------
 
 

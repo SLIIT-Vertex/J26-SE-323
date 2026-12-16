@@ -1,6 +1,6 @@
 // Small helpers that turn API values into the words and colours the screens show.
 
-import { locale, type MessageKey, t, tn } from "./i18n";
+import { locale, type MessageKey, t } from "./i18n";
 
 const LANGUAGES: Record<string, { name: string; native: string }> = {
   si: { name: "Sinhala", native: "සිංහල" },
@@ -45,14 +45,11 @@ export function shortId(id: string): string {
 
 export type Area = "APT" | "MAT" | "LAN" | "ENV";
 
-export const AREAS: { code: Area; name: string; blurb: string }[] = (["APT", "MAT", "LAN", "ENV"] as const).map(
+export const AREAS: { code: Area; name: string }[] = (["APT", "MAT", "LAN", "ENV"] as const).map(
   (code) => ({
     code,
     get name() {
       return t(`area.${code}.name` as MessageKey);
-    },
-    get blurb() {
-      return t(`area.${code}.blurb` as MessageKey);
     },
   }),
 );
@@ -85,14 +82,6 @@ export function resultLabel(result: string): string {
 }
 
 /** "5 questions" / "1 question" / "1 page" / "3 pages". */
-export function questionCount(n: number): string {
-  return tn("count.questions", n);
-}
-
-export function pageCount(n: number): string {
-  return tn("count.pages", n);
-}
-
 /** The skill's name in the selected language: Sinhala where it exists, English otherwise (also for Tamil). */
 export function skillName(names: { en: string; si: string | null }): string {
   return locale().startsWith("si") && names.si ? names.si : names.en;

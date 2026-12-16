@@ -1,16 +1,20 @@
 // biome-ignore-all lint/a11y/useButtonType: this application contains no HTML forms; all buttons are application actions.
 
 import { useRef, useState } from "react";
-import { AppIcon, type AvatarTone, BrandMark, LearnerAvatar } from "./common";
+import {
+	AppIcon,
+	type AvatarTone,
+	BrandMark,
+	LearnerAvatar,
+	Mascot,
+} from "./common";
 
 export function Splash({ onContinue }: { onContinue(): void }) {
 	return (
 		<section className="center-screen splash-screen">
-			<div className="splash-orbit splash-orbit--one" />
-			<div className="splash-orbit splash-orbit--two" />
 			<BrandMark variant="primary" className="brand-mark--hero" />
+			<Mascot pose="wave" />
 			<h1>ඉගෙන ගමු. ක්‍රීඩා කරමු. දියුණු වෙමු.</h1>
-			<p>ඔබට ගැළපෙන සතුටුදායක ඉගෙනුම් ගමනක්.</p>
 			<button className="primary-action" onClick={onContinue}>
 				මගේ පැතිකඩට යන්න
 			</button>
@@ -20,25 +24,19 @@ export function Splash({ onContinue }: { onContinue(): void }) {
 
 export const onboardingSlides = [
 	{
-		icon: "book" as const,
-		kicker: "ඔබට ගැළපෙන ඉගෙනීම",
 		title: "කුඩා පියවර, ලොකු දියුණුව",
 		body: "ඔබගේ වේගයට ගැළපෙන කෙටි පාඩම් සහ සරල පැහැදිලි කිරීම්.",
-		tone: "violet",
+		pose: "point" as const,
 	},
 	{
-		icon: "game" as const,
-		kicker: "ක්‍රීඩාවෙන් පුහුණුව",
 		title: "සෙල්ලම් කරන අතරතුර ඉගෙන ගන්න",
 		body: "අභියෝග සම්පූර්ණ කර XP, කාසි සහ නව ලාංඡන දිනා ගන්න.",
-		tone: "orange",
+		pose: "cheer" as const,
 	},
 	{
-		icon: "sparkle" as const,
-		kicker: "අවශ්‍ය විට සහාය",
 		title: "Mindy හැම පියවරකම ඔබ සමඟයි",
 		body: "පිළිතුර නොදී, ඔබටම සොයා ගන්නට උපකාරී වන කුඩා ඉඟි.",
-		tone: "teal",
+		pose: "think" as const,
 	},
 ];
 
@@ -58,8 +56,8 @@ export function Onboarding({
 		);
 	};
 	return (
-		// Swiping is a touch shortcut; the previous/next buttons give keyboard and screen-reader
-		// users the same navigation.
+		// Swiping is a touch shortcut; the page dots and the next button give keyboard and
+		// screen-reader users the same navigation.
 		<section
 			className="onboarding-screen"
 			aria-roledescription="carousel"
@@ -86,39 +84,12 @@ export function Onboarding({
 				>
 					<AppIcon name="back" size={19} />
 				</button>
-				<span className="onboarding-wordmark">
-					<BrandMark variant="submark" /> MindBridge
-				</span>
-				<small>
-					{index + 1} / {onboardingSlides.length}
-				</small>
+				<button type="button" className="text-action" onClick={onContinue}>
+					මඟ හරින්න
+				</button>
 			</header>
-			<div className={`onboarding-art onboarding-art--${slide.tone}`}>
-				<button
-					type="button"
-					className="slide-arrow slide-arrow--previous"
-					aria-label="පෙර විනිවිදකය"
-					disabled={index === 0}
-					onClick={() => moveSlide(-1)}
-				>
-					<AppIcon name="back" size={18} />
-				</button>
-				<div className="onboarding-art__ring" />
-				<AppIcon name={slide.icon} size={72} />
-				<span className="art-star art-star--one">✦</span>
-				<span className="art-star art-star--two">✦</span>
-				<button
-					type="button"
-					className="slide-arrow slide-arrow--next"
-					aria-label="ඊළඟ විනිවිදකය"
-					disabled={index === onboardingSlides.length - 1}
-					onClick={() => moveSlide(1)}
-				>
-					<AppIcon name="arrow" size={18} />
-				</button>
-			</div>
+			<Mascot pose={slide.pose} className="onboarding-mascot" />
 			<div className="onboarding-copy" aria-live="polite">
-				<p className="eyebrow">{slide.kicker}</p>
 				<h1>{slide.title}</h1>
 				<p>{slide.body}</p>
 			</div>
@@ -137,133 +108,15 @@ export function Onboarding({
 					/>
 				))}
 			</nav>
-			<div className="onboarding-actions">
-				<button className="text-action" onClick={onContinue}>
-					මඟ හරින්න
-				</button>
-				<button
-					className="primary-action"
-					onClick={() =>
-						index === onboardingSlides.length - 1
-							? onContinue()
-							: setIndex(index + 1)
-					}
-				>
-					{index === onboardingSlides.length - 1 ? "ආරම්භ කරමු" : "ඊළඟට"}{" "}
-					<span aria-hidden="true">→</span>
-				</button>
-			</div>
-		</section>
-	);
-}
-
-export function LanguageSetup({
-	onBack,
-	onContinue,
-}: {
-	onBack(): void;
-	onContinue(): void;
-}) {
-	const [selected, setSelected] = useState(true);
-	const [previewOpen, setPreviewOpen] = useState(false);
-	return (
-		<section className="setup-screen language-setup">
-			<SetupProgress current={2} onBack={onBack} />
-			<div className="setup-icon">
-				<AppIcon name="globe" size={34} />
-			</div>
-			<p className="eyebrow">ඉගෙනුම් භාෂාව</p>
-			<h1>සිංහල මාධ්‍ය ඉගෙනීම</h1>
-			<p className="quiet">මෙම ඉගෙනුම් ගමන 5 ශ්‍රේණිය සඳහා සිංහලෙන් සකස් කර ඇත.</p>
-			<div className="language-list">
-				<button
-					type="button"
-					className={
-						selected ? "language-card language-card--selected" : "language-card"
-					}
-					aria-pressed={selected}
-					onClick={() => setSelected((value) => !value)}
-				>
-					<span className="language-sample">ආයුබෝවන්</span>
-					<span>
-						<strong>සිංහල</strong>
-						<small>Sinhala · 5 ශ්‍රේණිය</small>
-					</span>
-					<span className="selection-check" aria-hidden="true">
-						✓
-					</span>
-				</button>
-			</div>
 			<button
-				className="language-preview-toggle"
-				type="button"
-				aria-expanded={previewOpen}
-				onClick={() => setPreviewOpen((open) => !open)}
+				className="primary-action"
+				onClick={() =>
+					index === onboardingSlides.length - 1 ? onContinue() : moveSlide(1)
+				}
 			>
-				<span>
-					<AppIcon name="book" size={19} /> භාෂා පෙරදසුන
-				</span>
-				<b aria-hidden="true">{previewOpen ? "−" : "+"}</b>
-			</button>
-			{previewOpen && (
-				<div className="language-preview" aria-live="polite">
-					<p>
-						<span>ආයුබෝවන්</span>
-						<small>සුබ පැතුමක්</small>
-					</p>
-					<p>
-						<span>ගණිතය</span>
-						<small>අංක සහ හැඩතල</small>
-					</p>
-					<p>
-						<span>පරිසරය</span>
-						<small>අප වටා ලෝකය</small>
-					</p>
-				</div>
-			)}
-			<p className="language-help">
-				<AppIcon name="shield" size={17} /> පසුව පැතිකඩෙන් භාෂාව නැවත තහවුරු කළ හැක.
-			</p>
-			<button
-				className="primary-action setup-continue"
-				disabled={!selected}
-				onClick={onContinue}
-			>
-				ඉදිරියට යමු
+				{index === onboardingSlides.length - 1 ? "ආරම්භ කරමු" : "ඊළඟට"}
 			</button>
 		</section>
-	);
-}
-
-export function SetupProgress({
-	current,
-	onBack,
-}: {
-	current: number;
-	onBack(): void;
-}) {
-	return (
-		<header className="setup-progress-row">
-			<button
-				type="button"
-				className="setup-back"
-				aria-label="පෙර පිටුවට"
-				onClick={onBack}
-			>
-				<AppIcon name="back" size={19} />
-			</button>
-			<div
-				className="setup-progress-track"
-				role="progressbar"
-				aria-label="පැතිකඩ සැකසීමේ ප්‍රගතිය"
-				aria-valuemin={1}
-				aria-valuemax={3}
-				aria-valuenow={current}
-			>
-				<span style={{ width: `${(current / 3) * 100}%` }} />
-			</div>
-			<small>{current} / 3</small>
-		</header>
 	);
 }
 
@@ -293,22 +146,18 @@ export function ProfileSetup({
 	};
 	return (
 		<section className="setup-screen profile-setup">
-			<SetupProgress current={3} onBack={onBack} />
-			<p className="eyebrow">අවසන් පියවර</p>
+			<button
+				type="button"
+				className="setup-back"
+				aria-label="පෙර පිටුවට"
+				onClick={onBack}
+			>
+				<AppIcon name="back" size={19} />
+			</button>
 			<h1>ඔබව හඳුනා ගනිමු</h1>
-			<p className="quiet">ඔබගේ ඉගෙනුම් ගමන පුද්ගලීකරණය කිරීමට මෙය උපකාරී වේ.</p>
+			<p className="quiet">5 ශ්‍රේණිය · සිංහල</p>
 			<div className="avatar-picker">
 				<LearnerAvatar tone={avatarTone} />
-				<button
-					className="avatar-edit"
-					aria-label="අවතාරයේ වර්ණය වෙනස් කරන්න"
-					onClick={() => {
-						const index = tones.indexOf(avatarTone);
-						onAvatarToneChange(tones[(index + 1) % tones.length]);
-					}}
-				>
-					✎
-				</button>
 			</div>
 			<fieldset className="setup-avatar-tones">
 				<legend>ඔබ කැමති වර්ණය</legend>
@@ -329,7 +178,7 @@ export function ProfileSetup({
 			</fieldset>
 			<label className="field-card">
 				<span>
-					ඔබේ නම <small>{name.length} / 24</small>
+					ඔබේ නම
 				</span>
 				<input
 					value={name}
@@ -338,16 +187,6 @@ export function ProfileSetup({
 					placeholder="උදා: කවිඳු"
 				/>
 			</label>
-			<fieldset className="field-card grade-field">
-				<legend>ශ්‍රේණිය</legend>
-				<div>
-					<span className="grade-pill grade-pill--selected">5 ශ්‍රේණිය</span>
-				</div>
-			</fieldset>
-			<div className="privacy-note">
-				<AppIcon name="shield" size={20} />
-				<span>ඔබගේ තොරතුරු ආරක්ෂිතව තබා ගනී.</span>
-			</div>
 			{error && <p role="alert">{error}</p>}
 			<button
 				className="primary-action setup-continue"

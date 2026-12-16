@@ -42,7 +42,7 @@ class Settings(BaseSettings):
 
     # Knowledge tracing: model and feature spec.
     model_weights_path: str = (
-        "app/knowledge_tracing/infrastructure/ml/weights/mindbridge_dkt_v2_best.pt"
+        "app/knowledge_tracing/infrastructure/ml/weights/mindbridge_dkt_mixed_v3.pt"
     )
     feature_spec_path: str = "../shared/feature_spec.json"
 
