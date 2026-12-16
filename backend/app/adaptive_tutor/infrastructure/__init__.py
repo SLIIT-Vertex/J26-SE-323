@@ -9,6 +9,7 @@ from app.adaptive_tutor.infrastructure.composition import (
     InternalTutorComposition,
     TrustedShadowRequestFactory,
     build_internal_tutor_composition,
+    build_production_tutor_orchestrator,
     build_research_tutor_service,
 )
 from app.adaptive_tutor.infrastructure.embeddings import (
@@ -31,6 +32,11 @@ from app.adaptive_tutor.infrastructure.learner_state_support_need import (
 from app.adaptive_tutor.infrastructure.local_research import (
     build_local_research_tutor_service,
 )
+from app.adaptive_tutor.infrastructure.production_composition import (
+    build_configured_production_tutor_orchestrator,
+    validate_production_tutor_settings,
+)
+from app.adaptive_tutor.infrastructure.production_service import ProductionTutorService
 from app.adaptive_tutor.infrastructure.semantic_verifier import (
     ConfiguredSemanticVerifier,
     OpenAICompatibleStructuredSemanticClient,
@@ -87,6 +93,7 @@ __all__ = [
     "LearnerStateSupportNeedProvider",
     "LedgerAssessmentEvidenceProvider",
     "OpenAICompatibleStructuredSemanticClient",
+    "ProductionTutorService",
     "RealDataControllerShadow",
     "SemanticVerifierProviderConfig",
     "SentenceTransformerE5EmbeddingModel",
@@ -109,9 +116,12 @@ __all__ = [
     "TutorInteractionEventModel",
     "UnresolvedAssessmentEvidenceProvider",
     "XlsxSkillTaxonomyCatalog",
+    "build_configured_production_tutor_orchestrator",
     "build_internal_tutor_composition",
     "build_local_research_tutor_service",
+    "build_production_tutor_orchestrator",
     "build_research_tutor_service",
     "build_semantic_verifier_from_settings",
     "select_tutor_llm_provider",
+    "validate_production_tutor_settings",
 ]

@@ -5,17 +5,22 @@ from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Body, Depends, Header, HTTPException, Request, Response, status
+from sqlalchemy.orm import Session
 
 from app.adaptive_tutor.api.contracts import (
     DemoHistoryResponse,
     DemoInteractionResponse,
     DemoScenarioRead,
+    ProductionTutorMessageRequest,
+    ProductionTutorMessageResponse,
+    ProductionTutorSessionResponse,
     ResearchAttemptRequest,
     ResearchAuthorizationResponse,
     ResearchInteractionResponse,
     ResearchQuestionRequest,
     StartDemoSessionRequest,
     StartDemoSessionResponse,
+    StartProductionTutorSessionRequest,
     StartResearchSessionRequest,
     StartResearchSessionResponse,
     SubmitDemoQuestionRequest,
@@ -35,6 +40,15 @@ from app.adaptive_tutor.infrastructure.demo_sessions import (
 from app.adaptive_tutor.infrastructure.local_research import (
     build_local_research_tutor_service,
 )
+from app.adaptive_tutor.infrastructure.production_composition import (
+    build_configured_production_tutor_orchestrator,
+    validate_production_tutor_settings,
+)
+from app.adaptive_tutor.infrastructure.production_service import (
+    ProductionTutorError,
+    ProductionTutorService,
+    SqlAlchemyTutorRateLimiter,
+)
 from app.adaptive_tutor.infrastructure.research_sessions import (
     ResearchSessionError,
     ResearchTutorService,
@@ -44,9 +58,11 @@ from app.adaptive_tutor.infrastructure.synthetic_orchestration import (
     build_synthetic_tutor_orchestrator,
 )
 from app.config import Settings, get_settings
-from app.shared.database.session import SessionLocal
+from app.shared.auth import AuthenticatedPrincipal, require_tutor_principal
+from app.shared.database.session import SessionLocal, get_db
 
 TutorOrchestratorFactory = Callable[[UUID], TutorOrchestrator]
+ProductionTutorOrchestratorFactory = Callable[[], TutorOrchestrator]
 
 router = APIRouter(prefix="/adaptive-tutor", tags=["adaptive-tutor"])
 
@@ -77,12 +93,70 @@ def get_research_tutor_service(
 ) -> ResearchTutorService | None:
     """Resolve the live composition only behind the explicit local opt-in."""
 
-    if not settings.tutor_research_composition_enabled:
+    if (
+        settings.tutor_api_mode != "research-local"
+        or not settings.tutor_research_composition_enabled
+    ):
         return None
     try:
         return _local_research_service()
     except Exception:  # noqa: BLE001 - configuration/provider details stay server-side
         return None
+
+
+def get_production_tutor_orchestrator_factory(
+    settings: Annotated[Settings, Depends(get_settings)],
+    db: Annotated[Session, Depends(get_db)],
+) -> ProductionTutorOrchestratorFactory:
+    try:
+        validate_production_tutor_settings(settings)
+    except ValueError as error:
+        raise HTTPException(
+            status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail={"code": "TUTOR_PRODUCTION_NOT_CONFIGURED"},
+        ) from error
+    return lambda: build_configured_production_tutor_orchestrator(settings, db)
+
+
+def get_production_tutor_service(
+    settings: Annotated[Settings, Depends(get_settings)],
+    db: Annotated[Session, Depends(get_db)],
+    orchestrator_factory: Annotated[
+        ProductionTutorOrchestratorFactory,
+        Depends(get_production_tutor_orchestrator_factory),
+    ],
+) -> ProductionTutorService:
+    return ProductionTutorService(
+        db,
+        orchestrator_factory,
+        session_lifetime=timedelta(minutes=settings.tutor_production_session_minutes),
+    )
+
+
+def get_production_tutor_rate_limiter(
+    db: Annotated[Session, Depends(get_db)],
+) -> SqlAlchemyTutorRateLimiter:
+    return SqlAlchemyTutorRateLimiter(db)
+
+
+def _idempotency_key(
+    value: Annotated[str | None, Header(alias="Idempotency-Key")] = None,
+) -> str:
+    if value is None or not value.strip() or len(value) > 128:
+        raise HTTPException(
+            status.HTTP_400_BAD_REQUEST,
+            detail={"code": "IDEMPOTENCY_KEY_REQUIRED"},
+        )
+    return value.strip()
+
+
+def _production_error(error: ProductionTutorError) -> HTTPException:
+    headers = {"Retry-After": "60"} if error.http_status == 429 else None
+    return HTTPException(
+        error.http_status,
+        detail={"code": error.code},
+        headers=headers,
+    )
 
 
 def _require_demo_access(settings: Settings, supplied_key: str | None) -> None:
@@ -217,6 +291,89 @@ def create_tutor_response(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Adaptive Tutor workflow failed safely.",
         ) from error
+
+
+@router.post(
+    "/sessions",
+    response_model=ProductionTutorSessionResponse,
+    status_code=status.HTTP_201_CREATED,
+    summary="Start an authenticated production Tutor session",
+)
+def start_production_tutor_session(
+    request: StartProductionTutorSessionRequest,
+    settings: Annotated[Settings, Depends(get_settings)],
+    principal: Annotated[AuthenticatedPrincipal, Depends(require_tutor_principal)],
+    service: Annotated[ProductionTutorService, Depends(get_production_tutor_service)],
+    limiter: Annotated[SqlAlchemyTutorRateLimiter, Depends(get_production_tutor_rate_limiter)],
+    idempotency_key: Annotated[str, Depends(_idempotency_key)],
+) -> ProductionTutorSessionResponse:
+    try:
+        limiter.check(
+            principal_id=principal.principal_id,
+            action="start-session",
+            limit=settings.tutor_production_session_rate_limit,
+            window_seconds=settings.tutor_production_session_rate_window_seconds,
+        )
+        created = service.start_session(
+            principal,
+            requested_learner_id=request.learner_id,
+            idempotency_key=idempotency_key,
+        )
+    except ProductionTutorError as error:
+        raise _production_error(error) from error
+    return ProductionTutorSessionResponse.from_session(created)
+
+
+@router.post(
+    "/sessions/{session_id}/messages",
+    response_model=ProductionTutorMessageResponse,
+    response_model_exclude_none=True,
+    summary="Send an authenticated learner message to the production Tutor",
+)
+def send_production_tutor_message(
+    session_id: UUID,
+    request: ProductionTutorMessageRequest,
+    settings: Annotated[Settings, Depends(get_settings)],
+    principal: Annotated[AuthenticatedPrincipal, Depends(require_tutor_principal)],
+    service: Annotated[ProductionTutorService, Depends(get_production_tutor_service)],
+    limiter: Annotated[SqlAlchemyTutorRateLimiter, Depends(get_production_tutor_rate_limiter)],
+    idempotency_key: Annotated[str, Depends(_idempotency_key)],
+) -> ProductionTutorMessageResponse:
+    try:
+        limiter.check(
+            principal_id=principal.principal_id,
+            action="send-message",
+            limit=settings.tutor_production_message_rate_limit,
+            window_seconds=settings.tutor_production_message_rate_window_seconds,
+        )
+        message = service.send_message(
+            principal,
+            session_id,
+            student_message=request.student_message,
+            response_language=request.response_language,
+            active_skill_id=request.active_skill_id,
+            idempotency_key=idempotency_key,
+        )
+    except ProductionTutorError as error:
+        raise _production_error(error) from error
+    return ProductionTutorMessageResponse.from_message(message)
+
+
+@router.delete(
+    "/sessions/{session_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Close an authenticated production Tutor session",
+)
+def close_production_tutor_session(
+    session_id: UUID,
+    principal: Annotated[AuthenticatedPrincipal, Depends(require_tutor_principal)],
+    service: Annotated[ProductionTutorService, Depends(get_production_tutor_service)],
+) -> Response:
+    try:
+        service.close_session(principal, session_id)
+    except ProductionTutorError as error:
+        raise _production_error(error) from error
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @router.get("/demo/scenarios", response_model=tuple[DemoScenarioRead, ...])
