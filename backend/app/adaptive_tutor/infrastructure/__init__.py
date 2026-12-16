@@ -20,7 +20,6 @@ from app.adaptive_tutor.infrastructure.gemini import (
     GeminiConfigurationError,
     GeminiGenerationConfig,
     GeminiLlmProvider,
-    select_tutor_llm_provider,
 )
 from app.adaptive_tutor.infrastructure.knowledge_tracing_mastery import (
     KnowledgeTracingMasteryProvider,
@@ -30,6 +29,31 @@ from app.adaptive_tutor.infrastructure.learner_state_support_need import (
 )
 from app.adaptive_tutor.infrastructure.local_research import (
     build_local_research_tutor_service,
+)
+from app.adaptive_tutor.infrastructure.openai_provider import (
+    OPENAI_PROVIDER_NAME,
+    OpenAIConfigurationError,
+    OpenAIGenerationConfig,
+    OpenAIResponsesLlmProvider,
+    create_openai_client,
+)
+from app.adaptive_tutor.infrastructure.openai_skill_mapper import (
+    OPENAI_SKILL_MAPPER_NAME,
+    OpenAISkillMapperConfig,
+    OpenAISkillMapperConfigurationError,
+    OpenAISkillMapperError,
+    OpenAIStructuredSkillMapper,
+    SharedSkillContext,
+    build_skill_mapper_instructions,
+    build_skill_mapping_schema,
+    load_shared_skill_context,
+)
+from app.adaptive_tutor.infrastructure.provider_selection import (
+    TutorProviderConfigurationError,
+    configured_authorized_provider_names,
+    provider_family,
+    providers_are_independent,
+    select_tutor_llm_provider,
 )
 from app.adaptive_tutor.infrastructure.semantic_verifier import (
     ConfiguredSemanticVerifier,
@@ -73,6 +97,8 @@ from app.adaptive_tutor.infrastructure.tutor_history import (
 __all__ = [
     "DEFAULT_E5_MODEL",
     "DEFAULT_E5_REVISION",
+    "OPENAI_PROVIDER_NAME",
+    "OPENAI_SKILL_MAPPER_NAME",
     "AssessmentAttemptStatus",
     "AssessmentAttemptWrite",
     "ConfiguredSemanticVerifier",
@@ -87,6 +113,13 @@ __all__ = [
     "LearnerStateSupportNeedProvider",
     "LedgerAssessmentEvidenceProvider",
     "OpenAICompatibleStructuredSemanticClient",
+    "OpenAIConfigurationError",
+    "OpenAIGenerationConfig",
+    "OpenAIResponsesLlmProvider",
+    "OpenAISkillMapperConfig",
+    "OpenAISkillMapperConfigurationError",
+    "OpenAISkillMapperError",
+    "OpenAIStructuredSkillMapper",
     "RealDataControllerShadow",
     "SemanticVerifierProviderConfig",
     "SentenceTransformerE5EmbeddingModel",
@@ -94,6 +127,7 @@ __all__ = [
     "ShadowControllerResult",
     "ShadowExecutionStatus",
     "SharedLearnerProvider",
+    "SharedSkillContext",
     "SkillRetrievalEnrichment",
     "SqlAlchemyTutorAssessmentRepository",
     "SqlAlchemyTutorHistoryRepository",
@@ -107,11 +141,19 @@ __all__ = [
     "TutorHistoryEventType",
     "TutorHistoryProvider",
     "TutorInteractionEventModel",
+    "TutorProviderConfigurationError",
     "UnresolvedAssessmentEvidenceProvider",
     "XlsxSkillTaxonomyCatalog",
     "build_internal_tutor_composition",
     "build_local_research_tutor_service",
     "build_research_tutor_service",
     "build_semantic_verifier_from_settings",
+    "build_skill_mapper_instructions",
+    "build_skill_mapping_schema",
+    "configured_authorized_provider_names",
+    "create_openai_client",
+    "load_shared_skill_context",
+    "provider_family",
+    "providers_are_independent",
     "select_tutor_llm_provider",
 ]

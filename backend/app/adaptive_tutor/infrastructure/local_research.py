@@ -10,17 +10,19 @@ from sqlalchemy.orm import Session
 
 from app.adaptive_tutor.application.context_assembly import EvidenceOrigin, EvidenceSource
 from app.adaptive_tutor.application.generation import LlmProvider
-from app.adaptive_tutor.application.orchestration import TrustedAnswerReference
-from app.adaptive_tutor.application.skill_mapper import (
-    ConversationalSkillMapper,
-    SemanticSkillRetriever,
-)
+from app.adaptive_tutor.application.orchestration import SkillMapper, TrustedAnswerReference
 from app.adaptive_tutor.infrastructure.composition import build_research_tutor_service
-from app.adaptive_tutor.infrastructure.embeddings import (
-    DEFAULT_E5_REVISION,
-    SentenceTransformerE5EmbeddingModel,
+from app.adaptive_tutor.infrastructure.openai_provider import OPENAI_PROVIDER_NAME
+from app.adaptive_tutor.infrastructure.openai_skill_mapper import (
+    OpenAISkillMapperConfig,
+    OpenAIStructuredSkillMapper,
+    load_shared_skill_context,
 )
-from app.adaptive_tutor.infrastructure.gemini import select_tutor_llm_provider
+from app.adaptive_tutor.infrastructure.provider_selection import (
+    configured_authorized_provider_names,
+    providers_are_independent,
+    select_tutor_llm_provider,
+)
 from app.adaptive_tutor.infrastructure.research_sessions import (
     CONTROLLED_ANNOTATION_SOURCE,
     ExperimentalHintGenerator,
@@ -121,10 +123,17 @@ def validate_local_research_settings(settings: Settings) -> frozenset[str]:
         UUID(settings.tutor_researcher_id)
     except ValueError as error:
         raise ValueError("TUTOR_RESEARCHER_ID must be a UUID") from error
-    if settings.tutor_llm_provider.strip().casefold() != "gemini":
-        raise ValueError("the live research composition requires TUTOR_LLM_PROVIDER=gemini")
-    if not settings.tutor_research_gemini_authorized:
-        raise ValueError("Gemini is not authorized for the local adult research path")
+    if settings.tutor_llm_provider.strip().casefold() != "openai":
+        raise ValueError("the live research composition requires TUTOR_LLM_PROVIDER=openai")
+    if settings.tutor_skill_mapper_provider.strip().casefold() != "openai":
+        raise ValueError(
+            "the live research composition requires TUTOR_SKILL_MAPPER_PROVIDER=openai"
+        )
+    authorized_providers = configured_authorized_provider_names(settings)
+    if OPENAI_PROVIDER_NAME not in authorized_providers:
+        raise ValueError(
+            "openai-responses is not authorized for the local adult research path"
+        )
     severity_policies = frozenset(
         value.strip()
         for value in settings.tutor_research_severity_policy_versions.split(",")
@@ -138,8 +147,10 @@ def validate_local_research_settings(settings: Settings) -> frozenset[str]:
         raise ValueError("the independent semantic verifier is disabled")
     if not settings.tutor_semantic_verifier_independent:
         raise ValueError("the semantic verifier independence assertion is required")
-    if "gemini" in settings.tutor_semantic_verifier_provider.strip().casefold():
-        raise ValueError("generator and verifier providers must differ")
+    if not providers_are_independent(
+        OPENAI_PROVIDER_NAME, settings.tutor_semantic_verifier_provider
+    ):
+        raise ValueError("generator and verifier providers must be operationally independent")
     configured_research_trusted_answer(settings)
     return severity_policies
 
@@ -148,28 +159,40 @@ def build_local_research_tutor_service(
     settings: Settings,
     session: Session,
     *,
-    gemini_client: Any | None = None,
+    openai_client: Any | None = None,
     llm_provider: LlmProvider | None = None,
+    skill_mapper: SkillMapper | None = None,
 ) -> ResearchTutorService:
     """Build the reviewed local slice only after every live opt-in is present.
 
     ``llm_provider`` replaces the configured provider outright (offline rehearsals), so its own
-    name, never ``google-gemini``, labels every draft. ``gemini_client`` only wraps real Gemini.
+    name labels every draft. ``skill_mapper`` is an explicit offline-rehearsal replacement;
+    otherwise OpenAI mapping is mandatory. ``openai_client`` wraps both OpenAI adapters.
     """
 
-    if llm_provider is not None and gemini_client is not None:
-        raise ValueError("pass either llm_provider or gemini_client, not both")
+    if llm_provider is not None and openai_client is not None:
+        raise ValueError("pass either llm_provider or openai_client, not both")
 
     severity_policies = validate_local_research_settings(settings)
 
     nodes = XlsxSkillTaxonomyCatalog(REPOSITORY_ROOT / "docs/skill_nodes.xlsx").load()
     valid_skill_ids = frozenset(node.skill_id for node in nodes)
-    mapper_embeddings = SentenceTransformerE5EmbeddingModel(local_files_only=True)
-    mapper = ConversationalSkillMapper(SemanticSkillRetriever(nodes, mapper_embeddings))
+    mapper = skill_mapper or OpenAIStructuredSkillMapper(
+        nodes,
+        load_shared_skill_context(
+            feature_spec_path=REPOSITORY_ROOT / "shared/feature_spec.json",
+            game_skill_map_path=REPOSITORY_ROOT / "shared/game_skill_map.json",
+            canonical_skill_ids=tuple(valid_skill_ids),
+        ),
+        OpenAISkillMapperConfig.from_settings(settings),
+        client=openai_client,
+    )
 
     feature_spec = load_feature_spec(settings.feature_spec_path)
     estimator = KnowledgeModel.load(settings.model_weights_path, feature_spec)
-    llm_provider = llm_provider or select_tutor_llm_provider(settings, gemini_client=gemini_client)
+    llm_provider = llm_provider or select_tutor_llm_provider(
+        settings, openai_client=openai_client
+    )
     experimental = settings.tutor_pp1_experimental_demo_enabled
     semantic_verifier = (
         None
@@ -201,8 +224,12 @@ def build_local_research_tutor_service(
         session=session,
         skill_mapper=mapper,
         skill_mapper_source=EvidenceSource(
-            source_id=f"skill-mapper:e5:{DEFAULT_E5_REVISION}:canonical-taxonomy",
-            origin=EvidenceOrigin.REAL,
+            source_id=(
+                f"skill-mapper:{mapper.name}:{settings.tutor_openai_model}:canonical-taxonomy"
+                if skill_mapper is None
+                else "skill-mapper:injected-offline-rehearsal"
+            ),
+            origin=(EvidenceOrigin.REAL if skill_mapper is None else EvidenceOrigin.SYNTHETIC),
         ),
         estimator=estimator,
         feature_spec=feature_spec,
@@ -216,7 +243,7 @@ def build_local_research_tutor_service(
         eligible_scorer_sources={CONTROLLED_ANNOTATION_SOURCE},
         eligible_severity_policy_versions=severity_policies,
         controlled_research_assessment=True,
-        authorized_generation_providers={llm_provider.name},
+        authorized_generation_providers=configured_authorized_provider_names(settings),
         decision_only=experimental,
         experimental_generator=experimental_generator,
         experimental_cold_start_mastery=0.0 if experimental else None,

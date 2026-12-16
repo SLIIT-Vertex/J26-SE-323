@@ -85,10 +85,12 @@ class ExperimentalGeneration:
     provider_reason: ProviderFailureReason | None = None
 
 
-# Offline rehearsals use a separate provider whose name states it is not Gemini, so a rehearsal
-# draft is never labelled as model output. Only these two providers may draft PP1 responses.
+# Offline rehearsals use a separate provider whose name states it is not an external model, so a
+# rehearsal draft is never labelled as provider output. Gemini remains temporarily accepted only
+# for the provider comparison; the live research composition selects OpenAI.
+OPENAI_PROVIDER_NAME = "openai-responses"
 GEMINI_PROVIDER_NAME = "google-gemini"
-REHEARSAL_PROVIDER_NAME = "fake-rehearsal-not-gemini"
+REHEARSAL_PROVIDER_NAME = "fake-rehearsal-not-external"
 
 
 class ExperimentalHintGenerator:
@@ -100,10 +102,14 @@ class ExperimentalHintGenerator:
         curriculum_content: str,
         learner_grade: Callable[[UUID], int | None],
     ) -> None:
-        if provider.name not in {GEMINI_PROVIDER_NAME, REHEARSAL_PROVIDER_NAME}:
+        if provider.name not in {
+            OPENAI_PROVIDER_NAME,
+            GEMINI_PROVIDER_NAME,
+            REHEARSAL_PROVIDER_NAME,
+        }:
             raise ValueError(
-                "experimental PP1 generation requires the Gemini adapter or the labelled "
-                "rehearsal provider"
+                "experimental PP1 generation requires an approved external adapter or the "
+                "labelled rehearsal provider"
             )
         if "UNREVIEWED" not in curriculum_content or not curriculum_content.strip():
             raise ValueError("experimental curriculum must remain explicitly unreviewed")

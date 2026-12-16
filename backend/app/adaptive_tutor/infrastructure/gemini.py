@@ -6,9 +6,7 @@ from typing import Any
 import httpx
 
 from app.adaptive_tutor.application.generation import (
-    DeterministicFakeLlmProvider,
     GenerationPrompt,
-    LlmProvider,
     LlmProviderError,
     LlmProviderUnavailableError,
     ProviderFailureReason,
@@ -134,26 +132,6 @@ class GeminiLlmProvider:
                 "Gemini blocked the response", reason=ProviderFailureReason.RESPONSE_BLOCKED
             )
         return _response_text(response)
-
-
-def select_tutor_llm_provider(
-    settings: Settings,
-    *,
-    gemini_client: Any | None = None,
-) -> LlmProvider:
-    """Select exactly one configured provider; never fall back implicitly."""
-
-    selection = settings.tutor_llm_provider.strip().casefold()
-    if selection == "fake":
-        return DeterministicFakeLlmProvider()
-    if selection == "gemini":
-        return GeminiLlmProvider(
-            GeminiGenerationConfig.from_settings(settings),
-            client=gemini_client,
-        )
-    if not selection:
-        raise GeminiConfigurationError("TUTOR_LLM_PROVIDER must be explicitly configured")
-    raise GeminiConfigurationError("TUTOR_LLM_PROVIDER must be 'fake' or 'gemini'")
 
 
 def _create_google_genai_client(config: GeminiGenerationConfig) -> Any:

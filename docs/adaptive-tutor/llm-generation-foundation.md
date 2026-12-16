@@ -6,7 +6,9 @@ The generation application layer lives in
 `backend/app/adaptive_tutor/application/generation.py`. It turns a validated request and the
 existing Controller V1 `AssistanceLevel` into a provider-neutral prompt and an unverified tutor
 draft. The optional Task 13B infrastructure adapter in
-`backend/app/adaptive_tutor/infrastructure/gemini.py` can send that exact prompt to Gemini. Neither
+`backend/app/adaptive_tutor/infrastructure/openai_provider.py` sends that prompt through the OpenAI
+Responses API with strict Structured Outputs and `store=false`. The legacy Gemini adapter remains
+only for controlled provider comparisons. Neither
 layer selects or changes assistance levels, retrieves mastery, infers learner state, retrieves
 curriculum, persists conversations, or verifies generated text.
 
@@ -20,7 +22,7 @@ GenerationRequest + optional canonical curriculum evidence
 Evidence and language gates → level-specific prompt
             │
             ▼
-LlmProvider (explicit deterministic fake or Gemini adapter)
+LlmProvider (explicit deterministic fake, OpenAI adapter, or comparison-only Gemini adapter)
             │
             ▼
 GenerationResult: unverified draft or explicit failure
@@ -31,6 +33,11 @@ Task 14 response verification
 
 Prompt instructions reduce risk but do not prove that a model will follow them. No Task 13A/13B
 result is automatically verified.
+
+Skill identification is a separate OpenAI Responses call made before context assembly. Its prompt,
+schema, taxonomy validation, and failure policy are documented in
+[`skill-mapper-prototype.md`](skill-mapper-prototype.md); it does not select assistance levels or
+generate the learner-facing draft.
 
 ## Contracts
 
@@ -118,15 +125,16 @@ def generate(prompt: GenerationPrompt) -> str: ...
 ```
 
 Adapters translate provider availability, timeout, and request failures to the supplied provider
-exceptions. Task 13B supplies one synchronous `GeminiLlmProvider`, matching the existing synchronous
-application contract. It uses Google's supported `google-genai` SDK, forwards the trusted system
-instruction separately from `USER_DATA_JSON`, and does not opt into Gemini API request logging or
-storage. It does not use chat state, tools, grounding, or automatic function calls.
+exceptions. The active research path uses synchronous `OpenAIResponsesLlmProvider`, matching the
+existing synchronous application contract. It uses the official `openai` SDK, forwards the trusted
+system instruction separately from `USER_DATA_JSON`, requests a strict one-field response schema,
+and sets `store=false` on every Responses API request. It does not use provider-side conversation
+state, tools, web search, or automatic function calls.
 
-The SDK client has a bounded request timeout and `retry_options.attempts=1`. MindBridge adds no
-retry, so a single generation operation cannot silently repeat a billable request. Empty or
-malformed text becomes `INVALID_PROVIDER_OUTPUT`; timeouts, network failures, rate limiting and
-temporary unavailability become `PROVIDER_UNAVAILABLE`; authentication, provider, and safety-block
+The SDK client has a bounded request timeout and `max_retries=0`. MindBridge adds no retry, so a
+single generation operation cannot silently repeat a billable request. Empty, incomplete, refused,
+or malformed structured responses become `PROVIDER_ERROR`; timeouts, network failures, rate
+limiting and temporary unavailability become `PROVIDER_UNAVAILABLE`; authentication and request
 failures become `PROVIDER_ERROR`. No failure produces a fabricated response.
 
 `DeterministicFakeLlmProvider` always returns its configured fixed text. Its provider name contains
@@ -138,23 +146,27 @@ real LLM quality or compliance.
 Install the optional SDK with the repository package convention:
 
 ```bash
-backend/.venv/bin/pip install -e 'backend[dev,gemini]'
+backend/.venv/bin/pip install -e 'backend[dev,openai]'
 ```
 
 Copy `backend/.env.example` to `backend/.env` and configure:
 
 | Variable | Default | Purpose |
 |---|---:|---|
-| `TUTOR_LLM_PROVIDER` | blank in application settings; `fake` in the example file | Required explicit selection: `fake` or `gemini`. |
-| `TUTOR_GEMINI_API_KEY` | blank | Secret API credential. Never commit it. This is separate from KT vision configuration. |
-| `TUTOR_GEMINI_MODEL` | blank | Explicit model identifier. MindBridge does not assume that a particular model is available. |
-| `TUTOR_GEMINI_TIMEOUT_SECONDS` | `30` | Positive end-to-end SDK request timeout. |
-| `TUTOR_GEMINI_MAX_OUTPUT_TOKENS` | `512` | Positive output budget for concise tutoring drafts. |
-| `TUTOR_GEMINI_TEMPERATURE` | `0.2` | Sampling temperature in the supported range `[0, 1]`. |
+| `TUTOR_LLM_PROVIDER` | blank in application settings; `openai` in the example file | Required explicit selection: `fake`, `openai`, or comparison-only `gemini`. |
+| `TUTOR_OPENAI_API_KEY` | blank | Server-side secret. Never commit it or place it in Vite configuration. |
+| `TUTOR_OPENAI_MODEL` | blank | Explicit pinned model identifier; there is no application fallback. |
+| `TUTOR_OPENAI_TIMEOUT_SECONDS` | `30` | Positive end-to-end SDK request timeout. |
+| `TUTOR_OPENAI_MAX_OUTPUT_TOKENS` | `512` | Positive output budget for concise tutoring drafts. |
+| `TUTOR_OPENAI_REASONING_EFFORT` | `medium` | Explicit supported reasoning effort, or blank for provider default. |
+| `TUTOR_SKILL_MAPPER_PROVIDER` | `openai` | Active research mapper; other values fail closed. |
+| `TUTOR_SKILL_MAPPER_MAX_OUTPUT_TOKENS` | `768` | Output budget for the strict mapping object. |
+| `TUTOR_SKILL_MAPPER_REASONING_EFFORT` | `low` | Mapper reasoning effort; it uses the same pinned OpenAI model and key. |
+| `TUTOR_RESEARCH_AUTHORIZED_GENERATION_PROVIDERS` | blank | Comma-separated adapter names; live research requires `openai-responses`. |
 
-`select_tutor_llm_provider(settings)` accepts only the two named choices. Missing or unknown
-selection raises `GeminiConfigurationError`; it never silently switches to the fake provider.
-Selecting Gemini with a missing key or model returns `PROVIDER_UNAVAILABLE` when generation is
+`select_tutor_llm_provider(settings)` accepts only the named choices. Missing or unknown selection
+raises `TutorProviderConfigurationError`; it never silently switches to the fake provider.
+Selecting OpenAI with a missing key or model returns `PROVIDER_UNAVAILABLE` when generation is
 attempted, without opening a network client. Unit tests and normal repository checks therefore need
 no API key.
 
@@ -167,15 +179,11 @@ sensitive request details. Student messages and curriculum passages remain untru
 and provider safety controls are not treated as a guarantee of safety or instruction compliance.
 
 Before any real children's data is sent externally, the project must complete legal, privacy,
-security, consent, retention, region, and provider data-processing review. This is currently a
-deployment blocker: the [Gemini API Additional Terms effective March 23, 2026](https://ai.google.dev/gemini-api/terms)
-state that Gemini API clients must not be directed toward or likely accessed by people under 18.
-MindBridge targets Grade 4–5 learners, so this developer-API adapter is for synthetic research and
-technical evaluation only unless an authorized Google service/contract and qualified review confirm
-the intended use is permitted. Paid and unpaid service data handling also differs; review the
-[current logging policy](https://ai.google.dev/gemini-api/docs/logs-policy) and terms rather than
-assuming the Generate Content API's default no-storage behavior alone provides the required
-protection.
+security, consent, retention, region, and provider data-processing review. `store=false` prevents
+Responses application-state storage but is not by itself Zero Data Retention. MindBridge targets
+Grade 4–5 learners, so real child data remains blocked until the OpenAI project has the required
+data controls and the study has qualified ethics/privacy approval. Research comparison inputs are
+fixed, non-personal prompts.
 
 ## Synthetic example
 
@@ -214,9 +222,10 @@ backend/.venv/bin/pytest -q backend/tests/adaptive_tutor/test_generation.py
 npm run check:push
 ```
 
-The tests validate contracts, prompt construction, status handling, fake-provider determinism,
-Gemini request translation, error mapping, explicit selection, key redaction, and instruction/data
-separation. Gemini unit tests inject a recording client and make no network call. They do not
+The tests validate contracts, prompt construction, strict structured output, `store=false`, status
+handling, fake-provider determinism, OpenAI request translation, error mapping, explicit selection,
+key redaction, and instruction/data separation. Provider unit tests inject recording clients and
+make no network call. They do not
 demonstrate safety, educational quality, factual correctness, language quality, grounding, or
 no-leakage behavior from a real LLM.
 
@@ -225,18 +234,19 @@ Run the focused mocked tests with:
 ```bash
 backend/.venv/bin/pytest -q \
   backend/tests/adaptive_tutor/test_gemini_provider.py \
+  backend/tests/adaptive_tutor/test_openai_provider.py \
   backend/tests/adaptive_tutor/test_generation.py
 ```
 
-An explicitly invoked, billable live smoke command is available for synthetic L1 Sinhala, L3 Tamil,
-and L5 English prompts:
+An explicitly invoked, billable connectivity check uses one fixed, non-sensitive prompt:
 
 ```bash
 cd backend
-TUTOR_LLM_PROVIDER=gemini \
-TUTOR_GEMINI_API_KEY='configured-outside-version-control' \
-TUTOR_GEMINI_MODEL='an-explicitly-approved-model-id' \
-.venv/bin/python -m scripts.smoke_test_gemini_generation
+TUTOR_LLM_PROVIDER=openai \
+TUTOR_OPENAI_API_KEY='configured-outside-version-control' \
+TUTOR_OPENAI_MODEL='an-explicitly-approved-model-id' \
+OPENAI_CONNECTIVITY_CHECK_ENABLED=true \
+.venv/bin/python -m scripts.check_openai_connectivity
 ```
 
 It prints the configured model, status, retained assistance level, language, and observed unverified

@@ -57,7 +57,7 @@ const experimental: ResearchResult = {
   experimental_response_text: "Try drawing the same whole in equal parts.",
   experimental_generation_status: "GENERATED",
   experimental_provenance: "UNREVIEWED_EXPERIMENTAL",
-  experimental_provider_name: "google-gemini",
+  experimental_provider_name: "openai-responses",
   experimental_notice: NOTICE,
 };
 
@@ -268,7 +268,7 @@ describe("Mindy research chat", () => {
         status: "DELIVERY_NOT_AUTHORIZED",
         experimental_generation_status: "PROVIDER_ERROR",
         experimental_provenance: "UNREVIEWED_EXPERIMENTAL",
-        experimental_provider_name: "google-gemini",
+        experimental_provider_name: "openai-responses",
         experimental_provider_reason_code: "MODEL_NOT_FOUND",
         experimental_notice: NOTICE,
       })),
@@ -351,16 +351,17 @@ describe("Mindy research chat", () => {
   });
 
   it.each([
+    ["openai-responses", "OpenAI Responses API"],
     ["google-gemini", "Google Gemini API"],
-    ["fake-rehearsal-not-gemini", "Fake rehearsal provider — not Gemini output"],
-    ["deterministic-fake-llm", "deterministic-fake-llm — not Gemini output"],
-  ])("labels the %s draft source without calling a fake Gemini", async (name, label) => {
+    ["fake-rehearsal-not-external", "Fake rehearsal provider — not external-model output"],
+    ["deterministic-fake-llm", "deterministic-fake-llm"],
+  ])("labels the %s draft source accurately", async (name, label) => {
     await render(api({ ask: vi.fn(async () => ({ ...experimental, experimental_provider_name: name })) }));
     await askQuestion("Explain equivalent fractions.");
 
     const source = lastDetails()?.querySelector(".draft-source")?.textContent ?? "";
     expect(source).toContain(label);
-    if (name !== "google-gemini") expect(source).not.toContain("Google Gemini API");
+    if (name !== "openai-responses") expect(source).not.toContain("OpenAI Responses API");
   });
 
   it("marks a follow-up kept on the earlier topic instead of calling it a direct match", async () => {
