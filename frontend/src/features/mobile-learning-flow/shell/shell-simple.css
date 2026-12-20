@@ -1,6 +1,7 @@
 /* The look of the app around the games: home, games list, practice, Mindy, progress, profile, settings
-   and first-run setup. Flat white cards on a pale blue background, one blue for actions, the mascot's
-   soft glow blue for highlights, no outlines, gradients or drop shadows.
+   and first-run setup. Four roses on white: the darkest (#a05757) for actions, then
+   #c68483 for progress, #e9bfc1 for outlines and tiles, #f6dcdf for the main card. Orange (#f8a14b) is
+   the accent: the current tab, small icons, and whatever needs attention. No gradients or shadows. Words are a very dark rose, so they are easy to read on all of them.
 
    Every rule starts with `.mobile-shell:not([data-game])`, so a screen with a game open never sees
    any of this: the games keep their own design and fonts. Loaded last, after the shared theme. */
@@ -44,18 +45,24 @@
 }
 
 .mobile-shell:not([data-game]) {
-	/* The mascot's colours. The shared theme calls its action colour "purple"; here it is the blue of
-	   the mascot's eyes. */
-	--ink: #111a3a;
-	--muted: #59638a;
-	--faint: #9aa5c7;
-	--cream: #f4f8ff;
-	--cream-deep: #e6edfc;
-	--purple: #5a71f5;
-	--purple-dark: #2342cf;
-	--purple-soft: #e4ebff;
-	--hero: #d6e4ff;
-	--line: #e0e8fa;
+	/* The shared theme calls its action colour "purple"; here it is the darkest rose. The other names of
+	   the shared theme are pointed at the same palette. */
+	--ink: #3f2023;
+	--muted: #6f4a4c;
+	--faint: #6f4a4c;
+	--cream: #fff;
+	--cream-deep: #f6dcdf;
+	--purple: #a05757;
+	--purple-dark: #a05757;
+	--purple-soft: #f6dcdf;
+	--rose: #c68483;
+	--pink: #e9bfc1;
+	--blush: #f6dcdf;
+	--sky: var(--rose);
+	--teal: var(--rose);
+	--orange: #f8a14b;
+	--orange-soft: var(--blush);
+	--edge: 2px solid var(--pink);
 	--shadow: none;
 	--bottom-nav-space: calc(5.75rem + env(safe-area-inset-bottom));
 	color: var(--ink);
@@ -68,6 +75,9 @@
 	/* Sinhala letters join badly when they are spaced out or squeezed. */
 	:is(h1, h2, h3, p, .eyebrow) {
 		letter-spacing: 0;
+	}
+	.eyebrow {
+		color: var(--purple-dark);
 	}
 	h1 {
 		margin: 0;
@@ -98,15 +108,20 @@
 	}
 
 	.primary-action,
+	.ui-subject {
+		border: 0;
+		box-shadow: none;
+	}
 	.secondary-action,
 	.setup-back,
 	.ui-round-button,
 	.ui-row,
-	.ui-subject,
+	.ui-card,
+	.ui-badge,
 	.field-card,
 	.profile-edit-panel,
 	.camera-consent-card {
-		border: 0;
+		border: var(--edge);
 		box-shadow: none;
 	}
 	.ui-row:active,
@@ -118,7 +133,7 @@
 	.primary-action {
 		min-height: 56px;
 		border-radius: 18px;
-		font-size: 1.15rem;
+		font-size: 1.2rem;
 		color: #fff;
 		background: var(--purple);
 		font-weight: 700;
@@ -126,7 +141,7 @@
 	.primary-action:active {
 		transform: none;
 		box-shadow: none;
-		background: var(--purple-dark);
+		opacity: 0.8;
 	}
 	.secondary-action {
 		color: var(--purple-dark);
@@ -173,15 +188,15 @@
 	}
 	.ui-bar {
 		display: block;
-		height: 10px;
+		height: 14px;
 		overflow: hidden;
+		border: var(--edge);
 		border-radius: 999px;
-		background: #e8eefc;
+		background: #fff;
 	}
 	.ui-bar b {
 		display: block;
 		height: 100%;
-		border-radius: inherit;
 		background: var(--tone, var(--purple));
 	}
 	.ui-hero {
@@ -191,7 +206,7 @@
 		gap: 0.75rem;
 		padding: 1.25rem;
 		border-radius: 24px;
-		background: var(--hero);
+		background: var(--blush);
 	}
 	.ui-hero p {
 		margin: 0;
@@ -250,25 +265,25 @@
 		width: 46px;
 		height: 46px;
 		border-radius: 14px;
-		color: var(--purple-dark);
-		background: var(--purple-soft);
+		color: var(--ink);
+		background: var(--orange);
 		font-weight: 700;
 	}
 	.ui-tone--math {
-		--tone: #2f8df5;
-		--tone-bg: #d9ecff;
+		--tone: var(--purple);
+		--tone-bg: var(--pink);
 	}
 	.ui-tone--sinhala {
-		--tone: #7b7ff2;
-		--tone-bg: #e6e7ff;
+		--tone: var(--rose);
+		--tone-bg: var(--blush);
 	}
 	.ui-tone--env {
-		--tone: #26b493;
-		--tone-bg: #dcf6ee;
+		--tone: var(--rose);
+		--tone-bg: var(--blush);
 	}
 	.ui-tone--english {
-		--tone: #ec6fa5;
-		--tone-bg: #ffe6f0;
+		--tone: var(--purple);
+		--tone-bg: var(--pink);
 	}
 
 	/* ---- avatar ---- */
@@ -279,25 +294,30 @@
 		overflow: hidden;
 		width: 52px;
 		height: 52px;
-		border: 0;
+		border: var(--edge);
 		border-radius: 50%;
-		background: #cdd3ff;
+		background: var(--pink);
 	}
-	.avatar-tone--violet {
-		background: #7b6cf0;
+	.learner-avatar--rose,
+	.avatar-tone--rose {
+		background: var(--rose);
 	}
-	.learner-avatar--sky {
-		background: #bfe6ff;
+	.learner-avatar--white,
+	.avatar-tone--white {
+		background: #fff;
 	}
-	.learner-avatar--teal {
-		background: #b9ece2;
+	.avatar-tone--pink {
+		background: var(--pink);
 	}
-	.learner-avatar--orange {
-		background: #ffdcbd;
+	.avatar-tone {
+		border: var(--edge);
+	}
+	.avatar-tone span {
+		color: var(--ink);
 	}
 	.learner-avatar img {
 		align-self: end;
-		width: 78%;
+		width: 90%;
 		height: auto;
 	}
 
@@ -346,6 +366,9 @@
 	.onboarding-mascot {
 		height: min(34dvh, 260px);
 		margin: auto;
+	}
+	.pager-dot:not(.pager-dot--active)::after {
+		background: var(--pink);
 	}
 	.onboarding-copy {
 		min-height: 9rem;
@@ -490,7 +513,7 @@
 		justify-content: space-between;
 		margin: 0;
 		padding: 0.6rem 0;
-		border-top: 1px solid var(--line);
+		border-top: 1px solid var(--pink);
 	}
 	.ui-skills button {
 		display: flex;
@@ -525,8 +548,8 @@
 		font-size: 0.875rem;
 	}
 	.ui-badge.is-locked .ui-icon {
-		filter: grayscale(1);
-		opacity: 0.5;
+		border: 2px dashed var(--rose);
+		background: #fff;
 	}
 
 	/* ---- profile and settings ---- */
@@ -561,19 +584,30 @@
 	}
 	.camera-consent-card {
 		border-radius: 20px;
+		background: #fff;
 	}
 	.camera-consent-facts,
 	.camera-consent-message {
 		font-size: 0.9rem;
 	}
 
-	/* ---- Mindy: the mascot is the face of the helper ---- */
+	/* ---- Mindy: the thinking koala is the face of the helper ---- */
 	.mindy-topbar {
-		border-color: var(--line);
+		border-color: var(--pink);
 		background: var(--cream);
 	}
 	.mindy-avatar {
-		background: var(--hero) url("/mascot/face.webp") center bottom / 72% no-repeat;
+		background: var(--pink) url("/mascot/think.webp") center / 92% no-repeat;
+	}
+	.mindy-chat .mindy-banner {
+		border-color: var(--rose);
+		color: var(--ink);
+		background: var(--blush);
+	}
+	.mindy-composer,
+	.starter-chip {
+		border: var(--edge);
+		box-shadow: none;
 	}
 	.mindy-avatar svg {
 		display: none;
@@ -602,9 +636,10 @@
 		padding: 12px max(1rem, calc((100% - 28rem) / 2))
 			max(12px, env(safe-area-inset-bottom));
 		border: 0;
-		border-radius: 24px 24px 0 0;
+		border-top: var(--edge);
+		border-radius: 0;
 		background: #fff;
-		box-shadow: 0 -4px 20px rgb(17 26 58 / 6%);
+		box-shadow: none;
 		backdrop-filter: none;
 		-webkit-backdrop-filter: none;
 	}
@@ -621,10 +656,10 @@
 		padding: 0;
 		border-radius: 999px;
 		color: var(--muted);
-		background: var(--cream);
+		background: #fff;
 	}
 	.nav-item:hover {
-		background: var(--purple-soft);
+		background: #fff;
 	}
 	.nav-item > span {
 		width: 24px;
@@ -643,8 +678,8 @@
 	.nav-item--active:hover {
 		width: auto;
 		padding: 0 1rem 0 0.85rem;
-		color: #fff;
-		background: var(--purple);
+		color: var(--ink);
+		background: var(--orange);
 	}
 	.nav-item--active .nav-icon {
 		transform: none;

@@ -17,7 +17,7 @@ function PastPaper({ paper }: { paper: PaperHistory }) {
           <small>{totals ? scoreText(totals) : t("history.noPagesMarked")}</small>
         </span>
         {paper.results_complete ? (
-          <Chip tone="mint" icon={<Tick className="mb-chip__tick" />}>
+          <Chip tone="pink" icon={<Tick className="mb-chip__tick" />}>
             {t("history.complete")}
           </Chip>
         ) : (

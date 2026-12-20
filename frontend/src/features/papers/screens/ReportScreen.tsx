@@ -35,7 +35,7 @@ const isMarked = (item: ReportItem) => isRight(item) || needsPractice(item);
 /** One question: its number and result. The photo and what was written open on a tap. */
 function QuestionRow({ item }: { item: ReportItem }) {
   const right = isRight(item);
-  const tone = right ? "mint" : item.result === "blank" ? "sun" : "rose";
+  const tone = right ? "pink" : item.result === "blank" ? "plain" : "orange";
   return (
     <li>
       <details className="mb-fold mb-mistake">
@@ -126,7 +126,7 @@ export function ReportScreen({ paperId }: { paperId: string }) {
         {data ? (
           <>
             {waiting.length > 0 ? (
-              <div className="mb-note mb-tone--rose">
+              <div className="mb-note mb-tone--blush">
                 <p>{tn("report.waiting", data.summary.waiting_for_parent)}</p>
                 {waiting.map((page) =>
                   page.submission_id ? (

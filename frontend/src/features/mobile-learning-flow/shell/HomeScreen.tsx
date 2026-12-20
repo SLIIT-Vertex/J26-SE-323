@@ -52,7 +52,7 @@ export function HomeScreen({
 					<p className="ui-label">අද මෙහෙයුම</p>
 					<h2>{featuredGame.title}</h2>
 				</div>
-				<Mascot pose="wave" />
+				<Mascot pose="hello" />
 				<button
 					className="primary-action"
 					type="button"

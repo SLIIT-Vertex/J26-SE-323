@@ -142,7 +142,7 @@ export function ScreenHeader({
   );
 }
 
-export type Tone = "sky" | "violet" | "rose" | "sun" | "mint" | "ink" | "plain";
+export type Tone = "pink" | "blush" | "orange" | "plain";
 
 /** A tile that opens another practice page. */
 export function LinkCard({
@@ -190,7 +190,7 @@ export function Loading({ label }: { label?: string }) {
 
 export function ErrorBox({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
-    <div className="mb-note mb-tone--rose" role="alert">
+    <div className="mb-note mb-tone--blush" role="alert">
       <p>{message}</p>
       {onRetry ? (
         <button type="button" className="mb-btn mb-btn--ghost mb-btn--small" onClick={onRetry}>

@@ -1,6 +1,6 @@
 // biome-ignore-all lint/a11y/useButtonType: this application contains no HTML forms; all buttons are application actions.
 
-import { Back, Mascot } from "./common";
+import { AppIcon, Back, Mascot } from "./common";
 
 export function RewardsHub({ onBack }: { onBack(): void }) {
 	const achievements = [
@@ -10,7 +10,7 @@ export function RewardsHub({ onBack }: { onBack(): void }) {
 			earned: true,
 		},
 		{
-			icon: "🔥",
+			icon: <AppIcon name="fire" />,
 			title: "දින 3 මාලාව",
 			earned: true,
 		},
@@ -46,7 +46,7 @@ export function RewardsHub({ onBack }: { onBack(): void }) {
 						<b style={{ width: "60%" }} />
 					</div>
 				</div>
-				<Mascot pose="cheer" />
+				<Mascot pose="play" />
 			</article>
 			<h2 className="ui-section">ලාංඡන</h2>
 			<div className="ui-badges">
