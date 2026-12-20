@@ -260,7 +260,7 @@ export function Review({ submissionId }: { submissionId: string }) {
         {state.status === "error" ? <ErrorBox message={state.message} onRetry={reload} /> : null}
 
         {submission && items.length === 0 ? (
-          <div className="mb-note mb-tone--mint">
+          <div className="mb-note mb-tone--blush">
             <p>{t("review.nothingWaiting")}</p>
             <a className="mb-btn mb-btn--small" href={back.href}>
               {t("review.backToPaper")}

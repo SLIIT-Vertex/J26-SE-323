@@ -1,7 +1,8 @@
 /* The practice screens (weekly paper, photos, review, results, past papers, skills).
 
-   They live inside the mobile app and share its simple look (shell/shell-simple.css): flat white or
-   pastel cards and one blue for actions, with no outlines, gradients or drop shadows. Colours and fonts
+   They live inside the mobile app and share its simple look (shell/shell-simple.css): four
+   roses on white. The darkest marks actions and what is chosen, the lightest the main card. Orange
+   marks what needs attention. Colours and fonts
    come from the app; only what it does not define is declared here. */
 
 body.mb-body {
@@ -10,7 +11,6 @@ body.mb-body {
 
 .mb {
   --paper: #fff;
-  --edge: 2px solid #c3d0fb; /* only around things to choose or fill in */
 
   color: var(--ink);
   font-size: 1rem;
@@ -22,25 +22,15 @@ body.mb-body {
 .mb-tone--plain {
   --fill: #fff;
 }
-.mb-tone--sky {
-  --fill: #d9ecff;
-  --bar: #2f8df5;
+.mb-tone--pink {
+  --fill: var(--pink);
 }
-.mb-tone--violet {
-  --fill: #e6e7ff;
-  --bar: #7b7ff2;
+.mb-tone--blush {
+  --fill: var(--blush);
 }
-.mb-tone--mint {
-  --fill: #d9f6ef;
-  --bar: #26b493;
-}
-.mb-tone--rose {
-  --fill: #ffe3f0;
-  --bar: #ec6fa5;
-}
-.mb-tone--sun {
-  --fill: #fff0c4;
-  --bar: #e9a800;
+/* needs attention */
+.mb-tone--orange {
+  --fill: var(--orange);
 }
 
 .mb *,
@@ -127,7 +117,7 @@ body.mb-body {
   width: 48px;
   height: 48px;
   padding: 0;
-  border: 0;
+  border: var(--edge);
   border-radius: 50%;
   background: var(--paper);
   color: var(--ink);
@@ -196,6 +186,7 @@ body.mb-body {
 .mb-link-card,
 .mb-page,
 .mb-note {
+  border: var(--edge);
   border-radius: 22px;
   background: var(--fill, var(--paper));
 }
@@ -210,7 +201,8 @@ body.mb-body {
   justify-items: center;
   gap: 1rem;
   padding: 1.4rem 1.2rem;
-  background: var(--hero);
+  border: 0;
+  background: var(--blush);
   text-align: center;
 }
 .mb-hero__mascot {
@@ -246,7 +238,7 @@ body.mb-body {
   background: var(--purple);
   color: #fff;
   font: inherit;
-  font-size: 1.15rem;
+  font-size: 1.2rem;
   font-weight: 700;
   line-height: 1.25;
   text-align: center;
@@ -256,19 +248,17 @@ body.mb-body {
   width: 100%;
 }
 .mb-btn--ghost {
-  background: var(--purple-soft);
-  color: var(--purple-dark);
+  border: var(--edge);
+  background: #fff;
+  color: var(--ink);
 }
 .mb-btn--small {
   min-height: 48px;
-  font-size: 1.05rem;
+  font-size: 1.2rem;
 }
 .mb-btn:disabled {
   opacity: 0.45;
   cursor: not-allowed;
-}
-.mb-hero .mb-btn--ghost {
-  background: var(--paper);
 }
 
 /* ---- the language and photo sheet ------------------------------------------------------------------ */
@@ -280,7 +270,7 @@ body.mb-body {
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  background: rgba(17, 26, 58, 0.55);
+  background: rgba(63, 32, 35, 0.55);
 }
 .mb-sheet__backdrop {
   position: absolute;
@@ -296,7 +286,7 @@ body.mb-body {
   max-width: 30rem;
   padding: 1.4rem 1.15rem calc(1.5rem + env(safe-area-inset-bottom, 0px));
   border-radius: 28px 28px 0 0;
-  background: var(--paper);
+  background: #fff;
 }
 .mb-sheet__choices {
   display: grid;
@@ -314,7 +304,7 @@ body.mb-body {
   cursor: pointer;
 }
 .mb-sheet__choice.is-selected {
-  background: var(--hero);
+  background: var(--blush);
   font-weight: 700;
 }
 .mb-sheet__choice:focus-within {
@@ -329,6 +319,7 @@ body.mb-body {
   align-items: center;
   gap: 0.3rem;
   padding: 0.15rem 0.7rem;
+  border: var(--edge);
   border-radius: 999px;
   background: var(--fill);
   font-size: 0.95rem;
@@ -418,7 +409,7 @@ body.mb-body {
   height: 44px;
   border: var(--edge);
   border-radius: 50%;
-  background: var(--paper);
+  background: #fff;
   font-size: 1.5rem;
   line-height: 1;
 }
@@ -447,7 +438,7 @@ body.mb-body {
   height: 44px;
   border: var(--edge);
   border-radius: 50%;
-  background: var(--paper);
+  background: #fff;
   font-size: 1.2rem;
 }
 .mb-steps span {
@@ -457,11 +448,11 @@ body.mb-body {
   font-weight: 700;
 }
 .mb-steps [aria-current="step"] b {
+  border-color: var(--purple);
   background: var(--purple);
   color: #fff;
 }
 button.mb-page {
-  border: 0;
   cursor: pointer;
 }
 .mb-guide {
@@ -470,7 +461,7 @@ button.mb-page {
 }
 .mb-guide__sheet {
   fill: #fff;
-  stroke: #a9b6dc;
+  stroke: var(--rose);
   stroke-width: 2;
 }
 .mb-guide__mark {
@@ -478,7 +469,7 @@ button.mb-page {
 }
 .mb-guide__lines path {
   fill: none;
-  stroke: #a9b6dc;
+  stroke: var(--rose);
   stroke-width: 4;
   stroke-linecap: round;
 }
@@ -541,9 +532,9 @@ button.mb-page {
   min-height: 54px;
   margin: 0 0.6rem 0.7rem 0;
   padding: 0 1rem;
-  border: var(--edge);
+  border: 2px solid var(--rose);
   border-radius: 18px;
-  background: var(--paper);
+  background: #fff;
   color: var(--ink);
   font: inherit;
   font-weight: 700;
@@ -558,7 +549,7 @@ button.mb-page {
   width: 100%;
   min-height: 54px;
   padding: 0.5rem 0.9rem;
-  border: var(--edge);
+  border: 2px solid var(--rose);
   border-radius: 16px;
   background: #fff;
   color: var(--ink);
@@ -566,7 +557,7 @@ button.mb-page {
   font-size: 1.2rem;
 }
 .mb-input:disabled {
-  background: #e8eefc;
+  opacity: 0.5;
 }
 .mb-actions {
   display: flex;
@@ -576,7 +567,7 @@ button.mb-page {
 }
 .mb-part {
   padding-top: 0.9rem;
-  border-top: 1px solid var(--line);
+  border-top: var(--edge);
 }
 .mb-savebar {
   display: flex;
@@ -594,7 +585,7 @@ button.mb-page {
 }
 .mb-savebar__error {
   display: block;
-  color: #a3262f;
+  font-weight: 700;
 }
 
 /* ---- results --------------------------------------------------------------------------------------------- */
@@ -602,10 +593,11 @@ button.mb-page {
 .mb-split,
 .mb-meter {
   display: flex;
-  height: 0.75rem;
+  height: 1rem;
   overflow: hidden;
+  border: 2px solid var(--rose);
   border-radius: 999px;
-  background: #e8eefc;
+  background: #fff;
 }
 .mb-hero .mb-split {
   width: 100%;
@@ -614,13 +606,13 @@ button.mb-page {
   flex-basis: 0;
 }
 .mb-split__ok {
-  background: #2fd19b;
+  background: var(--purple);
 }
 .mb-split__no {
-  background: #ff7aa8;
+  background: var(--orange);
 }
 .mb-split__blank {
-  background: #ffd93d;
+  background: #fff;
 }
 /* a row that opens on a tap */
 .mb-fold {
@@ -661,6 +653,11 @@ button.mb-page {
   font-weight: 700;
 }
 
+/* a tile filled with colour needs no outline */
+:is(.mb-area, .mb-link-card, .mb-note, .mb-page, .mb-chip):not(.mb-tone--plain) {
+  border-color: var(--fill, var(--pink));
+}
+
 /* ---- skills ---------------------------------------------------------------------------------------------- */
 
 .mb-areas {
@@ -674,7 +671,6 @@ button.mb-page {
   align-items: center;
   min-width: 0;
   padding: 1.1rem 0.6rem;
-  border: 0;
   color: var(--ink);
   font: inherit;
   text-align: center;
@@ -715,10 +711,10 @@ button.mb-page {
   grid-column: 1 / -1;
 }
 .mb-meter i {
-  background: var(--bar);
+  background: var(--rose);
 }
 .mb-meter.is-unknown {
-  opacity: 0.6;
+  border-style: dashed;
 }
 
 :is(a, button):is(.mb-btn, .mb-page, .mb-area, .mb-link-card, .mb-paper-row, .mb-settings-btn, .mb-choice):active:not(:disabled) {

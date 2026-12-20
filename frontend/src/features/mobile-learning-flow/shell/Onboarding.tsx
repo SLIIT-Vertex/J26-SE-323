@@ -26,7 +26,7 @@ export const onboardingSlides = [
 	{
 		title: "කුඩා පියවර, ලොකු දියුණුව",
 		body: "ඔබගේ වේගයට ගැළපෙන කෙටි පාඩම් සහ සරල පැහැදිලි කිරීම්.",
-		pose: "point" as const,
+		pose: "run" as const,
 	},
 	{
 		title: "සෙල්ලම් කරන අතරතුර ඉගෙන ගන්න",
@@ -137,12 +137,11 @@ export function ProfileSetup({
 }) {
 	const [saving, setSaving] = useState(false);
 	const [error, setError] = useState<string | null>(null);
-	const tones: AvatarTone[] = ["violet", "sky", "teal", "orange"];
+	const tones: AvatarTone[] = ["pink", "rose", "white"];
 	const toneLabels: Record<AvatarTone, string> = {
-		violet: "දම්",
-		sky: "නිල්",
-		teal: "කොළ",
-		orange: "තැඹිලි",
+		pink: "රෝස",
+		rose: "තද රෝස",
+		white: "සුදු",
 	};
 	return (
 		<section className="setup-screen profile-setup">

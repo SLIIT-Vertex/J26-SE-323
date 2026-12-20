@@ -124,8 +124,8 @@ function PhotoSheet({
 
   return (
     <Sheet title={t("page.pageOf", { page: page.page, total: paper.page_count })} onClose={onClose}>
-      {state === "retake" ? <p className="mb-note mb-tone--rose">{reason ?? t("page.retakeDefault")}</p> : null}
-      {state === "problem" ? <p className="mb-note mb-tone--rose">{t("page.problemText")}</p> : null}
+      {state === "retake" ? <p className="mb-note mb-tone--blush">{reason ?? t("page.retakeDefault")}</p> : null}
+      {state === "problem" ? <p className="mb-note mb-tone--blush">{t("page.problemText")}</p> : null}
       <div className="mb-guide-row">
         <PageGuide />
         <p>{t("detail.guide.2")}</p>
@@ -151,11 +151,11 @@ function PhotoSheet({
 
 const PAGE_LOOK = {
   empty: { tone: "plain", sign: "+" },
-  checking: { tone: "sun", sign: "…" },
-  retake: { tone: "rose", sign: "!" },
-  review: { tone: "rose", sign: "?" },
-  done: { tone: "mint", sign: "✓" },
-  problem: { tone: "rose", sign: "!" },
+  checking: { tone: "plain", sign: "…" },
+  retake: { tone: "orange", sign: "!" },
+  review: { tone: "orange", sign: "?" },
+  done: { tone: "pink", sign: "✓" },
+  problem: { tone: "orange", sign: "!" },
 } as const;
 
 /** One page of the paper. Tapping it does the one thing the page needs next. */

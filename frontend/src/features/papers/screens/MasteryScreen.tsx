@@ -7,12 +7,12 @@ import { t, useLanguage } from "../i18n";
 import { hrefFor } from "../router";
 import { ErrorBox, Loading, Meter, ScreenHeader, type Tone } from "../ui";
 
-// Each area's colour and picture. The colours are the ones the games list uses for its subjects.
+// Each area's colour and picture. The two light roses alternate across the two columns.
 const AREA_LOOK: Record<Area, { tone: Tone; picture: string }> = {
-  APT: { tone: "sun", picture: "aptitude" },
-  MAT: { tone: "sky", picture: "maths" },
-  LAN: { tone: "violet", picture: "language" },
-  ENV: { tone: "mint", picture: "environment" },
+  APT: { tone: "blush", picture: "aptitude" },
+  MAT: { tone: "pink", picture: "maths" },
+  LAN: { tone: "pink", picture: "language" },
+  ENV: { tone: "blush", picture: "environment" },
 };
 
 export function skillLine(skill: SkillMastery): string {

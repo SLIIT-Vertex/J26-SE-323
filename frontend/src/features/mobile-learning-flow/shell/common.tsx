@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 
-export type AvatarTone = "violet" | "sky" | "teal" | "orange";
+export type AvatarTone = "pink" | "rose" | "white";
 
 export function Back({ onClick }: { onClick(): void }) {
 	return (
@@ -30,14 +30,15 @@ export function BrandMark({
 
 export type MascotPose =
 	| "wave"
+	| "hello"
+	| "play"
 	| "cheer"
 	| "thumbs-up"
 	| "worried"
 	| "think"
-	| "point"
-	| "happy";
+	| "run";
 
-/** The app's mascot. Decorative: the words next to it always carry the meaning. */
+/** The app's animal friends, one per mood. Decorative: the words next to it always carry the meaning. */
 export function Mascot({
 	pose,
 	className = "",
@@ -55,8 +56,8 @@ export function Mascot({
 	);
 }
 
-/** The mascot's face on the colour the child picked. */
-export function LearnerAvatar({ tone = "violet" }: { tone?: AvatarTone }) {
+/** A laughing chipmunk on the colour the child picked. */
+export function LearnerAvatar({ tone = "pink" }: { tone?: AvatarTone }) {
 	return (
 		<span
 			className={`learner-avatar learner-avatar--${tone}`}
