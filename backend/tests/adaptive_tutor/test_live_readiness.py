@@ -13,12 +13,12 @@ from scripts.import_research_fractions import load_manifest
 
 def test_readiness_reports_blocks_without_printing_secrets(monkeypatch) -> None:
     secret = "must-not-appear"
-    monkeypatch.setattr(readiness, "_e5", lambda: "cached test model")
+    monkeypatch.setattr(readiness, "_skill_mapper", lambda _settings: "test LLM mapper")
     checks = readiness.run_checks(
         Settings(
             database_url="sqlite://",
             tutor_research_access_key=secret,
-            tutor_gemini_api_key=secret,
+            tutor_openai_api_key=secret,
             tutor_semantic_verifier_api_key=secret,
         ),
         learner_id=None,
@@ -34,12 +34,12 @@ def test_readiness_reports_blocks_without_printing_secrets(monkeypatch) -> None:
         "POSTGRESQL",
         "MIGRATIONS",
         "RESEARCH_AUTHORIZATION",
-        "E5_MODEL",
+        "LLM_SKILL_MAPPER",
         "LEARNER",
         "KT_MASTERY",
         "LEARNER_STATE",
         "CURRICULUM_MAT_FRC",
-        "GEMINI",
+        "OPENAI",
         "INDEPENDENT_VERIFIER",
         "CONTROLLED_SEVERITY_POLICY",
         "TRUSTED_ANSWER",

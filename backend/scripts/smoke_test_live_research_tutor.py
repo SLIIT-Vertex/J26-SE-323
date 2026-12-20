@@ -70,7 +70,7 @@ def main() -> int:
                     and turn.get("experimental_response_text")
                     and turn.get("experimental_generation_status") == "GENERATED"
                     and turn.get("experimental_provenance") == "UNREVIEWED_EXPERIMENTAL"
-                    and turn.get("experimental_provider_name") == "google-gemini"
+                    and turn.get("experimental_provider_name") == "openai-responses"
                 ):
                     raise RuntimeError(
                         "experimental response was blocked safely; "

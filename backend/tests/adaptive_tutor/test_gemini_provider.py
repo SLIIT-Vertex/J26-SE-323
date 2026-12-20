@@ -18,6 +18,7 @@ from app.adaptive_tutor.infrastructure import (
     GeminiConfigurationError,
     GeminiGenerationConfig,
     GeminiLlmProvider,
+    TutorProviderConfigurationError,
     select_tutor_llm_provider,
 )
 from app.config import Settings
@@ -237,9 +238,9 @@ def test_explicit_provider_selection_has_no_silent_fallback() -> None:
 
     assert isinstance(fake, DeterministicFakeLlmProvider)
     assert isinstance(gemini, GeminiLlmProvider)
-    with pytest.raises(GeminiConfigurationError, match="explicitly configured"):
+    with pytest.raises(TutorProviderConfigurationError, match="explicitly configured"):
         select_tutor_llm_provider(settings_for(tutor_llm_provider=""))
-    with pytest.raises(GeminiConfigurationError, match="fake.*gemini"):
+    with pytest.raises(TutorProviderConfigurationError, match="fake.*openai.*gemini"):
         select_tutor_llm_provider(settings_for(tutor_llm_provider="other"))
 
 

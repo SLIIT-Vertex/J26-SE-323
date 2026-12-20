@@ -1,8 +1,22 @@
 # Conversational Skill Mapper prototype
 
-## Implemented scope
+## Active research runtime
 
-Task 10 implements a local, evaluable semantic retrieval prototype behind the Task 9 contracts.
+The active adult-research Tutor composition now uses `OpenAIStructuredSkillMapper`, not the local
+E5 retriever. It builds a deterministic master instruction from all 30 records in
+`docs/skill_nodes.xlsx`, checks that those IDs exactly match `shared/feature_spec.json`, and adds a
+small alias/example summary from `shared/game_skill_map.json`. The complete game item map is not
+sent on every request.
+
+Each learner turn is sent as untrusted JSON through the OpenAI Responses API. The response must
+match a strict JSON schema and is then validated again as `SkillMappingResult`, including canonical
+taxonomy membership. Refusals, incomplete output, unknown IDs, invalid state combinations, and API
+errors fail closed; the runtime does not silently fall back to E5. The E5 implementation and the
+evaluation commands below remain available as an offline benchmark and comparison baseline.
+
+## Offline E5 baseline scope
+
+Task 10's baseline implements a local, evaluable semantic retrieval prototype behind the Task 9 contracts.
 It loads the authoritative skill taxonomy, embeds taxonomy passages and learner queries, ranks
 skills by cosine similarity, applies conservative conversation/intent handling, and either matches
 or abstains.
@@ -23,7 +37,7 @@ constructing or importing the adapter performs no model import, network request,
 Sentence Transformers currently recommends Python 3.10+, which is compatible with the backend's
 Python 3.11 requirement.
 
-## Architecture
+## Offline E5 baseline architecture
 
 ```text
 docs/skill_nodes.xlsx

@@ -15,6 +15,7 @@ from app.adaptive_tutor.application.verification import (
     SemanticVerifierUnavailableError,
     VerificationRequest,
 )
+from app.adaptive_tutor.infrastructure.provider_selection import providers_are_independent
 from app.config import Settings
 
 
@@ -123,11 +124,8 @@ class ConfiguredSemanticVerifier:
             raise ValueError("semantic verifier model and version are required")
 
     def verify(self, request: VerificationRequest) -> SemanticVerificationResult:
-        independently_configured = (
-            self.provider_name.strip()
-            and self.generator_provider_name.strip()
-            and self.provider_name.strip().casefold()
-            != self.generator_provider_name.strip().casefold()
+        independently_configured = providers_are_independent(
+            self.generator_provider_name, self.provider_name
         )
         if (
             not self.authorized_for_research

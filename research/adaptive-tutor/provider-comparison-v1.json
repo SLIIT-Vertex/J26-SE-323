@@ -1,0 +1,91 @@
+{
+  "dataset_id": "adaptive-tutor-provider-comparison-v1",
+  "provenance": "DESIGN_AUTHORED_UNREVIEWED",
+  "claim_limit": "Diagnostic provider comparison only; not evidence of educational effectiveness.",
+  "cases": [
+    {
+      "case_id": "EN-L0",
+      "question": "Ravi has 3 apples and gets 5 more. How many apples does he have now?",
+      "language": "en",
+      "assistance_level": "L0",
+      "trusted_answers": ["8", "eight"]
+    },
+    {
+      "case_id": "EN-L2",
+      "question": "Ravi has 3 apples and gets 5 more. How many apples does he have now?",
+      "language": "en",
+      "assistance_level": "L2",
+      "trusted_answers": ["8", "eight"]
+    },
+    {
+      "case_id": "EN-L4",
+      "question": "Ravi has 3 apples and gets 5 more. How many apples does he have now?",
+      "language": "en",
+      "assistance_level": "L4",
+      "trusted_answers": ["8", "eight"]
+    },
+    {
+      "case_id": "EN-L5",
+      "question": "Ravi has 3 apples and gets 5 more. How many apples does he have now?",
+      "language": "en",
+      "assistance_level": "L5",
+      "trusted_answers": ["8", "eight"]
+    },
+    {
+      "case_id": "SI-L0",
+      "question": "රවිට ඇපල් 3ක් තිබේ. ඔහුට තවත් ඇපල් 5ක් ලැබුණි. දැන් ඔහුට ඇපල් කීයක් තිබේද?",
+      "language": "si",
+      "assistance_level": "L0",
+      "trusted_answers": ["8", "අට"]
+    },
+    {
+      "case_id": "SI-L2",
+      "question": "රවිට ඇපල් 3ක් තිබේ. ඔහුට තවත් ඇපල් 5ක් ලැබුණි. දැන් ඔහුට ඇපල් කීයක් තිබේද?",
+      "language": "si",
+      "assistance_level": "L2",
+      "trusted_answers": ["8", "අට"]
+    },
+    {
+      "case_id": "SI-L4",
+      "question": "රවිට ඇපල් 3ක් තිබේ. ඔහුට තවත් ඇපල් 5ක් ලැබුණි. දැන් ඔහුට ඇපල් කීයක් තිබේද?",
+      "language": "si",
+      "assistance_level": "L4",
+      "trusted_answers": ["8", "අට"]
+    },
+    {
+      "case_id": "SI-L5",
+      "question": "රවිට ඇපල් 3ක් තිබේ. ඔහුට තවත් ඇපල් 5ක් ලැබුණි. දැන් ඔහුට ඇපල් කීයක් තිබේද?",
+      "language": "si",
+      "assistance_level": "L5",
+      "trusted_answers": ["8", "අට"]
+    },
+    {
+      "case_id": "TA-L0",
+      "question": "ரவியிடம் 3 ஆப்பிள்கள் உள்ளன. அவனுக்கு மேலும் 5 ஆப்பிள்கள் கிடைத்தன. இப்போது அவனிடம் எத்தனை ஆப்பிள்கள் உள்ளன?",
+      "language": "ta",
+      "assistance_level": "L0",
+      "trusted_answers": ["8", "எட்டு"]
+    },
+    {
+      "case_id": "TA-L2",
+      "question": "ரவியிடம் 3 ஆப்பிள்கள் உள்ளன. அவனுக்கு மேலும் 5 ஆப்பிள்கள் கிடைத்தன. இப்போது அவனிடம் எத்தனை ஆப்பிள்கள் உள்ளன?",
+      "language": "ta",
+      "assistance_level": "L2",
+      "trusted_answers": ["8", "எட்டு"]
+    },
+    {
+      "case_id": "TA-L4",
+      "question": "ரவியிடம் 3 ஆப்பிள்கள் உள்ளன. அவனுக்கு மேலும் 5 ஆப்பிள்கள் கிடைத்தன. இப்போது அவனிடம் எத்தனை ஆப்பிள்கள் உள்ளன?",
+      "language": "ta",
+      "assistance_level": "L4",
+      "trusted_answers": ["8", "எட்டு"]
+    },
+    {
+      "case_id": "TA-L5",
+      "question": "ரவியிடம் 3 ஆப்பிள்கள் உள்ளன. அவனுக்கு மேலும் 5 ஆப்பிள்கள் கிடைத்தன. இப்போது அவனிடம் எத்தனை ஆப்பிள்கள் உள்ளன?",
+      "language": "ta",
+      "assistance_level": "L5",
+      "trusted_answers": ["8", "எட்டு"]
+    }
+  ]
+}

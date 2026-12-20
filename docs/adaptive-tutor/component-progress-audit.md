@@ -5,6 +5,11 @@
 - Method: source inspection, local test/lint runs, committed result files. No live Gemini calls, no
   model downloads, no database writes, no configuration or behaviour changes.
 
+> Historical snapshot: this audit predates the OpenAI migration. The active research composition
+> now uses `OpenAIStructuredSkillMapper` and OpenAI response generation; E5 and Gemini remain only
+> as offline/comparison implementations. See `skill-mapper-prototype.md` and
+> `llm-generation-foundation.md` for the current runtime architecture.
+
 ## Evidence legend
 
 | Tag | Meaning |

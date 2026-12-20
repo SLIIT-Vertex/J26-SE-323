@@ -47,13 +47,15 @@ export function describeEvidence(item: { source_id: string; origin: string }): E
     : { badge: "Synthetic", meaning: `synthetic or test data (source ${item.source_id})`, real: false };
 }
 
+export const OPENAI_PROVIDER = "openai-responses";
 export const GEMINI_PROVIDER = "google-gemini";
-export const REHEARSAL_PROVIDER = "fake-rehearsal-not-gemini";
+export const REHEARSAL_PROVIDER = "fake-rehearsal-not-external";
 
-/** Only the Gemini adapter is ever called Gemini; anything else says it is not. */
+/** Provider labels distinguish live APIs from the explicitly canned rehearsal adapter. */
 export function describeDraftProvider(name: string | undefined): string {
   if (!name) return "Unknown provider";
+  if (name === OPENAI_PROVIDER) return "OpenAI Responses API";
   if (name === GEMINI_PROVIDER) return "Google Gemini API";
-  if (name === REHEARSAL_PROVIDER) return "Fake rehearsal provider — not Gemini output";
-  return `${name} — not Gemini output`;
+  if (name === REHEARSAL_PROVIDER) return "Fake rehearsal provider — not external-model output";
+  return name;
 }

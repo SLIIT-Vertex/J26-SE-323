@@ -101,10 +101,12 @@ The trusted-answer provider represents an authoritative Assessment/Game owner. T
 cannot provide a reference answer. Missing trusted answers retain the verifier's existing
 `INDETERMINATE` behavior for L0-L5; the orchestrator does not derive an answer.
 
-The production `ConversationalSkillMapper` still requires `SemanticSkillRetriever`. Its pinned E5
-adapter is lazy: construction does not import or download the model, but the first real mapping call
-needs the selected revision cached locally or available for download. Offline tests inject a fixed
-mapper and never load E5.
+The active research composition uses `OpenAIStructuredSkillMapper`. Its master instruction is built
+from the authoritative Excel taxonomy and validated against the shared knowledge-tracing and game
+skill resources. Each response is constrained by a strict JSON schema and revalidated by the
+existing `SkillMappingResult` contract. The E5 `ConversationalSkillMapper` remains an offline
+benchmark implementation; offline orchestration tests still inject fixed mappers and make no API
+calls.
 
 ## Invocation sequence and failure policy
 
@@ -185,11 +187,11 @@ mapping quality, LLM quality, verifier accuracy, safety, or educational effectiv
 
 | Capability | State |
 |---|---|
-| Skill Mapper contracts/prototype | Implemented; real E5 runtime not invoked by the demo |
+| Skill Mapper | OpenAI structured mapper in active research; E5 retained as offline baseline |
 | Context readiness and assembly | Implemented |
 | Controller V1 | Implemented and unchanged |
 | Curriculum contracts | Implemented; runtime approved corpus/retriever missing |
-| Generation contracts/Gemini adapter | Implemented; offline workflow uses fake generation |
+| Generation contracts/OpenAI adapter | Implemented; offline workflow can use fake generation |
 | Verification foundation | Implemented; no validated real semantic verifier |
 | KT mastery | Contract only; real provider missing |
 | Numeric support need | Provider contract only; reviewed Learner State adapter missing |

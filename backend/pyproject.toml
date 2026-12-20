@@ -39,6 +39,9 @@ dev = [
 gemini = [
   "google-genai>=2.28,<3",
 ]
+openai = [
+  "openai>=3.68,<4",
+]
 skill-mapper = [
   "sentence-transformers>=5,<6",
 ]
