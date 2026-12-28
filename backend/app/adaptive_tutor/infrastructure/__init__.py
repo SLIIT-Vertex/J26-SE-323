@@ -49,6 +49,11 @@ from app.adaptive_tutor.infrastructure.openai_skill_mapper import (
     build_skill_mapping_schema,
     load_shared_skill_context,
 )
+from app.adaptive_tutor.infrastructure.production_composition import (
+    build_configured_production_tutor_orchestrator,
+    validate_production_tutor_settings,
+)
+from app.adaptive_tutor.infrastructure.production_service import ProductionTutorService
 from app.adaptive_tutor.infrastructure.provider_selection import (
     TutorProviderConfigurationError,
     configured_authorized_provider_names,
@@ -56,11 +61,6 @@ from app.adaptive_tutor.infrastructure.provider_selection import (
     providers_are_independent,
     select_tutor_llm_provider,
 )
-from app.adaptive_tutor.infrastructure.production_composition import (
-    build_configured_production_tutor_orchestrator,
-    validate_production_tutor_settings,
-)
-from app.adaptive_tutor.infrastructure.production_service import ProductionTutorService
 from app.adaptive_tutor.infrastructure.semantic_verifier import (
     ConfiguredSemanticVerifier,
     OpenAICompatibleStructuredSemanticClient,
