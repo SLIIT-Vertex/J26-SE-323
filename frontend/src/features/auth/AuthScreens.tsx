@@ -1,12 +1,13 @@
 // biome-ignore-all lint/a11y/useButtonType: this application contains no HTML forms; all buttons are application actions.
 
-// The pages a parent sees before the child starts: sign in, sign up, choose a child, add a child,
-// and the child's PIN. Children never type a password; the parent signs in once, and each child
-// opens their own profile with a 4-digit PIN.
+// The pages a parent sees before the child starts: welcome, sign in, sign up, choose a child,
+// add a child, and the child's PIN. Children never type a password; the parent signs in once,
+// and each child opens their own profile with a 4-digit PIN.
 
 import { type ReactNode, useEffect, useState } from "react";
 import {
 	AppIcon,
+	BrandMark,
 	LearnerAvatar,
 	Mascot,
 } from "../mobile-learning-flow/shell/common";
@@ -14,6 +15,9 @@ import { type AuthApi, type Child, authApi, authMessage } from "./api";
 import { session } from "./session";
 import "./auth.css";
 
+// ---- shared pieces --------------------------------------------------------------------------------
+
+/** One pill field. Screen readers read the label; on screen the pill shows it as its placeholder. */
 function Field({
 	label,
 	id,
@@ -24,8 +28,10 @@ function Field({
 	children: ReactNode;
 }) {
 	return (
-		<div className="field-card auth-field">
-			<label htmlFor={id}>{label}</label>
+		<div className="auth-field">
+			<label className="sr-only" htmlFor={id}>
+				{label}
+			</label>
 			{children}
 		</div>
 	);
@@ -52,7 +58,87 @@ function Back({ onBack, label }: { onBack(): void; label: string }) {
 	);
 }
 
-// ---- sign in ------------------------------------------------------------------------------------
+/** The coloured band at the top of a page, and the white sheet that holds the form. */
+function Panel({
+	title,
+	note,
+	onBack,
+	backLabel = "ආපසු",
+	link,
+	className = "",
+	children,
+}: {
+	title: string;
+	note?: string;
+	onBack?(): void;
+	backLabel?: string;
+	link?: { label: string; onClick(): void };
+	className?: string;
+	children: ReactNode;
+}) {
+	return (
+		<section className={`auth-screen ${className}`.trim()}>
+			<header className="auth-top">
+				<div className="auth-top__bar">
+					{onBack ? <Back onBack={onBack} label={backLabel} /> : <span />}
+					{link ? (
+						<button
+							type="button"
+							className="auth-top__link"
+							onClick={link.onClick}
+						>
+							{link.label}
+						</button>
+					) : null}
+				</div>
+				<h1>{title}</h1>
+				{note ? <p>{note}</p> : null}
+			</header>
+			<div className="auth-sheet">{children}</div>
+		</section>
+	);
+}
+
+// ---- welcome --------------------------------------------------------------------------------------
+
+export function AuthWelcome({
+	onSignIn,
+	onSignUp,
+}: {
+	onSignIn(): void;
+	onSignUp(): void;
+}) {
+	return (
+		<section className="auth-welcome">
+			<div className="auth-welcome__art">
+				<BrandMark variant="primary" className="auth-welcome__logo" />
+				<Mascot pose="wave" className="auth-welcome__mascot" />
+			</div>
+			<div className="auth-welcome__card">
+				<h1>සාදරයෙන් පිළිගනිමු!</h1>
+				<p>දරුවාගේ ඉගෙනීම එකම තැනකින්. දෙමාපිය ගිණුමකින් ආරම්භ කරන්න.</p>
+				<div className="auth-welcome__actions">
+					<button
+						type="button"
+						className="auth-welcome__primary"
+						onClick={onSignIn}
+					>
+						පිවිසෙන්න
+					</button>
+					<button
+						type="button"
+						className="auth-welcome__secondary"
+						onClick={onSignUp}
+					>
+						ලියාපදිංචි වන්න
+					</button>
+				</div>
+			</div>
+		</section>
+	);
+}
+
+// ---- sign in --------------------------------------------------------------------------------------
 
 export function SignIn({
 	onSignedIn,
@@ -83,24 +169,26 @@ export function SignIn({
 	}
 
 	return (
-		<section className="setup-screen auth-screen">
-			{onBack ? <Back onBack={onBack} label="ආපසු" /> : null}
-			<Mascot pose="wave" className="auth-mascot" />
-			<h1>ආයුබෝවන්!</h1>
-			<p className="quiet">දෙමාපිය ගිණුමට පිවිසෙන්න.</p>
-			<Field label="දුරකථන අංකය හෝ ඊමේල්" id="auth-field-1">
+		<Panel
+			title="පිවිසෙන්න"
+			note="දෙමාපිය ගිණුමට පිවිසෙන්න."
+			onBack={onBack}
+			link={{ label: "ලියාපදිංචි වන්න", onClick: onSignUp }}
+		>
+			<Field label="දුරකථන අංකය හෝ ඊමේල්" id="auth-sign-in-login">
 				<input
-					id="auth-field-1"
+					id="auth-sign-in-login"
+					placeholder="දුරකථන අංකය හෝ ඊමේල්"
 					value={login}
 					onChange={(event) => setLogin(event.target.value)}
 					inputMode="email"
 					autoComplete="username"
-					placeholder="07X XXX XXXX"
 				/>
 			</Field>
-			<Field label="මුරපදය" id="auth-field-2">
+			<Field label="මුරපදය" id="auth-sign-in-password">
 				<input
-					id="auth-field-2"
+					id="auth-sign-in-password"
+					placeholder="මුරපදය"
 					type="password"
 					value={password}
 					onChange={(event) => setPassword(event.target.value)}
@@ -115,14 +203,14 @@ export function SignIn({
 			>
 				{busy ? "පිවිසෙමින්…" : "පිවිසෙන්න"}
 			</button>
-			<button className="text-action" onClick={onSignUp}>
+			<button className="text-action auth-switch" onClick={onSignUp}>
 				ගිණුමක් නැද්ද? අලුතින් සාදන්න
 			</button>
-		</section>
+		</Panel>
 	);
 }
 
-// ---- sign up ------------------------------------------------------------------------------------
+// ---- sign up --------------------------------------------------------------------------------------
 
 export function SignUp({
 	onSignedUp,
@@ -158,40 +246,46 @@ export function SignUp({
 	}
 
 	return (
-		<section className="setup-screen auth-screen">
-			<Back onBack={onSignIn} label="පිවිසීමට ආපසු" />
-			<h1>දෙමාපිය ගිණුමක් සාදමු</h1>
-			<p className="quiet">ඔබගේ දරුවාගේ ඉගෙනීම මෙම ගිණුමෙන් බලා ගත හැක.</p>
-			<Field label="ඔබේ නම" id="auth-field-3">
+		<Panel
+			title="ලියාපදිංචි වන්න"
+			note="දරුවාගේ ඉගෙනීම මෙම ගිණුමෙන් බලා ගත හැක."
+			onBack={onSignIn}
+			backLabel="පිවිසීමට ආපසු"
+			link={{ label: "පිවිසෙන්න", onClick: onSignIn }}
+		>
+			<Field label="ඔබේ නම" id="auth-sign-up-name">
 				<input
-					id="auth-field-3"
+					id="auth-sign-up-name"
+					placeholder="ඔබේ නම"
 					value={name}
 					maxLength={60}
 					onChange={(event) => setName(event.target.value)}
 				/>
 			</Field>
-			<Field label="දුරකථන අංකය හෝ ඊමේල්" id="auth-field-4">
+			<Field label="දුරකථන අංකය හෝ ඊමේල්" id="auth-sign-up-login">
 				<input
-					id="auth-field-4"
+					id="auth-sign-up-login"
+					placeholder="දුරකථන අංකය හෝ ඊමේල්"
 					value={login}
 					onChange={(event) => setLogin(event.target.value)}
 					inputMode="email"
 					autoComplete="username"
-					placeholder="07X XXX XXXX"
 				/>
 			</Field>
-			<Field label="මුරපදය (අකුරු 8ක් හෝ වැඩි)" id="auth-field-5">
+			<Field label="මුරපදය (අකුරු 8ක් හෝ වැඩි)" id="auth-sign-up-password">
 				<input
-					id="auth-field-5"
+					id="auth-sign-up-password"
+					placeholder="මුරපදය (අකුරු 8ක් හෝ වැඩි)"
 					type="password"
 					value={password}
 					onChange={(event) => setPassword(event.target.value)}
 					autoComplete="new-password"
 				/>
 			</Field>
-			<Field label="මුරපදය නැවත" id="auth-field-6">
+			<Field label="මුරපදය නැවත" id="auth-sign-up-again">
 				<input
-					id="auth-field-6"
+					id="auth-sign-up-again"
+					placeholder="මුරපදය නැවත"
 					type="password"
 					value={again}
 					onChange={(event) => setAgain(event.target.value)}
@@ -212,14 +306,14 @@ export function SignUp({
 			>
 				{busy ? "සාදමින්…" : "ගිණුම සාදන්න"}
 			</button>
-			<button className="text-action" onClick={onSignIn}>
+			<button className="text-action auth-switch" onClick={onSignIn}>
 				දැනටමත් ගිණුමක් තිබේද? පිවිසෙන්න
 			</button>
-		</section>
+		</Panel>
 	);
 }
 
-// ---- choose a child -----------------------------------------------------------------------------
+// ---- choose a child -------------------------------------------------------------------------------
 
 export function ChooseChild({
 	onChoose,
@@ -252,8 +346,7 @@ export function ChooseChild({
 	}, [api, onSignedOut]);
 
 	return (
-		<section className="setup-screen auth-screen">
-			<h1>කවුද අද ඉගෙන ගන්නේ?</h1>
+		<Panel title="කවුද අද ඉගෙන ගන්නේ?" note="ඔබගේ නම තෝරන්න.">
 			<Problem message={problem} />
 			{children === null && !problem ? <p role="status">පූරණය වෙමින්…</p> : null}
 			{children && children.length === 0 ? (
@@ -293,11 +386,11 @@ export function ChooseChild({
 			>
 				ඉවත් වන්න
 			</button>
-		</section>
+		</Panel>
 	);
 }
 
-// ---- add a child --------------------------------------------------------------------------------
+// ---- add a child ----------------------------------------------------------------------------------
 
 export function AddChild({
 	onAdded,
@@ -334,13 +427,11 @@ export function AddChild({
 	}
 
 	return (
-		<section className="setup-screen auth-screen">
-			<Back onBack={onBack} label="ආපසු" />
-			<h1>දරුවෙකු එක් කරමු</h1>
-			<p className="quiet">5 ශ්‍රේණිය</p>
-			<Field label="දරුවාගේ නම" id="auth-field-7">
+		<Panel title="දරුවෙකු එක් කරමු" note="5 ශ්‍රේණිය" onBack={onBack}>
+			<Field label="දරුවාගේ නම" id="auth-child-name">
 				<input
-					id="auth-field-7"
+					id="auth-child-name"
+					placeholder="දරුවාගේ නම"
 					value={name}
 					maxLength={60}
 					onChange={(event) => setName(event.target.value)}
@@ -365,9 +456,10 @@ export function AddChild({
 					</button>
 				))}
 			</fieldset>
-			<Field label="රහස් PIN අංකය (ඉලක්කම් 4ක්)" id="auth-field-8">
+			<Field label="රහස් PIN අංකය (ඉලක්කම් 4ක්)" id="auth-child-pin">
 				<input
-					id="auth-field-8"
+					id="auth-child-pin"
+					placeholder="රහස් PIN අංකය (ඉලක්කම් 4ක්)"
 					type="password"
 					inputMode="numeric"
 					value={pin}
@@ -375,9 +467,10 @@ export function AddChild({
 					autoComplete="off"
 				/>
 			</Field>
-			<Field label="PIN නැවත" id="auth-field-9">
+			<Field label="PIN නැවත" id="auth-child-pin-again">
 				<input
-					id="auth-field-9"
+					id="auth-child-pin-again"
+					placeholder="PIN නැවත"
 					type="password"
 					inputMode="numeric"
 					value={again}
@@ -395,17 +488,17 @@ export function AddChild({
 				නොවේ.
 			</p>
 			<button
-				className="primary-action setup-continue"
+				className="primary-action"
 				disabled={busy || !ready}
 				onClick={submit}
 			>
 				{busy ? "එක් කරමින්…" : "දරුවා එක් කරන්න"}
 			</button>
-		</section>
+		</Panel>
 	);
 }
 
-// ---- the child's PIN ----------------------------------------------------------------------------
+// ---- the child's PIN ------------------------------------------------------------------------------
 
 export function ChildPin({
 	child,
@@ -443,11 +536,14 @@ export function ChildPin({
 	}
 
 	return (
-		<section className="setup-screen auth-screen auth-pin-screen">
-			<Back onBack={onBack} label="දරුවන් වෙත ආපසු" />
+		<Panel
+			title={child.display_name ?? "දරුවා"}
+			note="ඔබේ රහස් PIN අංකය ඔබන්න"
+			onBack={onBack}
+			backLabel="දරුවන් වෙත ආපසු"
+			className="auth-pin-screen"
+		>
 			<LearnerAvatar tone="pink" />
-			<h1>{child.display_name ?? "දරුවා"}</h1>
-			<p className="quiet">ඔබේ රහස් PIN අංකය ඔබන්න</p>
 			<div
 				className="auth-dots"
 				role="img"
@@ -485,6 +581,6 @@ export function ChildPin({
 					⌫
 				</button>
 			</div>
-		</section>
+		</Panel>
 	);
 }

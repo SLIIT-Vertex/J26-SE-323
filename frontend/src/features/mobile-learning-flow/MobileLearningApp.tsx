@@ -32,6 +32,7 @@ import { useGameVisualFeatures } from "../learner-state/game/useGameVisualFeatur
 import type { Child } from "../auth/api";
 import {
 	AddChild,
+	AuthWelcome,
 	ChildPin,
 	ChooseChild,
 	SignIn,
@@ -99,6 +100,7 @@ type Screen =
 	| "splash"
 	| "onboarding"
 	| "profile-setup"
+	| "auth-welcome"
 	| "sign-in"
 	| "sign-up"
 	| "children"
@@ -258,7 +260,7 @@ export function MobileLearningApp({
 	const [learnerName, setLearnerName] = useState(child?.display_name ?? "කවිඳු");
 	// Where a signed-in or signing-in family goes after the welcome screens.
 	const signInStep = (): Screen =>
-		session.child() ? "home" : session.isSignedIn() ? "children" : "sign-in";
+		session.child() ? "home" : session.isSignedIn() ? "children" : "auth-welcome";
 	const openChild = (opened: Child) => {
 		setChild(opened);
 		setLearnerName(opened.display_name ?? "කවිඳු");
@@ -519,7 +521,7 @@ export function MobileLearningApp({
 									: enableOnboarding
 									? "onboarding"
 									: requireSignIn
-										? "sign-in"
+										? "auth-welcome"
 										: papersRoute
 										? "practice"
 										: "home",
@@ -548,11 +550,17 @@ export function MobileLearningApp({
 						}}
 					/>
 				)}
+				{screen === "auth-welcome" && (
+					<AuthWelcome
+						onSignIn={() => setScreen("sign-in")}
+						onSignUp={() => setScreen("sign-up")}
+					/>
+				)}
 				{screen === "sign-in" && (
 					<SignIn
 						onSignedIn={() => setScreen("children")}
 						onSignUp={() => setScreen("sign-up")}
-						onBack={enableOnboarding ? () => setScreen("onboarding") : undefined}
+						onBack={() => setScreen("auth-welcome")}
 					/>
 				)}
 				{screen === "sign-up" && (
@@ -568,7 +576,7 @@ export function MobileLearningApp({
 							setScreen("child-pin");
 						}}
 						onAddChild={() => setScreen("add-child")}
-						onSignedOut={() => setScreen("sign-in")}
+						onSignedOut={() => setScreen("auth-welcome")}
 					/>
 				)}
 				{screen === "add-child" && (
@@ -642,7 +650,7 @@ export function MobileLearningApp({
 								? async () => {
 										await session.signOut();
 										setChild(null);
-										setScreen("sign-in");
+										setScreen("auth-welcome");
 									}
 								: undefined
 						}
@@ -727,6 +735,7 @@ function isSetupScreen(screen: Screen): boolean {
 		"splash",
 		"onboarding",
 		"profile-setup",
+		"auth-welcome",
 		"sign-in",
 		"sign-up",
 		"children",
