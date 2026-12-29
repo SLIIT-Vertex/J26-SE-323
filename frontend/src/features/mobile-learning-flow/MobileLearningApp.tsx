@@ -29,6 +29,15 @@ import {
 	type SupportPrompt,
 } from "../learner-state/game/supportPrompts";
 import { useGameVisualFeatures } from "../learner-state/game/useGameVisualFeatures";
+import type { Child } from "../auth/api";
+import {
+	AddChild,
+	ChildPin,
+	ChooseChild,
+	SignIn,
+	SignUp,
+} from "../auth/AuthScreens";
+import { session } from "../auth/session";
 import { SHARED_LEARNER_ID } from "../papers/hooks";
 import { PapersApp } from "../papers/PapersApp";
 import { go, usePapersRoute } from "../papers/router";
@@ -90,6 +99,11 @@ type Screen =
 	| "splash"
 	| "onboarding"
 	| "profile-setup"
+	| "sign-in"
+	| "sign-up"
+	| "children"
+	| "add-child"
+	| "child-pin"
 	| "home"
 	| "learn"
 	| "practice"
@@ -212,8 +226,11 @@ export function MobileLearningApp({
 	service,
 	initialScreen = "splash",
 	enableOnboarding = false,
+	// The real app asks a parent to sign in and a child to open their profile. Without it (tests,
+	// trials) everyone is the one shared development learner below.
+	requireSignIn = false,
 	// The same child account the Adaptive Tutor (papers) uses.
-	learnerId = SHARED_LEARNER_ID,
+	learnerId: fixedLearnerId = SHARED_LEARNER_ID,
 	engineeringCondition = import.meta.env.VITE_MOBILE_LEARNING_CONDITION ===
 	"proposed"
 		? "proposed"
@@ -224,6 +241,7 @@ export function MobileLearningApp({
 	service?: MobileLearningService;
 	initialScreen?: Screen;
 	enableOnboarding?: boolean;
+	requireSignIn?: boolean;
 	learnerId?: string;
 	engineeringCondition?: ExperimentCondition;
 	catalog?: Pick<DraftMissionCatalogClient, "listDraftMissions">;
@@ -232,7 +250,20 @@ export function MobileLearningApp({
 	const [screen, setScreen] = useState<Screen>(initialScreen);
 	const [researchMode] = useState(isResearchMode);
 	const papersRoute = usePapersRoute();
-	const [learnerName, setLearnerName] = useState("කවිඳු");
+	const [child, setChild] = useState<Child | null>(() =>
+		requireSignIn ? session.child() : null,
+	);
+	const [pinChild, setPinChild] = useState<Child | null>(null);
+	const learnerId = child ? child.id : fixedLearnerId;
+	const [learnerName, setLearnerName] = useState(child?.display_name ?? "කවිඳු");
+	// Where a signed-in or signing-in family goes after the welcome screens.
+	const signInStep = (): Screen =>
+		session.child() ? "home" : session.isSignedIn() ? "children" : "sign-in";
+	const openChild = (opened: Child) => {
+		setChild(opened);
+		setLearnerName(opened.display_name ?? "කවිඳු");
+		setScreen(papersRoute ? "practice" : "home");
+	};
 	const [avatarTone, setAvatarTone] = useState<AvatarTone>("pink");
 	const [busy, setBusy] = useState(false);
 	const [failure, setFailure] = useState("BACKEND_UNAVAILABLE");
@@ -483,9 +514,13 @@ export function MobileLearningApp({
 					<Splash
 						onContinue={() =>
 							setScreen(
-								enableOnboarding
+								requireSignIn && session.isSignedIn()
+									? signInStep()
+									: enableOnboarding
 									? "onboarding"
-									: papersRoute
+									: requireSignIn
+										? "sign-in"
+										: papersRoute
 										? "practice"
 										: "home",
 							)
@@ -495,7 +530,9 @@ export function MobileLearningApp({
 				{screen === "onboarding" && (
 					<Onboarding
 						onBack={() => setScreen("splash")}
-						onContinue={() => setScreen("profile-setup")}
+						onContinue={() =>
+							setScreen(requireSignIn ? signInStep() : "profile-setup")
+						}
 					/>
 				)}
 				{screen === "profile-setup" && (
@@ -509,6 +546,45 @@ export function MobileLearningApp({
 							await api.saveProfile?.(learnerName);
 							setScreen(papersRoute ? "practice" : "home");
 						}}
+					/>
+				)}
+				{screen === "sign-in" && (
+					<SignIn
+						onSignedIn={() => setScreen("children")}
+						onSignUp={() => setScreen("sign-up")}
+						onBack={enableOnboarding ? () => setScreen("onboarding") : undefined}
+					/>
+				)}
+				{screen === "sign-up" && (
+					<SignUp
+						onSignedUp={() => setScreen("add-child")}
+						onSignIn={() => setScreen("sign-in")}
+					/>
+				)}
+				{screen === "children" && (
+					<ChooseChild
+						onChoose={(chosen) => {
+							setPinChild(chosen);
+							setScreen("child-pin");
+						}}
+						onAddChild={() => setScreen("add-child")}
+						onSignedOut={() => setScreen("sign-in")}
+					/>
+				)}
+				{screen === "add-child" && (
+					<AddChild
+						onAdded={(added) => {
+							setPinChild(added);
+							setScreen("child-pin");
+						}}
+						onBack={() => setScreen("children")}
+					/>
+				)}
+				{screen === "child-pin" && pinChild && (
+					<ChildPin
+						child={pinChild}
+						onOpened={openChild}
+						onBack={() => setScreen("children")}
 					/>
 				)}
 				{screen === "home" && (
@@ -552,6 +628,24 @@ export function MobileLearningApp({
 						onRewards={() => setScreen("rewards")}
 						onSettings={() => setScreen("settings")}
 						onOnboarding={() => setScreen("onboarding")}
+						onSwitchChild={
+							requireSignIn
+								? () => {
+										session.switchChild();
+										setChild(null);
+										setScreen("children");
+									}
+								: undefined
+						}
+						onSignOut={
+							requireSignIn
+								? async () => {
+										await session.signOut();
+										setChild(null);
+										setScreen("sign-in");
+									}
+								: undefined
+						}
 					/>
 				)}
 				{screen === "progress" && (
@@ -629,7 +723,16 @@ export function MobileLearningApp({
 }
 
 function isSetupScreen(screen: Screen): boolean {
-	return ["splash", "onboarding", "profile-setup"].includes(screen);
+	return [
+		"splash",
+		"onboarding",
+		"profile-setup",
+		"sign-in",
+		"sign-up",
+		"children",
+		"add-child",
+		"child-pin",
+	].includes(screen);
 }
 
 function isFixtureLoop(mission: DraftMissionRecord): boolean {

@@ -1,0 +1,144 @@
+/* The sign-in pages, in the app's simple look (shell/shell-simple.css supplies the colours). */
+
+.mobile-shell:not([data-game]) {
+	.auth-screen {
+		gap: 0.85rem;
+	}
+	.auth-screen > .setup-back {
+		align-self: flex-start;
+	}
+	.auth-screen h1 {
+		margin: 0;
+		text-align: left;
+	}
+	.auth-mascot {
+		align-self: center;
+		height: 8rem;
+	}
+	.auth-field input {
+		width: 100%;
+		min-height: 48px;
+		font-size: 1.1rem;
+	}
+	.auth-problem {
+		margin: 0;
+		padding: 0.75rem 1rem;
+		border-radius: 16px;
+		color: var(--ink);
+		background: var(--orange);
+		font-weight: 700;
+	}
+	.auth-note {
+		font-size: 0.9rem;
+	}
+	.auth-children {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 1rem;
+		margin-top: 0.5rem;
+	}
+	.auth-child {
+		display: grid;
+		justify-items: center;
+		gap: 0.6rem;
+		padding: 1.2rem 0.6rem;
+		border: 0;
+		border-radius: 24px;
+		color: var(--ink);
+		background: var(--blush);
+		font: inherit;
+	}
+	.auth-child .learner-avatar {
+		width: 84px;
+		height: 84px;
+	}
+	.auth-child--add {
+		border: 2px dashed var(--rose);
+		background: #fff;
+	}
+	.auth-plus {
+		display: grid;
+		place-items: center;
+		width: 84px;
+		height: 84px;
+		border-radius: 50%;
+		color: #fff;
+		background: var(--purple);
+		font-size: 2.6rem;
+		line-height: 1;
+	}
+	.auth-sign-out {
+		margin-top: auto;
+	}
+	.auth-languages {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 0.6rem;
+		margin: 0;
+		padding: 0;
+		border: 0;
+	}
+	.auth-languages legend {
+		margin-bottom: 0.4rem;
+		font-size: 0.95rem;
+	}
+	.auth-languages button {
+		min-height: 52px;
+		border: var(--edge);
+		border-radius: 16px;
+		color: var(--ink);
+		background: #fff;
+		font: inherit;
+		font-weight: 700;
+	}
+	.auth-languages button[aria-pressed="true"] {
+		border-color: var(--purple);
+		color: #fff;
+		background: var(--purple);
+	}
+	.auth-pin-screen {
+		align-items: center;
+		text-align: center;
+	}
+	.auth-pin-screen h1 {
+		text-align: center;
+	}
+	.auth-pin-screen > .learner-avatar {
+		width: 96px;
+		height: 96px;
+	}
+	.auth-dots {
+		display: flex;
+		gap: 1rem;
+		margin: 0.5rem 0;
+	}
+	.auth-dots i {
+		width: 18px;
+		height: 18px;
+		border: 2px solid var(--purple);
+		border-radius: 50%;
+	}
+	.auth-dots i.is-filled {
+		background: var(--purple);
+	}
+	.auth-keypad {
+		display: grid;
+		grid-template-columns: repeat(3, 72px);
+		gap: 0.9rem;
+		margin-top: 0.5rem;
+	}
+	.auth-keypad button {
+		width: 72px;
+		height: 72px;
+		border: 0;
+		border-radius: 50%;
+		color: var(--ink);
+		background: var(--blush);
+		font: inherit;
+		font-size: 1.6rem;
+		font-weight: 700;
+	}
+	.auth-keypad button:active:not(:disabled) {
+		background: var(--pink);
+	}
+}

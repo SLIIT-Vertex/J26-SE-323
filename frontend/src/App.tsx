@@ -28,5 +28,5 @@ export default function App() {
     );
   }
 
-  return <MobileLearningApp enableOnboarding />;
+  return <MobileLearningApp enableOnboarding requireSignIn />;
 }
