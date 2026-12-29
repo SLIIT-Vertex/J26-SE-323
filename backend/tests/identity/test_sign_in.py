@@ -21,6 +21,7 @@ from app.shared.auth import (
 from app.shared.database.session import get_db
 
 SETTINGS = Settings(
+    _env_file=None,
     database_url="sqlite://",
     tutor_auth_jwt_secret="s" * 40,
     tutor_auth_jwt_issuer="mindbridge-test",
@@ -224,6 +225,7 @@ def test_endpoints_need_a_valid_token(api: TestClient) -> None:
     forged = issue_access_token(
         AuthenticatedPrincipal(UUID(int=1), PrincipalRole.PARENT),
         Settings(
+            _env_file=None,
             database_url="sqlite://",
             tutor_auth_jwt_secret="x" * 40,
             tutor_auth_jwt_issuer="mindbridge-test",
@@ -235,7 +237,10 @@ def test_endpoints_need_a_valid_token(api: TestClient) -> None:
 
 
 def test_sign_in_answers_503_when_no_secret_is_set(client: TestClient) -> None:
-    app.dependency_overrides[get_settings] = lambda: Settings(database_url="sqlite://")
+    # _env_file=None: a developer's own .env (with a real secret) must not change this test
+    app.dependency_overrides[get_settings] = lambda: Settings(
+        _env_file=None, database_url="sqlite://", tutor_auth_jwt_secret=""
+    )
     try:
         response = client.post("/api/v1/auth/sign-up", json={"login": PHONE, "password": "good-password"})
         assert response.status_code == 503 and response.json()["detail"]["code"] == "AUTH_NOT_CONFIGURED"
