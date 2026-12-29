@@ -17,6 +17,7 @@ from app.gamification.api.research_dashboard_router import router as research_da
 from app.gamification.api.router import register_play_errors
 from app.gamification.api.router import router as gamification_router
 from app.gamification.application.delivery import METRICS, privacy_log
+from app.identity.router import router as identity_router
 from app.knowledge_tracing.api.attempts_router import router as attempts_router
 from app.knowledge_tracing.api.mastery_router import router as mastery_router
 from app.knowledge_tracing.api.papers_router import router as papers_router
@@ -130,6 +131,7 @@ async def observe_request(
     return response
 
 
+app.include_router(identity_router, prefix=settings.api_v1_prefix)
 app.include_router(learner_router, prefix=settings.api_v1_prefix)
 app.include_router(learner_state_router, prefix=settings.api_v1_prefix)
 app.include_router(attempts_router, prefix=settings.api_v1_prefix)

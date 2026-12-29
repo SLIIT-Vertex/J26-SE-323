@@ -41,4 +41,5 @@ def test_only_the_intentional_module_heads_exist() -> None:
         "gam_20261022_01",
         "20261020_02",  # knowledge tracing, grading, and learner state
         "tutor_20261216_01",
+        "auth_20261229_01",  # sign-in accounts (app.identity)
     }

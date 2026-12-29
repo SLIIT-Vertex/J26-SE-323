@@ -5,7 +5,10 @@ from app.shared.auth.jwt import (
     AuthenticatedPrincipal,
     AuthTokenError,
     PrincipalRole,
+    decode_access_token,
     decode_tutor_access_token,
+    issue_access_token,
+    require_principal,
     require_tutor_principal,
 )
 
@@ -14,6 +17,9 @@ __all__ = [
     "AuthTokenError",
     "AuthenticatedPrincipal",
     "PrincipalRole",
+    "decode_access_token",
     "decode_tutor_access_token",
+    "issue_access_token",
+    "require_principal",
     "require_tutor_principal",
 ]
