@@ -26,10 +26,9 @@ export function Account({
 	const [draftName, setDraftName] = useState(name);
 	const [draftTone, setDraftTone] = useState<AvatarTone>(avatarTone);
 	const avatarChoices: Array<{ tone: AvatarTone; label: string }> = [
-		{ tone: "violet", label: "දම්" },
-		{ tone: "sky", label: "නිල්" },
-		{ tone: "teal", label: "කොළ" },
-		{ tone: "orange", label: "තැඹිලි" },
+		{ tone: "pink", label: "රෝස" },
+		{ tone: "rose", label: "තද රෝස" },
+		{ tone: "white", label: "සුදු" },
 	];
 	const openEditor = () => {
 		setDraftName(name);

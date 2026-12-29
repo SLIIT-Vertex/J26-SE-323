@@ -205,7 +205,7 @@ describe("baseline mobile flow", () => {
 			valueSetter?.call(nameInput, "නෙතුමි");
 			nameInput?.dispatchEvent(new Event("input", { bubbles: true }));
 		});
-		await click(container, "නිල් වර්ණය");
+		await click(container, "තද රෝස වර්ණය");
 		await click(container, "වෙනස්කම් සුරකින්න");
 		expect(container.querySelector(".ui-profile h2")?.textContent).toBe(
 			"නෙතුමි",
@@ -297,10 +297,10 @@ describe("baseline mobile flow", () => {
 		expect(container.textContent).not.toMatch(/Tamil|English|தமிழ்/);
 		expect(container.textContent).toContain("5 ශ්‍රේණිය");
 		expect(container.textContent).not.toContain("4 ශ්‍රේණිය");
-		await click(container, "නිල් වර්ණය");
+		await click(container, "තද රෝස වර්ණය");
 		expect(
 			container
-				.querySelector('[aria-label="නිල් වර්ණය"]')
+				.querySelector('[aria-label="තද රෝස වර්ණය"]')
 				?.getAttribute("aria-pressed"),
 		).toBe("true");
 		await act(async () => root.unmount());

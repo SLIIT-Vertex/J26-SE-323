@@ -16,16 +16,12 @@ import { ErrorBox, GrowthIcon, HistoryIcon, LinkCard, Loading, ScreenHeader, typ
 export function statusTone(status: string): Tone {
   switch (status) {
     case "needs_review":
-      return "rose";
+      return "orange";
     case "graded":
     case "confirmed":
-      return "mint";
-    case "partially_uploaded":
-      return "sky";
-    case "cancelled":
-      return "plain";
+      return "pink";
     default:
-      return "sun";
+      return "plain";
   }
 }
 
@@ -62,7 +58,7 @@ function MakePaper({ learnerId }: { learnerId: string }) {
 
   return (
     <section className="mb-hero" aria-label={t("home.title")}>
-      <img className="mb-hero__mascot" src="/mascot/point.webp" alt="" />
+      <img className="mb-hero__mascot" src="/mascot/write.webp" alt="" />
       {error ? <ErrorBox message={error} /> : null}
       <button type="button" className="mb-btn" onClick={make} disabled={making}>
         {making ? t("home.make.busy") : t("home.make.button")}
@@ -75,7 +71,7 @@ function MakePaper({ learnerId }: { learnerId: string }) {
 function ThisWeek({ paper }: { paper: Paper }) {
   return (
     <section className="mb-hero" aria-label={t("home.title")}>
-      <img className="mb-hero__mascot" src="/mascot/thumbs-up.webp" alt="" />
+      <img className="mb-hero__mascot" src="/mascot/write.webp" alt="" />
       <a className="mb-btn" href={hrefFor({ name: "paper", id: paper.paper_id })}>
         {t("home.open")}
       </a>
@@ -89,13 +85,13 @@ function MoreLinks() {
     <div className="mb-link-cards">
       <LinkCard
         href={hrefFor({ name: "history" })}
-        tone="sky"
+        tone="pink"
         icon={<HistoryIcon />}
         title={t("home.pastPapers.title")}
         />
       <LinkCard
         href={hrefFor({ name: "mastery" })}
-        tone="mint"
+        tone="blush"
         icon={<GrowthIcon />}
         title={t("home.skills.title")}
       />

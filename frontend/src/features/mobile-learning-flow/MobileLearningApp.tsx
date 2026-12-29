@@ -233,7 +233,7 @@ export function MobileLearningApp({
 	const [researchMode] = useState(isResearchMode);
 	const papersRoute = usePapersRoute();
 	const [learnerName, setLearnerName] = useState("කවිඳු");
-	const [avatarTone, setAvatarTone] = useState<AvatarTone>("violet");
+	const [avatarTone, setAvatarTone] = useState<AvatarTone>("pink");
 	const [busy, setBusy] = useState(false);
 	const [failure, setFailure] = useState("BACKEND_UNAVAILABLE");
 	const [syncState, setSyncState] = useState<SyncState>(
