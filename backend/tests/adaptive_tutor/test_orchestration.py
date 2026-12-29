@@ -778,7 +778,10 @@ def test_real_provider_failure_does_not_activate_synthetic_context() -> None:
     assert result.response_text is None
 
 
-def test_gemini_named_provider_is_never_authorized_for_learner_delivery() -> None:
+@pytest.mark.parametrize("provider_name", ["google-gemini", "openai-responses"])
+def test_unlisted_generation_provider_is_never_authorized_for_delivery(
+    provider_name: str,
+) -> None:
     fixture = fixture_for("AT-V1-001")
     real_source = EvidenceSource(source_id="test:real-boundaries", origin=EvidenceOrigin.REAL)
     providers = ContextProviders(fixture, source=real_source)
@@ -790,7 +793,7 @@ def test_gemini_named_provider_is_never_authorized_for_learner_delivery() -> Non
         history_provider=providers,
         valid_skill_ids=VALID_SKILLS,
     )
-    llm = RecordingLlm(RESPONSES[AssistanceLevel.INDEPENDENT_RETRY], name="google-gemini")
+    llm = RecordingLlm(RESPONSES[AssistanceLevel.INDEPENDENT_RETRY], name=provider_name)
     orchestrator = TutorOrchestrator(
         skill_mapper=FixedMapper(fixture.assembly_request().skill_mapping),
         skill_mapper_source=real_source,

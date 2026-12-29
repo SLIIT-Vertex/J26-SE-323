@@ -9,6 +9,7 @@ from app.adaptive_tutor.infrastructure.composition import (
     InternalTutorComposition,
     TrustedShadowRequestFactory,
     build_internal_tutor_composition,
+    build_production_tutor_orchestrator,
     build_research_tutor_service,
 )
 from app.adaptive_tutor.infrastructure.embeddings import (
@@ -48,6 +49,11 @@ from app.adaptive_tutor.infrastructure.openai_skill_mapper import (
     build_skill_mapping_schema,
     load_shared_skill_context,
 )
+from app.adaptive_tutor.infrastructure.production_composition import (
+    build_configured_production_tutor_orchestrator,
+    validate_production_tutor_settings,
+)
+from app.adaptive_tutor.infrastructure.production_service import ProductionTutorService
 from app.adaptive_tutor.infrastructure.provider_selection import (
     TutorProviderConfigurationError,
     configured_authorized_provider_names,
@@ -120,6 +126,7 @@ __all__ = [
     "OpenAISkillMapperConfigurationError",
     "OpenAISkillMapperError",
     "OpenAIStructuredSkillMapper",
+    "ProductionTutorService",
     "RealDataControllerShadow",
     "SemanticVerifierProviderConfig",
     "SentenceTransformerE5EmbeddingModel",
@@ -144,8 +151,10 @@ __all__ = [
     "TutorProviderConfigurationError",
     "UnresolvedAssessmentEvidenceProvider",
     "XlsxSkillTaxonomyCatalog",
+    "build_configured_production_tutor_orchestrator",
     "build_internal_tutor_composition",
     "build_local_research_tutor_service",
+    "build_production_tutor_orchestrator",
     "build_research_tutor_service",
     "build_semantic_verifier_from_settings",
     "build_skill_mapper_instructions",
@@ -156,4 +165,5 @@ __all__ = [
     "provider_family",
     "providers_are_independent",
     "select_tutor_llm_provider",
+    "validate_production_tutor_settings",
 ]

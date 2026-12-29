@@ -532,11 +532,7 @@ class TutorOrchestrator:
                 regeneration_reason_codes=tuple(dict.fromkeys(regeneration_codes)),
             )
 
-        external_providers = {"google-gemini", "openai-responses"}
-        if (
-            generation.provider_name in external_providers
-            and generation.provider_name not in self._authorized_generation_providers
-        ):
+        if generation.provider_name not in self._authorized_generation_providers:
             return self._result(
                 TutorWorkflowStatus.DELIVERY_NOT_AUTHORIZED,
                 "The configured generation provider is not authorized for this delivery path.",
