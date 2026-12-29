@@ -192,6 +192,13 @@
 		background: #fff;
 	}
 
+	.auth-pin-screen .auth-sheet > .learner-avatar {
+		width: 96px;
+		height: 96px;
+		margin-top: -3rem;
+		border: 4px solid #fff;
+	}
+
 	/* ---- children ---- */
 	.auth-children {
 		display: grid;
@@ -265,12 +272,6 @@
 	}
 	.auth-pin-screen .auth-sheet {
 		align-items: center;
-	}
-	.auth-pin-screen .auth-sheet > .learner-avatar {
-		width: 96px;
-		height: 96px;
-		margin-top: -3rem;
-		border: 4px solid #fff;
 	}
 	.auth-dots {
 		display: flex;
