@@ -1,0 +1,310 @@
+/* The sign-in pages: a burnt-orange band with the title, and a white sheet with pill fields.
+   Colours come from the app (shell/shell-simple.css). */
+
+.mobile-shell:not([data-game]) {
+	/* the band and the welcome page reach the screen edges */
+	> :is(.auth-screen, .auth-welcome) {
+		width: calc(100% + 2.3rem);
+		max-width: none;
+		min-height: 100dvh;
+		margin: calc(-1 * max(0.8rem, env(safe-area-inset-top))) -1.15rem
+			calc(-1 * max(1rem, env(safe-area-inset-bottom)));
+		padding: 0;
+	}
+	.auth-screen {
+		display: flex;
+		flex-direction: column;
+		background: var(--purple);
+	}
+	.auth-top {
+		position: relative;
+		overflow: hidden;
+		padding: max(1rem, env(safe-area-inset-top)) 1.4rem 3.2rem;
+		color: #fff;
+	}
+	/* a soft circle in the corner, like the welcome page */
+	.auth-top::after {
+		content: "";
+		position: absolute;
+		top: -3rem;
+		right: -3rem;
+		width: 9rem;
+		height: 9rem;
+		border-radius: 50%;
+		background: var(--rose);
+		opacity: 0.6;
+	}
+	.auth-top > * {
+		position: relative;
+		z-index: 1;
+	}
+	.auth-top__bar {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		min-height: 48px;
+		margin-bottom: 1rem;
+	}
+	.auth-top .setup-back {
+		color: #fff;
+		background: rgb(255 255 255 / 18%);
+		border: 0;
+	}
+	.auth-top__link {
+		min-height: 44px;
+		padding: 0 0.4rem;
+		border: 0;
+		color: #fff;
+		background: none;
+		font: inherit;
+		font-weight: 700;
+	}
+	.auth-top h1 {
+		margin: 0;
+		color: #fff;
+		font-size: 2rem;
+	}
+	.auth-top p {
+		margin: 0.3rem 0 0;
+		color: #fff;
+		opacity: 0.92;
+	}
+	.auth-sheet {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		gap: 0.9rem;
+		margin-top: -2rem;
+		padding: 2rem 1.4rem max(1.5rem, env(safe-area-inset-bottom));
+		border-radius: 32px 32px 0 0;
+		background: #fff;
+	}
+	.auth-field input {
+		width: 100%;
+		min-height: 56px;
+		padding: 0 1.2rem;
+		border: 2px solid transparent;
+		border-radius: 999px;
+		color: var(--ink);
+		background: var(--blush);
+		font: inherit;
+		font-size: 1.05rem;
+	}
+	.auth-field input::placeholder {
+		color: var(--muted);
+	}
+	.auth-field input:focus {
+		border-color: var(--purple);
+		outline: none;
+		background: #fff;
+	}
+	.auth-sheet .primary-action {
+		min-height: 56px;
+		margin-top: 0.4rem;
+		border-radius: 999px;
+		background: var(--ink);
+	}
+	.auth-switch {
+		align-self: center;
+	}
+	.auth-problem {
+		margin: 0;
+		padding: 0.75rem 1rem;
+		border-radius: 16px;
+		color: var(--ink);
+		background: var(--orange);
+		font-weight: 700;
+	}
+	.auth-note {
+		font-size: 0.9rem;
+	}
+
+	/* ---- welcome ---- */
+	.auth-welcome {
+		display: flex;
+		flex-direction: column;
+		background: #fff;
+	}
+	.auth-welcome__art {
+		position: relative;
+		display: grid;
+		flex: 1;
+		place-items: center;
+		align-content: center;
+		gap: 1rem;
+		overflow: hidden;
+		padding: 2rem 1.4rem;
+	}
+	.auth-welcome__art::before {
+		content: "";
+		position: absolute;
+		top: -4rem;
+		right: -4rem;
+		width: 12rem;
+		height: 12rem;
+		border-radius: 50%;
+		background: var(--blush);
+	}
+	.auth-welcome__art > * {
+		position: relative;
+	}
+	.auth-welcome__logo {
+		width: min(55vw, 210px);
+	}
+	.auth-welcome .auth-welcome__mascot {
+		height: min(34dvh, 260px);
+	}
+	.auth-welcome__card {
+		padding: 2rem 1.4rem max(2rem, env(safe-area-inset-bottom));
+		border-radius: 32px 32px 0 0;
+		color: #fff;
+		background: var(--purple);
+	}
+	.auth-welcome__card h1 {
+		margin: 0;
+		color: #fff;
+		font-size: 1.9rem;
+	}
+	.auth-welcome__card p {
+		margin: 0.4rem 0 1.4rem;
+		color: #fff;
+		opacity: 0.92;
+	}
+	.auth-welcome__actions {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 0.8rem;
+	}
+	.auth-welcome__actions button {
+		min-height: 56px;
+		border: 0;
+		border-radius: 999px;
+		font: inherit;
+		font-size: 1.05rem;
+		font-weight: 700;
+	}
+	.auth-welcome__primary {
+		color: #fff;
+		background: var(--ink);
+	}
+	.auth-welcome__secondary {
+		color: var(--ink);
+		background: #fff;
+	}
+
+	.auth-pin-screen .auth-sheet > .learner-avatar {
+		width: 96px;
+		height: 96px;
+		margin-top: -3rem;
+		border: 4px solid #fff;
+	}
+
+	/* ---- children ---- */
+	.auth-children {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 1rem;
+	}
+	.auth-child {
+		display: grid;
+		justify-items: center;
+		gap: 0.6rem;
+		padding: 1.2rem 0.6rem;
+		border: 0;
+		border-radius: 24px;
+		color: var(--ink);
+		background: var(--blush);
+		font: inherit;
+	}
+	.auth-child .learner-avatar {
+		width: 84px;
+		height: 84px;
+	}
+	.auth-child--add {
+		border: 2px dashed var(--rose);
+		background: #fff;
+	}
+	.auth-plus {
+		display: grid;
+		place-items: center;
+		width: 84px;
+		height: 84px;
+		border-radius: 50%;
+		color: #fff;
+		background: var(--purple);
+		font-size: 2.6rem;
+		line-height: 1;
+	}
+	.auth-sign-out {
+		align-self: center;
+		margin-top: auto;
+	}
+	.auth-languages {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 0.6rem;
+		margin: 0;
+		padding: 0;
+		border: 0;
+	}
+	.auth-languages legend {
+		margin-bottom: 0.4rem;
+		padding-left: 0.6rem;
+		font-size: 0.95rem;
+	}
+	.auth-languages button {
+		min-height: 52px;
+		border: 0;
+		border-radius: 999px;
+		color: var(--ink);
+		background: var(--blush);
+		font: inherit;
+		font-weight: 700;
+	}
+	.auth-languages button[aria-pressed="true"] {
+		color: #fff;
+		background: var(--purple);
+	}
+
+	/* ---- PIN ---- */
+	.auth-pin-screen .auth-top {
+		padding-bottom: 4.5rem;
+	}
+	.auth-pin-screen .auth-sheet {
+		align-items: center;
+	}
+	.auth-dots {
+		display: flex;
+		gap: 1rem;
+		margin: 0.5rem 0;
+	}
+	.auth-dots i {
+		width: 18px;
+		height: 18px;
+		border: 2px solid var(--purple);
+		border-radius: 50%;
+	}
+	.auth-dots i.is-filled {
+		background: var(--purple);
+	}
+	.auth-keypad {
+		display: grid;
+		grid-template-columns: repeat(3, 72px);
+		gap: 0.9rem;
+		margin-top: 0.5rem;
+	}
+	.auth-keypad button {
+		width: 72px;
+		height: 72px;
+		border: 0;
+		border-radius: 50%;
+		color: var(--ink);
+		background: var(--blush);
+		font: inherit;
+		font-size: 1.6rem;
+		font-weight: 700;
+	}
+	.auth-keypad button:active:not(:disabled) {
+		background: var(--pink);
+	}
+}

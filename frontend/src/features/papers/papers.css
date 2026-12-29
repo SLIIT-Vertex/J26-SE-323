@@ -270,7 +270,7 @@ body.mb-body {
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  background: rgba(63, 32, 35, 0.55);
+  background: rgba(74, 46, 28, 0.55);
 }
 .mb-sheet__backdrop {
   position: absolute;

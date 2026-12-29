@@ -11,6 +11,7 @@ from app.adaptive_tutor.infrastructure import tutor_history as tutor_history_mod
 from app.config import get_settings
 from app.curriculum.infrastructure import models as curriculum_models  # noqa: F401
 from app.gamification.infrastructure.db import models as gamification_models  # noqa: F401
+from app.identity import models as identity_models  # noqa: F401
 from app.knowledge_tracing.infrastructure.db import models as knowledge_tracing_models  # noqa: F401
 from app.learner_state.infrastructure.db import models as learner_state_models  # noqa: F401
 from app.shared.database.base import Base

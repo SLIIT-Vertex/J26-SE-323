@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { activeLearnerId } from "../auth/session";
 import { ApiError, friendlyMessage } from "./api";
 
 // ---- loading data ------------------------------------------------------------------------------
@@ -63,7 +64,8 @@ export const DEFAULT_SHARED_LEARNER_ID = "00000000-0000-4000-8000-000000000721";
 export const SHARED_LEARNER_ID: string = import.meta.env.VITE_MOBILE_LEARNING_LEARNER_ID ?? DEFAULT_SHARED_LEARNER_ID;
 
 export function useLearnerId(): string {
-  return SHARED_LEARNER_ID;
+  // the signed-in child, or the shared development learner when nobody is signed in
+  return activeLearnerId(SHARED_LEARNER_ID);
 }
 
 // ---- the page body ------------------------------------------------------------------------------

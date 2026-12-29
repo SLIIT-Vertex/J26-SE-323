@@ -1,7 +1,8 @@
 /* The look of the app around the games: home, games list, practice, Mindy, progress, profile, settings
-   and first-run setup. Four roses on white: the darkest (#a05757) for actions, then
-   #c68483 for progress, #e9bfc1 for outlines and tiles, #f6dcdf for the main card. Orange (#f8a14b) is
-   the accent: the current tab, small icons, and whatever needs attention. No gradients or shadows. Words are a very dark rose, so they are easy to read on all of them.
+   and first-run setup. A warm, sunny palette: a cream page, burnt orange (#c4692f) for actions,
+   soft orange (#e8955a) for the current tab and what needs attention, olive green (#8b9a55) for
+   progress, peach (#f3d4a8) for outlines and tiles, light peach (#fbe8cc) for the main card. Words
+   are dark brown so they are easy to read on all of them. No gradients or shadows.
 
    Every rule starts with `.mobile-shell:not([data-game])`, so a screen with a game open never sees
    any of this: the games keep their own design and fonts. Loaded last, after the shared theme. */
@@ -45,22 +46,22 @@
 }
 
 .mobile-shell:not([data-game]) {
-	/* The shared theme calls its action colour "purple"; here it is the darkest rose. The other names of
-	   the shared theme are pointed at the same palette. */
-	--ink: #3f2023;
-	--muted: #6f4a4c;
-	--faint: #6f4a4c;
-	--cream: #fff;
-	--cream-deep: #f6dcdf;
-	--purple: #a05757;
-	--purple-dark: #a05757;
-	--purple-soft: #f6dcdf;
-	--rose: #c68483;
-	--pink: #e9bfc1;
-	--blush: #f6dcdf;
+	/* The shared theme calls its action colour "purple"; here it is the burnt orange. The other
+	   names of the shared theme are pointed at the same palette. */
+	--ink: #4a2e1c;
+	--muted: #7a5a43;
+	--faint: #7a5a43;
+	--cream: #fff8ec;
+	--cream-deep: #fbe8cc;
+	--purple: #c4692f;
+	--purple-dark: #a4541f;
+	--purple-soft: #fbe8cc;
+	--rose: #8b9a55;
+	--pink: #f3d4a8;
+	--blush: #fbe8cc;
 	--sky: var(--rose);
 	--teal: var(--rose);
-	--orange: #f8a14b;
+	--orange: #e8955a;
 	--orange-soft: var(--blush);
 	--edge: 2px solid var(--pink);
 	--shadow: none;

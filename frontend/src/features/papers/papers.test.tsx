@@ -584,7 +584,8 @@ describe("the shared learner", () => {
   it("is the same learner the game uses, so game answers and paper answers belong together", () => {
     // The game imports the papers constant, so there is one learner id to change.
     expect(gameSource).toMatch(/import \{ SHARED_LEARNER_ID \} from "\.\.\/papers\/hooks"/);
-    expect(gameSource).toContain("learnerId = SHARED_LEARNER_ID");
+    // with nobody signed in, the game falls back to the same shared learner
+    expect(gameSource).toContain("learnerId: fixedLearnerId = SHARED_LEARNER_ID");
     expect(gameSource).not.toMatch(/"00000000-0000-4000-8000-000000000721"/);
     expect(SHARED_LEARNER_ID).toBe(import.meta.env.VITE_MOBILE_LEARNING_LEARNER_ID ?? DEFAULT_SHARED_LEARNER_ID);
   });

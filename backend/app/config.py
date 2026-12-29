@@ -123,8 +123,8 @@ class Settings(BaseSettings):
     tutor_semantic_verifier_timeout_seconds: float = 30.0
     tutor_semantic_verifier_independent: bool = False
 
-    # Adaptive Tutor production delivery. Authentication tokens are issued by the
-    # deployment's identity service and verified here; this API never issues them.
+    # Adaptive Tutor production delivery. Authentication tokens are issued by app.identity
+    # (sign-in) and verified here.
     tutor_production_composition_enabled: bool = False
     tutor_production_generation_authorized: bool = False
     tutor_production_scorer_sources: str = ""
@@ -133,6 +133,12 @@ class Settings(BaseSettings):
     tutor_auth_jwt_issuer: str = ""
     tutor_auth_jwt_audience: str = ""
     tutor_auth_clock_skew_seconds: int = 30
+    # Sign-in (app.identity). Tokens are signed with the tutor_auth_jwt_* values above, so the
+    # Tutor accepts them too.
+    auth_access_token_minutes: int = 15
+    auth_refresh_token_days: int = 30
+    auth_max_failed_attempts: int = 5
+    auth_lockout_minutes: int = 15
     tutor_production_session_minutes: int = 30
     tutor_production_session_rate_limit: int = 10
     tutor_production_session_rate_window_seconds: int = 3600

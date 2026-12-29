@@ -139,8 +139,8 @@ export function ProfileSetup({
 	const [error, setError] = useState<string | null>(null);
 	const tones: AvatarTone[] = ["pink", "rose", "white"];
 	const toneLabels: Record<AvatarTone, string> = {
-		pink: "රෝස",
-		rose: "තද රෝස",
+		pink: "ළා තැඹිලි",
+		rose: "කොළ",
 		white: "සුදු",
 	};
 	return (

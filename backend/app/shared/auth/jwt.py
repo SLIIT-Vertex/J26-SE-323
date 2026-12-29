@@ -83,6 +83,26 @@ def decode_tutor_access_token(
 ) -> AuthenticatedPrincipal:
     if settings.tutor_api_mode != "production":
         raise AuthConfigurationError("production Tutor API is disabled")
+    return decode_access_token(token, settings, now=now)
+
+
+def signing_config(settings: Settings) -> tuple[bytes, str, str]:
+    """The secret, issuer and audience every MindBridge access token uses."""
+    secret = settings.tutor_auth_jwt_secret.get_secret_value().encode()
+    issuer = settings.tutor_auth_jwt_issuer.strip()
+    audience = settings.tutor_auth_jwt_audience.strip()
+    if len(secret) < 32 or not issuer or not audience:
+        raise AuthConfigurationError("authentication is not configured")
+    return secret, issuer, audience
+
+
+def decode_access_token(
+    token: str,
+    settings: Settings,
+    *,
+    now: datetime | None = None,
+) -> AuthenticatedPrincipal:
+    """Verify a bearer access token for any module (the Tutor adds its own mode check)."""
     secret = settings.tutor_auth_jwt_secret.get_secret_value().encode()
     issuer = settings.tutor_auth_jwt_issuer.strip()
     audience = settings.tutor_auth_jwt_audience.strip()
@@ -178,6 +198,61 @@ def require_tutor_principal(
         raise HTTPException(
             status.HTTP_503_SERVICE_UNAVAILABLE,
             detail={"code": "TUTOR_AUTH_NOT_CONFIGURED"},
+        ) from error
+    except AuthTokenError as error:
+        raise HTTPException(
+            status.HTTP_401_UNAUTHORIZED,
+            detail={"code": "INVALID_ACCESS_TOKEN"},
+            headers={"WWW-Authenticate": "Bearer"},
+        ) from error
+
+
+def _encode_segment(value: bytes) -> str:
+    return base64.urlsafe_b64encode(value).rstrip(b"=").decode()
+
+
+def issue_access_token(
+    principal: AuthenticatedPrincipal,
+    settings: Settings,
+    *,
+    minutes: int,
+    now: datetime | None = None,
+) -> str:
+    """Sign a short-lived HS256 access token that `decode_access_token` accepts."""
+    secret, issuer, audience = signing_config(settings)
+    issued = int((now or datetime.now(UTC)).timestamp())
+    claims: dict[str, Any] = {
+        "sub": str(principal.principal_id),
+        "role": principal.role.value,
+        "iss": issuer,
+        "aud": audience,
+        "iat": issued,
+        "exp": issued + minutes * 60,
+    }
+    if principal.learner_id is not None:
+        claims["learner_id"] = str(principal.learner_id)
+    header = _encode_segment(json.dumps({"alg": "HS256", "typ": "JWT"}).encode())
+    body = _encode_segment(json.dumps(claims, separators=(",", ":")).encode())
+    signature = hmac.new(secret, f"{header}.{body}".encode(), hashlib.sha256).digest()
+    return f"{header}.{body}.{_encode_segment(signature)}"
+
+
+def require_principal(
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer)],
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> AuthenticatedPrincipal:
+    """The signed-in account or child of this request, for any module."""
+    if credentials is None or credentials.scheme.casefold() != "bearer":
+        raise HTTPException(
+            status.HTTP_401_UNAUTHORIZED,
+            detail={"code": "AUTHENTICATION_REQUIRED"},
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    try:
+        return decode_access_token(credentials.credentials, settings)
+    except AuthConfigurationError as error:
+        raise HTTPException(
+            status.HTTP_503_SERVICE_UNAVAILABLE, detail={"code": "AUTH_NOT_CONFIGURED"}
         ) from error
     except AuthTokenError as error:
         raise HTTPException(

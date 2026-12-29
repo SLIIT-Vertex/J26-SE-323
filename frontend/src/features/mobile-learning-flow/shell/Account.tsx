@@ -12,6 +12,8 @@ export function Account({
 	onRewards,
 	onSettings,
 	onOnboarding,
+	onSwitchChild,
+	onSignOut,
 }: {
 	name: string;
 	onNameChange(value: string): void;
@@ -21,13 +23,16 @@ export function Account({
 	onRewards(): void;
 	onSettings(): void;
 	onOnboarding(): void;
+	/** Only when the family is signed in. */
+	onSwitchChild?(): void;
+	onSignOut?(): void;
 }) {
 	const [editing, setEditing] = useState(false);
 	const [draftName, setDraftName] = useState(name);
 	const [draftTone, setDraftTone] = useState<AvatarTone>(avatarTone);
 	const avatarChoices: Array<{ tone: AvatarTone; label: string }> = [
-		{ tone: "pink", label: "රෝස" },
-		{ tone: "rose", label: "තද රෝස" },
+		{ tone: "pink", label: "ළා තැඹිලි" },
+		{ tone: "rose", label: "කොළ" },
 		{ tone: "white", label: "සුදු" },
 	];
 	const openEditor = () => {
@@ -150,6 +155,28 @@ export function Account({
 					</span>
 					<b aria-hidden="true">›</b>
 				</button>
+				{onSwitchChild ? (
+					<button className="ui-row" type="button" onClick={onSwitchChild}>
+						<span className="ui-icon">
+							<AppIcon name="user" size={21} />
+						</span>
+						<span>
+							<strong>වෙනත් දරුවෙක්</strong>
+						</span>
+						<b aria-hidden="true">›</b>
+					</button>
+				) : null}
+				{onSignOut ? (
+					<button className="ui-row" type="button" onClick={onSignOut}>
+						<span className="ui-icon">
+							<AppIcon name="back" size={21} />
+						</span>
+						<span>
+							<strong>ඉවත් වන්න</strong>
+						</span>
+						<b aria-hidden="true">›</b>
+					</button>
+				) : null}
 			</div>
 		</section>
 	);

@@ -18,7 +18,7 @@ export function BrandMark({
 	className?: string;
 	variant?: "primary" | "submark";
 }) {
-	const src = variant === "primary" ? "/primary-logo.svg" : "/logo-submark.svg";
+	const src = variant === "primary" ? "/logo.png" : "/logo-mark.png";
 	return (
 		<img
 			className={`brand-mark brand-mark--${variant} ${className}`.trim()}

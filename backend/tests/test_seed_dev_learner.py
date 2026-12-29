@@ -92,4 +92,5 @@ def test_the_default_id_is_the_one_both_frontends_use() -> None:
     assert in_papers
     assert in_papers.group(1) == command.DEFAULT_LEARNER_ID
     assert re.search(r'import\s*\{\s*SHARED_LEARNER_ID\s*\}\s*from\s*"\.\./papers/hooks"', game)
-    assert re.search(r'learnerId\s*=\s*SHARED_LEARNER_ID\b', game)
+    # with nobody signed in the game falls back to the shared learner ("learnerId: fixedLearnerId = ...")
+    assert re.search(r'learnerId(?::\s*\w+)?\s*=\s*SHARED_LEARNER_ID\b', game)
